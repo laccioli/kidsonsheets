@@ -115,7 +115,7 @@ export function MenuDialog({
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
         {footer && (
-          <div className="shrink-0 px-4 pt-3 pb-3 bg-[#EAE0CE] border-t-2 border-[#17111F] kob-safe-bottom">{footer}</div>
+          <div className="shrink-0 px-4 pt-3 bg-[#EAE0CE] border-t-2 border-[#17111F] kob-dialog-footer">{footer}</div>
         )}
       </div>
     </div>

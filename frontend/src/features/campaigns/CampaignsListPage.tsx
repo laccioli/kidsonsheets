@@ -297,6 +297,11 @@ export function CampaignsListPage() {
                       Abrir mesa →
                     </p>
                   </Link>
+                  <span
+                    className="kob-sheen"
+                    aria-hidden="true"
+                    style={{ animationDelay: `${Math.min(index, 8) * 60 + 80 + 450}ms` }}
+                  />
                 </article>
               )
             })}

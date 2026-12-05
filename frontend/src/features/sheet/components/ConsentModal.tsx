@@ -203,7 +203,7 @@ export function ConsentModal({
           </div>
         </div>
 
-        <div className="shrink-0 px-4 sm:px-5 pt-3 pb-3 bg-[#EAE0CE] border-t-2 border-[#17111F] flex justify-end kob-safe-bottom">
+        <div className="shrink-0 px-4 sm:px-5 pt-3 bg-[#EAE0CE] border-t-2 border-[#17111F] flex justify-end kob-dialog-footer">
           <button
             type="button"
             onClick={onClose}
