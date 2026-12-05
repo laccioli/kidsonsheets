@@ -1,0 +1,12 @@
+[
+  {"id": "banana-seat", "name": "Selim Banana", "trait": "Easy Rider", "effect": "Sua bike pode carregar um passageiro. Se o Personagem Poderoso for seu passageiro, ele poderá recuperar até 2 FP uma vez por dia. (Não pode ultrapassar a quantia inicial.)"},
+  {"id": "basket", "name": "Cestinho", "trait": "Bagunça Organizada", "effect": "Uma vez por dia, você pode fazer um objeto comum aparecer \"do nada\" no seu cestinho."},
+  {"id": "bell", "name": "Sininho", "trait": "Toque Útil", "effect": "Se conseguir explicar, em termos narrativos, como tocar seu sininho ajuda um aliado, ele ganha +1 no teste relevante."},
+  {"id": "first-aid-kit", "name": "Kit de Primeiros Socorros", "trait": "Curativos Prontos", "effect": "Uma vez por dia, você pode usar este kit de primeiros socorros para ajudar um aliado a se recuperar de um ferimento (a critério do MJ)."},
+  {"id": "milk-crate", "name": "Engradado de Plástico", "trait": "Grande Transportador", "effect": "Sua bike pode carregar um item grande. Você deve explicar, em termos narrativos, porque sua bike está equipada para carregar esse item."},
+  {"id": "pegs", "name": "Cavilhas", "trait": "Lugar em Pé", "effect": "Sua bike pode carregar um passageiro. Ele também recebe os benefícios da cor da sua bike."},
+  {"id": "tassels", "name": "Borlas", "trait": "Veículo de Fuga", "effect": "Você ganha +1 nos testes quando estiver sendo perseguido."},
+  {"id": "ten-speed", "name": "Dez Marchas", "trait": "Marcha Mais Baixa", "effect": "Você pode mudar a marcha e pedalar forte para acrescentar 1d4 aos seus testes de Fugir, mas você sofre -1 em seus testes de Músculo e Coragem até conseguir recuperar seu fôlego."},
+  {"id": "spoke-cards", "name": "Figurinhas", "trait": "Rodas Barulhentas", "effect": "Você recebe +1 em testes para distrair alguém."},
+  {"id": "dynamo-lights", "name": "Luzes de Dínamo", "trait": "Ciclista Brilhante", "effect": "Você ganha +1 em testes feitos à noite."}
+]

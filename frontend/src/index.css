@@ -1,0 +1,668 @@
+@import "tailwindcss";
+
+/* Uma tela inteira só quando há largura e altura de sobra (1440x900); abaixo disso a página rola normalmente. */
+@custom-variant tall (@media (min-width: 1280px) and (min-height: 860px));
+
+@theme {
+  --font-display: "Londrina Solid", Impact, sans-serif;
+  --font-brush: "Caveat Brush", cursive;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --font-display: "Londrina Solid", Impact, sans-serif;
+  --font-brush: "Caveat Brush", cursive;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  background-color: #1b0f2e;
+  color: #f3eadb;
+  margin: 0;
+  padding: 0;
+}
+
+/* Textura de retícula de quadrinho (Ben-Day dots) sobre a noite violeta */
+.kob-halftone-night {
+  background-image:
+    radial-gradient(rgba(229, 52, 139, 0.08) 1.25px, transparent 0),
+    radial-gradient(rgba(242, 194, 48, 0.05) 1px, transparent 0);
+  background-size: 18px 18px, 28px 28px;
+  background-position: 0 0, 9px 9px;
+}
+
+/* Folha de fichário / anuário pousada sobre a noite com contorno de tinta e sombra dura */
+.kob-paper-sheet {
+  background-color: #f3eadb;
+  background-image:
+    radial-gradient(rgba(23, 17, 31, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 253, 247, 0.45) 0%, rgba(234, 224, 206, 0.35) 100%);
+  background-size: 16px 16px, 100% 100%;
+  color: #17111f;
+  border: 2.5px solid #17111f;
+  box-shadow: 4px 4px 0 #11081f;
+}
+
+/* Fita crepe translúcida colando polaroid / notas */
+.kob-tape {
+  background: linear-gradient(90deg, rgba(242, 225, 174, 0.72), rgba(248, 236, 196, 0.88), rgba(242, 225, 174, 0.72));
+  border-left: 1px dashed rgba(23, 17, 31, 0.2);
+  border-right: 1px dashed rgba(23, 17, 31, 0.2);
+  box-shadow: 0 1px 2px rgba(23, 17, 31, 0.18);
+}
+
+/* Desencontro sutil de serigrafia anos 80 nos títulos de capa */
+.kob-title-shadow {
+  text-shadow:
+    -2px 2px 0 #e5348b,
+    3px 4px 0 #11081f;
+}
+
+/* Campos de texto curtos estilo ficha em papel: sem caixa em repouso, linha/realce no hover e foco */
+.kob-ink-field {
+  background-color: transparent;
+  border: 1.5px solid transparent;
+  border-bottom-color: rgba(23, 17, 31, 0.28);
+  border-bottom-style: dashed;
+  border-radius: 4px;
+  color: #17111f;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.kob-ink-field::placeholder {
+  color: #6e5d80;
+  font-weight: 400;
+}
+
+.kob-ink-field:hover {
+  background-color: rgba(255, 253, 247, 0.65);
+  border-bottom-color: #6b3fa0;
+  border-bottom-style: solid;
+}
+
+.kob-ink-field:focus {
+  outline: none;
+  background-color: #fffdf7;
+  border-color: #6b3fa0;
+  border-bottom-style: solid;
+  box-shadow: 0 0 0 3px rgba(242, 194, 48, 0.45);
+}
+
+/* Campo com lista de sugestões: sem a setinha, que roubava espaço e cortava o texto */
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+/* Papel pautado de caderno com margem rosa.
+   --nb-line e o passo da pauta: desenha as linhas e mede todo o texto do editor (blocos e tamanhos em px sao multiplos dele).
+   --nb-rule e a altura do traco dentro de cada passo (o texto assenta uns 5px acima dele). */
+.notebook-lined-paper,
+.kob-tiptap-prose {
+  --nb-line: 30px;
+  --nb-rule: 26px;
+  --nb-paper: #fffdf7;
+  --nb-ink-line: rgba(107, 63, 160, 0.16);
+  --nb-below: 9.5px; /* quanto o texto base desce abaixo da linha de base dentro do passo (a linha tem 30px, a base fica a 20,5px do topo) */
+}
+
+.notebook-lined-paper {
+  background-color: var(--nb-paper);
+  background-attachment: local;
+  background-image:
+    linear-gradient(90deg, transparent 26px, rgba(229, 52, 139, 0.32) 26px, rgba(229, 52, 139, 0.32) 28px, transparent 28px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--nb-rule) - 1px),
+      var(--nb-ink-line) calc(var(--nb-rule) - 1px),
+      var(--nb-ink-line) var(--nb-rule),
+      transparent var(--nb-rule),
+      transparent var(--nb-line)
+    );
+  background-position-y: 0;
+}
+
+.kob-tiptap-prose {
+  font-size: 16px;
+  line-height: var(--nb-line);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+/* Todo bloco: altura de linha = passo, sem margem nem respiro vertical fracionado. */
+.kob-tiptap-prose p,
+.kob-tiptap-prose h1,
+.kob-tiptap-prose h2,
+.kob-tiptap-prose h3,
+.kob-tiptap-prose ul,
+.kob-tiptap-prose ol,
+.kob-tiptap-prose li,
+.kob-tiptap-prose blockquote,
+.kob-tiptap-prose pre {
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.kob-tiptap-prose p,
+.kob-tiptap-prose li,
+.kob-tiptap-prose blockquote,
+.kob-tiptap-prose pre {
+  font-size: 16px;
+  line-height: var(--nb-line);
+}
+
+/* Trechos em linha nao mexem na altura da linha (so o texto maior, com line-height proprio em multiplo do passo). */
+.kob-tiptap-prose span,
+.kob-tiptap-prose mark,
+.kob-tiptap-prose strong,
+.kob-tiptap-prose em,
+.kob-tiptap-prose u,
+.kob-tiptap-prose s,
+.kob-tiptap-prose code {
+  line-height: 0;
+}
+
+/* Titulos de tamanho fixo: H3 cabe numa linha, H1 e H2 ocupam exatamente duas. */
+.kob-tiptap-prose h1,
+.kob-tiptap-prose h2,
+.kob-tiptap-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.kob-tiptap-prose h3 {
+  font-size: 22px;
+  line-height: var(--nb-line);
+  --nb-below: 9px;
+}
+
+.kob-tiptap-prose h2 {
+  font-size: 32px;
+  line-height: calc(var(--nb-line) * 2);
+  --nb-below: 15px;
+}
+
+.kob-tiptap-prose h1 {
+  font-size: 44px;
+  line-height: calc(var(--nb-line) * 2);
+  --nb-below: 15px;
+}
+
+/* Titulo de duas linhas: esconde o traco do meio (nao corta a letra) e redesenha o de baixo. */
+.kob-tiptap-prose h1,
+.kob-tiptap-prose h2 {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--nb-paper) 0,
+    var(--nb-paper) calc(var(--nb-line) + var(--nb-rule) - 1px),
+    var(--nb-ink-line) calc(var(--nb-line) + var(--nb-rule) - 1px),
+    var(--nb-ink-line) calc(var(--nb-line) + var(--nb-rule)),
+    var(--nb-paper) calc(var(--nb-line) + var(--nb-rule)),
+    var(--nb-paper) calc(var(--nb-line) * 2)
+  );
+}
+
+.kob-tiptap-prose ul {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+}
+
+.kob-tiptap-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+}
+
+.kob-tiptap-prose blockquote {
+  padding-left: 0.75rem;
+  border-left: 3px solid rgba(107, 63, 160, 0.4);
+}
+
+.kob-tiptap-prose pre {
+  white-space: pre-wrap;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.kob-tiptap-prose hr {
+  margin: 0;
+  border: 0;
+  height: var(--nb-line);
+  background: linear-gradient(to bottom, transparent calc(var(--nb-rule) - 1px), rgba(23, 17, 31, 0.5) calc(var(--nb-rule) - 1px), rgba(23, 17, 31, 0.5) var(--nb-rule), transparent var(--nb-rule));
+}
+
+/* Celular e tablet: alvos de toque de pelo menos 44px (contrato, seção 8.2).
+   Fora de @layer de propósito, para valer sobre os utilitários `min-h-[...]`. */
+@media screen and (max-width: 1023px) {
+  button,
+  select,
+  [role="tab"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]) {
+    min-height: 44px;
+  }
+}
+
+/* prefers-reduced-motion: desliga transições e animações (as animações novas já nascem só em no-preference). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+
+/* Folha de caderno virando ao trocar de página (curta; desligada em prefers-reduced-motion) */
+@keyframes kob-page-turn-next {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-14deg) translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-page-turn-prev {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(14deg) translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kob-page-turn-next {
+  transform-origin: left center;
+  animation: kob-page-turn-next 240ms ease-out backwards;
+}
+
+.kob-page-turn-prev {
+  transform-origin: right center;
+  animation: kob-page-turn-prev 240ms ease-out backwards;
+}
+
+/* ============================================================
+   Fundo (imagem da capa) com véu roxo: login, lista e ficha
+   ============================================================ */
+.kob-bg-night {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #1b0f2e;
+  background-image: var(--kob-veil), url('./assets/bg-night.webp');
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+  --kob-veil: linear-gradient(180deg, rgba(27, 15, 46, 0.9) 0%, rgba(27, 15, 46, 0.5) 34%, rgba(27, 15, 46, 0.3) 62%, rgba(27, 15, 46, 0.8) 100%);
+}
+
+.kob-bg-night[data-variant='list'] {
+  --kob-veil: linear-gradient(180deg, rgba(27, 15, 46, 0.9) 0%, rgba(27, 15, 46, 0.62) 30%, rgba(27, 15, 46, 0.42) 62%, rgba(27, 15, 46, 0.86) 100%);
+}
+
+.kob-bg-night[data-variant='sheet'] {
+  --kob-veil: linear-gradient(180deg, rgba(22, 12, 38, 0.92) 0%, rgba(22, 12, 38, 0.8) 55%, rgba(22, 12, 38, 0.86) 100%);
+}
+
+/* ============================================================
+   Celular: barra inferior, Salvar flutuante, folha de baixo
+   ============================================================ */
+.kob-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Botões de sombra dura afundam ao clicar (vale também para os que já têm utilitários de sombra) */
+button[class*='shadow-[2px_2px_0']:not(:disabled),
+button[class*='shadow-[3px_3px_0']:not(:disabled),
+button[class*='shadow-[4px_4px_0']:not(:disabled),
+a[class*='shadow-[3px_3px_0']:not([aria-disabled='true']) {
+  transition:
+    transform 110ms ease,
+    translate 150ms ease,
+    box-shadow 110ms ease;
+}
+
+button[class*='shadow-[2px_2px_0']:not(:disabled):active,
+button[class*='shadow-[3px_3px_0']:not(:disabled):active,
+button[class*='shadow-[4px_4px_0']:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #11081f;
+}
+
+/* Cartão da lista levanta no hover */
+.kob-lift {
+  transition:
+    translate 180ms ease,
+    box-shadow 180ms ease,
+    rotate 180ms ease;
+}
+
+.kob-lift:hover {
+  translate: 0 -5px;
+  box-shadow: 4px 9px 0 #11081f;
+}
+
+/* ============================================================
+   Movimento (L): só entra em cena se o usuário não pediu menos movimento
+   ============================================================ */
+@keyframes kob-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kob-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-sheet-up {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-die-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes kob-saved-blink {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(140, 240, 229, 0);
+    filter: none;
+  }
+  30% {
+    box-shadow: 0 0 0 6px rgba(140, 240, 229, 0.55);
+    filter: brightness(1.5);
+  }
+  60% {
+    box-shadow: 0 0 0 2px rgba(140, 240, 229, 0.3);
+  }
+}
+
+/* Moeda de fliperama: giro curto no eixo Y e brilho diagonal ao clicar. Parada o resto do tempo. */
+@keyframes kob-coin-flip {
+  from {
+    transform: perspective(360px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(360px) rotateY(360deg);
+  }
+}
+
+@keyframes kob-coin-shine {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes kob-heart-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kob-coin-shine {
+  position: absolute;
+  inset: 4%;
+  border-radius: 9999px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.kob-coin-shine::after {
+  content: '';
+  position: absolute;
+  inset: -10% 0;
+  width: 55%;
+  left: 22%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-18deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-overlay-in {
+    animation: kob-fade-in 200ms ease-out backwards;
+  }
+
+  /* Pergunta de relacionamento nova: só opacidade, até 180 ms. */
+  .kob-q-in {
+    animation: kob-fade-in 180ms ease-out backwards;
+  }
+
+  .kob-pop-in {
+    animation: kob-pop-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1.05) backwards;
+  }
+
+  @media (max-width: 639px) {
+    .kob-pop-in {
+      animation: kob-sheet-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    }
+  }
+
+  .kob-slide-in {
+    animation: kob-slide-in 260ms ease-out backwards;
+  }
+
+  .kob-view-in {
+    animation: kob-view-in 220ms ease-out backwards;
+  }
+
+  .kob-rise-in {
+    animation: kob-rise-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .kob-die-in {
+    animation: kob-die-in 160ms ease-out backwards;
+  }
+
+  .kob-bump {
+    animation: kob-bump 300ms ease-out;
+  }
+
+  .kob-saved-blink {
+    animation: kob-saved-blink 400ms ease-out;
+  }
+
+  .kob-coin-flip {
+    animation: kob-coin-flip 340ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+  }
+
+  .kob-coin-shine-run {
+    opacity: 1;
+  }
+
+  .kob-coin-shine-run::after {
+    animation: kob-coin-shine 340ms ease-out var(--d, 0ms) backwards;
+  }
+
+  .kob-heart-pop {
+    animation: kob-heart-pop 180ms ease-out;
+  }
+}
+
+/* Entrada em cascata das opções do seletor de dado; "pulinho" da opção de consentimento marcada */
+@keyframes kob-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kob-bump-soft {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-slide-up {
+    animation: kob-slide-up 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  }
+
+  .kob-bump-soft {
+    animation: kob-bump-soft 220ms ease-out;
+  }
+}
+
+/* Amostras de cor do caderno: alvo de toque grande no celular, bolinha pequena no desktop */
+.kob-swatch-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* Cor pronta: bolinha de 22px. A roda e maior (30px) e e so o disco colorido, sem icone por cima. */
+.kob-swatch-dot {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.kob-swatch-hit-wheel {
+  width: 34px;
+  height: 34px;
+}
+
+.kob-swatch-wheel {
+  width: 30px;
+  height: 30px;
+}
+
+@media screen and (max-width: 1023px) {
+  .kob-swatch-hit {
+    width: 44px;
+    height: 44px;
+  }
+
+  .kob-swatch-dot {
+    width: 26px;
+    height: 26px;
+  }
+
+  .kob-swatch-wheel {
+    width: 34px;
+    height: 34px;
+  }
+}

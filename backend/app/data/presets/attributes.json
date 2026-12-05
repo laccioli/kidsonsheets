@@ -1,0 +1,8 @@
+[
+  {"id": "brains", "label": "Cérebro", "label_en": "Brains", "hint": "Raciocinar, lembrar, investigar, perceber detalhes e resolver enigmas."},
+  {"id": "brawn", "label": "Músculo", "label_en": "Brawn", "hint": "Força bruta e resistência do corpo: erguer, empurrar, aguentar o tranco."},
+  {"id": "fight", "label": "Lutar", "label_en": "Fight", "hint": "Partir para cima: atacar, se defender no braço, enfrentar uma ameaça de frente."},
+  {"id": "flight", "label": "Fugir", "label_en": "Flight", "hint": "Agilidade e reflexo: correr, esquivar, pular, se esconder, escapar."},
+  {"id": "charm", "label": "Charme", "label_en": "Charm", "hint": "Lidar com gente: convencer, enrolar, acalmar, fazer amizade."},
+  {"id": "grit", "label": "Coragem", "label_en": "Grit", "hint": "Firmeza por dentro: encarar o medo e a dor, não desistir, resistir à pressão."}
+]

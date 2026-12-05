@@ -1,0 +1,18 @@
+[
+  {"id": "treasure-hunter", "name": "Caçador de Tesouros", "name_en": "Treasure Hunter", "description": "Você pode gastar 1 FA para encontrar um item útil nos seus arredores."},
+  {"id": "quick-healing", "name": "Cura Rápida", "name_en": "Quick Healing", "description": "(Gratuito para crianças, disponível para adolescentes e adultos.) Você se recupera de ferimentos mais rápido e não sofre efeitos duradouros da maioria."},
+  {"id": "cool-under-pressure", "name": "Frio Sob Pressão", "name_en": "Cool Under Pressure", "description": "Pode gastar 1 Ficha de Adversidade para obter metade do valor do seu dado em vez de rolar em uma Decisão Rápida."},
+  {"id": "skilled-at", "name": "Habilidoso em...", "name_en": "Skilled at ___", "description": "(Gratuito para adultos, disponível para adolescentes e, a critério do MJ, para crianças.) Escolha uma habilidade (sujeita à aprovação do MJ). Você obtém sucesso até mesmo em testes moderadamente difíceis que envolvam essa habilidade. Se o MJ decidir que você precisa rolar para um teste mais difícil, acrescente +3 ao resultado."},
+  {"id": "heroic", "name": "Heroico", "name_en": "Heroic", "description": "Você não precisa da permissão do MJ para gastar FA para ignorar seus Medos."},
+  {"id": "intuitive", "name": "Intuitivo", "name_en": "Intuitive", "description": "Pode gastar 1 FA para perguntar ao MJ sobre os seus arredores, um PNJ, ou coisa parecida. O MJ precisa responder honestamente."},
+  {"id": "loyal", "name": "Leal", "name_en": "Loyal", "description": "Cada uma das FA gastas para ajudar os seus amigos dá a eles +2 em vez de +1."},
+  {"id": "unassuming", "name": "Modesto", "name_en": "Unassuming", "description": "Você pode gastar 2 FA para não ser visto, na medida do possível (a critério do MJ)."},
+  {"id": "gross", "name": "Nojento", "name_en": "Gross", "description": "Você tem algum tipo de truque corporal nojento (barulhento, silencioso, fedido... cabe a você) que você consegue fazer quando desejar."},
+  {"id": "prepared", "name": "Preparado", "name_en": "Prepared", "description": "Você pode gastar 2 FA para do nada ter um item comum com você (a critério do MJ)."},
+  {"id": "protective", "name": "Protetor", "name_en": "Protective", "description": "Acrescenta +3 aos resultados quando estiver defendendo um dos seus amigos."},
+  {"id": "rebellious", "name": "Rebelde", "name_en": "Rebellious", "description": "(Gratuito e disponível apenas para adolescentes.) Acrescenta +3 aos resultados para persuadir ou resistir à persuasão de Crianças. Acrescenta +3 aos resultados para resistir à persuasão de Adultos."},
+  {"id": "wealthy", "name": "Rico", "name_en": "Wealthy", "description": "Pode gastar dinheiro como se estivesse em uma faixa etária mais elevada. Por exemplo, uma criança rica terá uma renda disponível similar à de um adolescente típico e um adolescente rico terá a renda disponível de um adulto típico. Um adulto rico não precisa se preocupar demais com dinheiro. Ele poderia comprar tudo o que precisar e, muito provavelmente, escapar de situações difíceis usando sua riqueza."},
+  {"id": "tough", "name": "Robusto", "name_en": "Tough", "description": "Se você perder um teste de combate, acrescente +3 à diferença do resultado. Você ainda perderá o teste de qualquer jeito, mas poderá reduzir sua perda para até -1."},
+  {"id": "lucky", "name": "Sortudo", "name_en": "Lucky", "description": "Você pode gastar 2 FA para rerrolar um teste de atributo."},
+  {"id": "easygoing", "name": "Tranquilo", "name_en": "Easygoing", "description": "Ganha 2 Fichas de Adversidade quando falhar, em vez de só 1."}
+]
