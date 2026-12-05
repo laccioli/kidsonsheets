@@ -1,3 +1,3 @@
 """KoB Sheets: backend FastAPI das fichas de Kids on Bikes (2ª edição)."""
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"

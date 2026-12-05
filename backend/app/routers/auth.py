@@ -8,7 +8,8 @@ from app.core.errors import ApiError
 from app.core.security import SESSION_COOKIE
 from app.db.engine import get_db
 from app.db.models import User
-from app.schemas.auth import Credentials, PasswordChange, UserOut
+from app.schemas.auth import Credentials, PasswordChange, RegisterBody, RegistrationInfo, UserOut
+from app.services import access
 from app.services import auth as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -37,13 +38,22 @@ async def _out(request: Request, db: AsyncSession, user: User) -> UserOut:
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 async def register(
-    body: Credentials,
+    body: RegisterBody,
     request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
 ) -> UserOut:
     settings = _settings(request)
-    user = await auth_service.register_user(db, settings, body.username, body.password)
+    client_key = request.client.host if request.client else "-"
+    user = await auth_service.register_user(
+        db,
+        settings,
+        body.username,
+        body.password,
+        body.invite_code,
+        request.app.state.invite_limiter,
+        client_key,
+    )
     token = await auth_service.create_session(db, settings, user)
     await db.commit()
     _set_session_cookie(response, settings, token)
@@ -113,3 +123,16 @@ async def change_password(
     )
     await db.commit()
     return await _out(request, db, user)
+
+
+@router.get("/registration", response_model=RegistrationInfo)
+async def registration_info(
+    request: Request, response: Response, db: AsyncSession = Depends(get_db)
+) -> RegistrationInfo:
+    settings = _settings(request)
+    response.headers["Cache-Control"] = "no-store"
+    mode = await access.get_mode(db, settings)
+    return RegistrationInfo(
+        enabled=settings.registration_enabled,
+        invite_required=settings.registration_enabled and mode == "invite",
+    )

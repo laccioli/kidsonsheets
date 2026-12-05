@@ -13,7 +13,13 @@ from app.core.security import hash_password
 from app.db.engine import get_db
 from app.core.clock import utcnow
 from app.db.models import Campaign, CampaignMember, Session, Sheet, User
-from app.schemas.admin import AdminPasswordReset, AdminUserOut
+from app.schemas.admin import (
+    AdminPasswordReset,
+    AdminUserOut,
+    RegistrationAdminOut,
+    RegistrationPatch,
+)
+from app.services import access
 from app.services import auth as auth_service
 from app.services import campaigns as campaigns_service
 from app.services import portraits
@@ -143,3 +149,47 @@ async def delete_user(
         len(owned),
     )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+async def _registration_out(request: Request, response: Response, db: AsyncSession) -> RegistrationAdminOut:
+    settings = request.app.state.settings
+    response.headers["Cache-Control"] = "no-store"
+    mode = await access.get_mode(db, settings)
+    code = await access.get_code(db)
+    await db.commit()
+    return RegistrationAdminOut(mode=mode, invite_code=code, env_enabled=settings.registration_enabled)
+
+
+@router.get("/registration", response_model=RegistrationAdminOut)
+async def get_registration(
+    request: Request,
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> RegistrationAdminOut:
+    return await _registration_out(request, response, db)
+
+
+@router.patch("/registration", response_model=RegistrationAdminOut)
+async def patch_registration(
+    body: RegistrationPatch,
+    request: Request,
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> RegistrationAdminOut:
+    await access.set_mode(db, body.mode)
+    log.info("administrador %s %s o cadastro", admin.username, "abriu" if body.mode == "open" else "fechou")
+    return await _registration_out(request, response, db)
+
+
+@router.post("/registration/rotate-code", response_model=RegistrationAdminOut)
+async def rotate_registration_code(
+    request: Request,
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> RegistrationAdminOut:
+    await access.rotate_code(db)
+    log.info("administrador %s gerou novo código de convite", admin.username)
+    return await _registration_out(request, response, db)

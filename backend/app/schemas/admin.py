@@ -1,6 +1,8 @@
 """Respostas do painel do administrador."""
 
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
 
 
 class AdminUserOut(BaseModel):
@@ -17,3 +19,15 @@ class AdminPasswordReset(BaseModel):
     user_id: int
     username: str
     temporary_password: str
+
+
+class RegistrationAdminOut(BaseModel):
+    mode: str
+    invite_code: str
+    env_enabled: bool
+
+
+class RegistrationPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["invite", "open"]

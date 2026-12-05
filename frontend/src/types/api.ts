@@ -11,6 +11,7 @@ export interface UserOut {
 export interface AuthCredentials {
   username: string
   password: string
+  invite_code?: string
 }
 
 export interface SheetSummary {
@@ -67,4 +68,15 @@ export interface AdminPasswordReset {
   user_id: number
   username: string
   temporary_password: string
+}
+
+export interface RegistrationInfo {
+  enabled: boolean
+  invite_required: boolean
+}
+
+export interface RegistrationAdmin {
+  mode: 'invite' | 'open'
+  invite_code: string
+  env_enabled: boolean
 }

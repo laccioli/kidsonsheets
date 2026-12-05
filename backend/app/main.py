@@ -16,6 +16,7 @@ from app.core.errors import ApiError, install_error_handlers
 from app.core.security import LoginRateLimiter
 from app.db.engine import build_engine, build_sessionmaker, migrate_to_head, prepare_directories
 from app.routers import admin, auth, campaigns, health, presets, sheets
+from app.services.access import ensure_invite_code
 from app.services.auth import ensure_admin_account
 from app.services.presets import load_presets
 
@@ -87,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.engine = engine
             app.state.sessionmaker = build_sessionmaker(engine)
             await ensure_admin_account(app.state.sessionmaker, settings)
+            await ensure_invite_code(app.state.sessionmaker)
             app.state.presets = load_presets()
             yield
         finally:
@@ -95,6 +97,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="KoB Sheets", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    app.state.invite_limiter = LoginRateLimiter(settings.invite_max_attempts, settings.invite_window_seconds)
     app.state.login_limiter = LoginRateLimiter(settings.login_max_attempts, settings.login_window_seconds)
 
     app.state.campaign_join_limiter = LoginRateLimiter(
