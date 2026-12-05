@@ -7,6 +7,7 @@ import {
   useState,
   type ChangeEvent,
   type ClipboardEvent as ReactClipboardEvent,
+  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -37,6 +38,7 @@ import { fetchImageAsDataUrl, resizePortraitFile } from '../../lib/image'
 import { useBump } from '../../lib/motion'
 import type { Presets } from '../../types/presets'
 import {
+  AGE_GROUP_LABELS,
   ATTRIBUTE_LABELS,
   ATTRIBUTE_ORDER,
   DEFAULT_INTIMACY_EMPTY_LABEL,
@@ -115,6 +117,11 @@ export function SheetPage() {
   const [ageNotice, setAgeNotice] = useState<string | null>(null)
   const ageDebounce = useRef<number | null>(null)
   const ageNoticeTimer = useRef<number | null>(null)
+  const ageDirtyWhileFocusedRef = useRef(false)
+  const ageGroupBoxRef = useRef<HTMLDivElement | null>(null)
+  const [bikeExpanded, setBikeExpanded] = useState(false)
+  const [bikeDescFocused, setBikeDescFocused] = useState(false)
+  const bikeDescRef = useRef<HTMLTextAreaElement | null>(null)
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false,
@@ -378,6 +385,10 @@ export function SheetPage() {
     return presets.age_groups.find((g) => g.id === state.data.identity.age_group) ?? null
   }, [presets, state.data.identity.age_group])
 
+  const selectedAgeGroupLabel =
+    selectedAgeGroup?.label ??
+    (state.data.identity.age_group ? AGE_GROUP_LABELS[state.data.identity.age_group] : null)
+
   const ageBonusLocked =
     state.data.identity.age_group !== null &&
     state.data.identity.age_bonus_group === state.data.identity.age_group
@@ -397,10 +408,18 @@ export function SheetPage() {
     }
   }
 
-  // Idade: só inteiro de 0 a 120. A faixa acompanha a idade pela ação CHANGE_AGE_GROUP (bônus troca num passo).
+  // Idade: inteiro de 1 a 120; 0 ou vazio = sem idade (age: null).
+  // A faixa segue exclusivamente a idade pela ação CHANGE_AGE_GROUP (bônus troca num passo).
   // Botões e setas: imediato. Digitando: ao sair do campo, com Enter ou 800 ms depois da última tecla.
   const ageGroupFor = (age: number) =>
     presets?.age_groups.find((g) => age >= g.min_age && age <= g.max_age) ?? null
+
+  const parseAgeInput = (raw: string): number | null => {
+    const digits = raw.replace(/\D/g, '').slice(0, 3)
+    if (digits === '') return null
+    const parsed = Math.min(120, Number.parseInt(digits, 10))
+    return parsed <= 0 ? null : parsed
+  }
 
   const showAgeNotice = (age: number, label: string, min: number, max: number) => {
     if (ageNoticeTimer.current) window.clearTimeout(ageNoticeTimer.current)
@@ -413,37 +432,56 @@ export function SheetPage() {
     ageDebounce.current = null
   }
 
+  /** Estremece apenas a caixa da Faixa (250 ms) quando a mudança de idade altera a faixa. */
+  const triggerAgeGroupShake = () => {
+    const el = ageGroupBoxRef.current
+    if (!el) return
+    el.classList.remove('kob-age-shake')
+    void el.offsetWidth
+    el.classList.add('kob-age-shake')
+  }
+
   /** Aplica a faixa da idade atual; `patch` leva a idade junto quando a troca é imediata. */
   const syncAgeGroup = (age: number | null, patch?: Partial<Identity>) => {
     clearAgeDebounce()
-    if (age === null) return
+    const prevGroup = stateRef.current.data.identity.age_group
+    if (age === null || age <= 0) {
+      if (prevGroup !== null) {
+        changeAgeGroup(null, patch)
+        triggerAgeGroupShake()
+      } else if (patch) {
+        dispatch({ type: 'UPDATE_IDENTITY', patch })
+      }
+      return
+    }
     const match = ageGroupFor(age)
-    if (match && match.id !== stateRef.current.data.identity.age_group) {
+    if (match && match.id !== prevGroup) {
       changeAgeGroup(match.id, patch)
       showAgeNotice(age, match.label, match.min_age, match.max_age)
+      triggerAgeGroupShake()
     } else if (patch) {
       dispatch({ type: 'UPDATE_IDENTITY', patch })
     }
   }
 
   const handleAgeChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 3)
-    if (digits === '') {
-      clearAgeDebounce()
-      dispatch({ type: 'UPDATE_IDENTITY', patch: { age: null } })
-      return
-    }
-    const age = Math.min(120, Number.parseInt(digits, 10))
+    const age = parseAgeInput(raw)
+    ageDirtyWhileFocusedRef.current = true
     dispatch({ type: 'UPDATE_IDENTITY', patch: { age } })
     clearAgeDebounce()
-    ageDebounce.current = window.setTimeout(() => syncAgeGroup(stateRef.current.data.identity.age), 800)
+    ageDebounce.current = window.setTimeout(() => {
+      ageDirtyWhileFocusedRef.current = false
+      syncAgeGroup(age, { age })
+    }, 800)
   }
 
   const stepAge = (delta: number) => {
     const current = stateRef.current.data.identity.age ?? 0
-    const age = Math.max(0, Math.min(120, current + delta))
-    if (age === stateRef.current.data.identity.age) return
-    syncAgeGroup(age, { age })
+    const nextNum = Math.max(0, Math.min(120, current + delta))
+    const nextAge = nextNum === 0 ? null : nextNum
+    if (nextAge === stateRef.current.data.identity.age) return
+    ageDirtyWhileFocusedRef.current = false
+    syncAgeGroup(nextAge, { age: nextAge })
   }
 
   const handleAgeKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -454,7 +492,9 @@ export function SheetPage() {
       e.preventDefault()
       stepAge(-1)
     } else if (e.key === 'Enter') {
-      syncAgeGroup(stateRef.current.data.identity.age)
+      const age = parseAgeInput(e.currentTarget.value)
+      ageDirtyWhileFocusedRef.current = false
+      syncAgeGroup(age, { age })
     } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/\d/.test(e.key)) {
       e.preventDefault()
     }
@@ -486,9 +526,12 @@ export function SheetPage() {
     state.data.bike.upgrade.trim() !== '' &&
     !presets.bike_upgrades.some((o) => sameName(o.name, state.data.bike.upgrade))
 
-  const handleAgeBlur = () => {
+  const handleAgeBlur = (e: ReactFocusEvent<HTMLInputElement>) => {
     setAgeEditing(false)
-    syncAgeGroup(stateRef.current.data.identity.age)
+    if (!ageDirtyWhileFocusedRef.current && ageDebounce.current === null) return
+    ageDirtyWhileFocusedRef.current = false
+    const age = parseAgeInput(e.currentTarget.value)
+    syncAgeGroup(age, { age })
   }
 
   const matchedArchetype = useMemo(() => {
@@ -579,6 +622,16 @@ export function SheetPage() {
   const showPanel = !isMobileView || mobileView !== 'sheet'
   const panelTab: ActiveTab = isMobileView && mobileView !== 'sheet' ? mobileView : activeTab
 
+  const handleToggleBikeCard = () => {
+    setBikeExpanded((prev) => {
+      const next = !prev
+      if (!next && bikeDescFocused) {
+        bikeDescRef.current?.blur()
+      }
+      return next
+    })
+  }
+
   const saveStatusPill = (
     <span
       key={`status-${savePulse}`}
@@ -603,7 +656,7 @@ export function SheetPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#1B0F2E] text-[#F3EADB] flex items-center justify-center gap-3">
+      <div className="min-h-screen bg-[#120822] text-[#F3EADB] flex items-center justify-center gap-3">
         <Loader2 className="w-6 h-6 animate-spin text-[#F2C230]" aria-hidden="true" />
         <span className="text-base font-medium">Abrindo ficha...</span>
       </div>
@@ -612,7 +665,7 @@ export function SheetPage() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-[#1B0F2E] text-[#F3EADB] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col items-center justify-center p-6 text-center">
         <p className="font-display text-3xl uppercase mb-2">Ops! Ficha não encontrada</p>
         <p className="text-base text-[#C7AFE8] mb-5">{loadError}</p>
         <button
@@ -628,7 +681,7 @@ export function SheetPage() {
 
   return (
     <>
-      <div className="relative min-h-screen tall:h-[calc(100vh-var(--api-banner-h,0px))] tall:overflow-hidden bg-[#1B0F2E] text-[#F3EADB] flex flex-col print:hidden">
+      <div className="relative min-h-screen tall:h-[calc(100vh-var(--api-banner-h,0px))] tall:overflow-hidden bg-[#120822] text-[#F3EADB] flex flex-col print:hidden">
         <SuburbanNightBackdrop variant="sheet" />
 
         {/* Barra de Topo Compacta */}
@@ -791,7 +844,10 @@ export function SheetPage() {
         <main className="relative flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 py-2.5 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-2.5 grid grid-cols-1 xl:grid-cols-[1.46fr_1fr] gap-3">
           {/* ZONA ESQUERDA (~60%): Identidade → Atributos → Tokens & Bike → Pontos Fortes */}
           {showLeftZone && (
-          <div className={`flex flex-col gap-2.5 tall:gap-2 min-h-0 ${isMobileView ? 'kob-view-in' : ''}`}>
+          <div
+            data-testid="sheet-left-zone"
+            className={`flex flex-col gap-2.5 tall:gap-2 min-h-0 tall:overflow-y-auto tall:overflow-x-hidden tall:pt-3 tall:-mt-3 tall:pr-2 tall:-mr-2 tall:pb-2 tall:-mb-2 ${isMobileView ? 'kob-view-in' : ''}`}
+          >
             {/* 1. IDENTIDADE & RETRATO GRANDE + CONSENTIMENTO */}
             <section className="relative kob-paper-sheet rounded-xl px-3.5 py-2.5 tall:py-2">
               <div
@@ -851,7 +907,7 @@ export function SheetPage() {
                 </div>
 
                 {/* Campos de Identidade sem cara de formulário */}
-                <div className="flex-1 min-w-0 w-full space-y-2 tall:space-y-0.5">
+                <div className="flex-1 min-w-0 w-full space-y-3 tall:space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <label
@@ -881,16 +937,16 @@ export function SheetPage() {
                     </span>
                   </div>
 
-                  {/* Linha única com Tropo, Idade, Faixa e Pronomes */}
-                  <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1.35fr)_104px_120px_minmax(0,76px)] gap-2 items-end">
-                    <div className="col-span-2 sm:col-span-1">
+                  {/* Linha com Tropo, Idade e Faixa: rótulos na mesma linha de base, Idade e Faixa em par de caixas */}
+                  <div className="grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_128px_136px] gap-x-3 gap-y-2.5 items-start">
+                    <div className="col-span-2 lg:col-span-1 min-w-0 flex flex-col">
                       <label
                         htmlFor="archetype-input"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
                       >
                         Tropo
                       </label>
-                      <div className="flex items-center gap-1">
+                      <div className="h-[38px] max-lg:h-[50px] flex items-center gap-1.5 min-w-0">
                         <input
                           id="archetype-input"
                           data-testid="archetype-input"
@@ -905,7 +961,7 @@ export function SheetPage() {
                             })
                           }
                           placeholder="Escreva ou use a Lista"
-                          className="kob-ink-field flex-1 min-w-0 px-1.5 py-1 text-[15px] font-bold text-[#17111F]"
+                          className="kob-ink-field flex-1 min-w-0 h-full px-1.5 py-0.5 text-[15px] font-bold text-[#17111F]"
                         />
                         <button
                           type="button"
@@ -913,21 +969,24 @@ export function SheetPage() {
                           aria-haspopup="dialog"
                           onClick={() => setArchetypeMenuOpen(true)}
                           title="Ver a lista de tropos do livro"
-                          className="min-h-[32px] px-2.5 py-1 rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-[#17111F] shrink-0 cursor-pointer shadow-[2px_2px_0_#17111F]"
+                          className="h-[36px] max-lg:h-[44px] px-2.5 py-0.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-[#17111F] shrink-0 cursor-pointer shadow-[2px_2px_0_#17111F]"
                         >
                           Lista
                         </button>
                       </div>
                     </div>
 
-                    <div className="relative">
+                    <div className="min-w-0 flex flex-col">
                       <label
                         htmlFor="identity-age"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
                       >
                         Idade
                       </label>
-                      <div className="flex items-center gap-0.5">
+                      <div
+                        data-testid="identity-age-box"
+                        className="kob-identity-box px-0.5 flex items-center gap-0.5 min-w-0"
+                      >
                         <button
                           type="button"
                           data-testid="identity-age-minus"
@@ -951,8 +1010,8 @@ export function SheetPage() {
                           onFocus={() => setAgeEditing(true)}
                           onPaste={handleAgePaste}
                           onBlur={handleAgeBlur}
-                          placeholder="13"
-                          className="kob-ink-field w-full min-w-0 px-0.5 py-1 text-[15px] font-bold text-[#17111F] text-center"
+                          placeholder="0"
+                          className="flex-1 w-full min-w-0 h-full bg-transparent border-0 px-0.5 py-0 text-[15px] font-bold text-[#17111F] placeholder:text-[#6E5D80] placeholder:font-bold text-center focus:outline-none"
                         />
                         <button
                           type="button"
@@ -965,81 +1024,41 @@ export function SheetPage() {
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <div aria-live="polite" className="absolute left-0 bottom-full z-20 mb-0.5 pointer-events-none">
-                        {ageNotice && (
-                          <span
-                            data-testid="age-group-notice"
-                            className="kob-q-in inline-block whitespace-nowrap max-w-[calc(100vw-4rem)] rounded-md border border-[#3A8F86] bg-[#E3F3EF] px-2 py-0.5 text-xs font-bold text-[#0F4D46] shadow-[1px_1px_0_#3A8F86]"
-                          >
-                            {ageNotice}
-                          </span>
-                        )}
-                      </div>
+                      <span data-testid="age-group-notice" aria-live="polite" className="sr-only">
+                        {ageNotice ?? ''}
+                      </span>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="identity-age-group"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                    <div className="min-w-0 flex flex-col">
+                      <span
+                        id="identity-age-group-label"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
                       >
                         Faixa
-                        {state.data.identity.age !== null && (
-                          <svg viewBox="0 0 16 16" className="inline-block w-3 h-3 ml-1 -mt-0.5" aria-hidden="true">
-                            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
-                            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                          </svg>
-                        )}
-                      </label>
-                      <select
+                      </span>
+                      <div
                         id="identity-age-group"
+                        ref={ageGroupBoxRef}
                         data-testid="identity-age-group"
-                        value={state.data.identity.age_group ?? ''}
-                        onChange={(e) => changeAgeGroup((e.target.value || null) as AgeGroupId | null)}
-                        disabled={state.data.identity.age !== null}
-                        title={state.data.identity.age !== null ? 'A faixa segue a idade. Apague a idade para escolher à mão.' : undefined}
-                        className="kob-ink-field kob-locked-field w-full pl-0.5 pr-0 py-1 text-[14px] font-bold text-[#17111F] cursor-pointer"
+                        data-value={state.data.identity.age_group ?? ''}
+                        aria-labelledby="identity-age-group-label"
+                        onAnimationEnd={() => ageGroupBoxRef.current?.classList.remove('kob-age-shake')}
+                        title="A faixa acompanha automaticamente a idade."
+                        className="kob-identity-box px-2.5 flex items-center justify-center min-w-0 text-[15px] font-bold select-none"
                       >
-                        <option value="">Sem faixa</option>
-                        {(presets?.age_groups ?? [
-                          { id: 'child', label: 'Criança' },
-                          { id: 'teen', label: 'Adolescente' },
-                          { id: 'adult', label: 'Adulto' },
-                        ]).map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="col-span-2 sm:col-span-1">
-                      <label
-                        htmlFor="identity-pronouns"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
-                      >
-                        Pronomes
-                      </label>
-                      <input
-                        id="identity-pronouns"
-                        type="text"
-                        maxLength={40}
-                        value={state.data.identity.pronouns}
-                        onChange={(e) =>
-                          dispatch({
-                            type: 'UPDATE_IDENTITY',
-                            patch: { pronouns: e.target.value },
-                          })
-                        }
-                        placeholder="ele/dele"
-                        className="kob-ink-field w-full px-1.5 py-1 text-[15px] font-medium text-[#17111F]"
-                      />
+                        {/* A cor fica no texto, não na caixa: a classe da caixa não pode mudar entre renders,
+                            senão o React apaga o `kob-age-shake` posto à mão na primeira troca de faixa. */}
+                        <span className={`truncate ${selectedAgeGroupLabel ? 'text-[#17111F]' : 'text-[#6E5D80]'}`}>
+                          {selectedAgeGroupLabel ?? '—'}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Consentimento: rótulo e resumo à esquerda, botão à direita na mesma linha; selo do bônus embaixo */}
-                  <div className="pt-0.5 tall:pt-0 border-t border-dashed border-[#C7B9A1]">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <div className="flex items-center gap-2 shrink-0">
+                  {/* Consentimento separado por respiro limpo (sem linha tracejada), botão Editar colado ao resumo */}
+                  <div className="pt-0.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 shrink-0">
                         <ConsentBlockIcon className="w-5 h-5 shrink-0" />
                         <span className="text-xs font-bold uppercase tracking-wider text-[#5E4E70] shrink-0">
                           Consentimento:
@@ -1047,7 +1066,7 @@ export function SheetPage() {
                       </div>
                       <span
                         data-testid="consent-summary"
-                        className="order-3 basis-full sm:order-none sm:basis-auto sm:flex-1 min-w-0 text-[15px] font-bold text-[#17111F] break-words"
+                        className="min-w-0 max-w-full text-[15px] font-bold text-[#17111F] break-words leading-snug"
                         title={consentSummaryText}
                       >
                         {consentSummaryText}
@@ -1061,7 +1080,7 @@ export function SheetPage() {
                           setConsentAdjusted(null)
                           setConsentOpen(true)
                         }}
-                        className={`order-2 ml-auto sm:order-none min-h-[32px] tall:min-h-[28px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border-2 border-[#17111F] text-xs font-bold cursor-pointer shrink-0 ${
+                        className={`min-h-[30px] tall:min-h-[28px] inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border-2 border-[#17111F] text-xs font-bold cursor-pointer shrink-0 shadow-[2px_2px_0_#17111F] ${
                           consentHasAny
                             ? 'bg-[#E5348B] text-[#FFFDF7]'
                             : 'bg-[#FAF5EC] hover:bg-[#EAE0CE] text-[#17111F]'
@@ -1072,12 +1091,12 @@ export function SheetPage() {
                     </div>
 
                     {selectedAgeGroup && (
-                      <div className="mt-0.5 tall:mt-0 flex flex-wrap items-center gap-2 max-w-full">
+                      <div className="mt-1 tall:mt-0.5 flex flex-wrap items-center gap-2 min-w-0 max-w-full">
                         {ageBonusLocked ? (
                           <span
                             data-testid="age-bonus-status"
                             title={ageBonusText}
-                            className="min-h-[24px] tall:min-h-[22px] inline-flex items-center gap-1.5 px-2.5 py-0 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold text-[#0F4D46]"
+                            className="min-h-[24px] tall:min-h-[22px] max-w-full min-w-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold text-[#0F4D46]"
                           >
                             <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
                               <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
@@ -1088,7 +1107,7 @@ export function SheetPage() {
                                 strokeWidth="1.6"
                               />
                             </svg>
-                            <span>{ageBonusText}</span>
+                            <span className="min-w-0 break-words">{ageBonusText}</span>
                           </span>
                         ) : (
                           <button
@@ -1142,15 +1161,15 @@ export function SheetPage() {
                       }`}
                     >
                       {/* Nome do atributo >= 16px (18px Londrina Solid) */}
-                      <div className="w-full flex items-center justify-center gap-1 relative">
-                        <span className="font-display text-[16px] sm:text-[18px] uppercase tracking-wide sm:tracking-wider text-[#17111F] leading-none">
+                      <div className="w-full flex items-center justify-center gap-1 min-w-0">
+                        <span className="font-display text-[16px] sm:text-[18px] uppercase tracking-wide sm:tracking-wider text-[#17111F] leading-none truncate">
                           {ATTRIBUTE_LABELS[attrId]}
                         </span>
                         {isDup && (
                           <span
                             data-testid="dice-duplicate-warning"
                             title="Dado repetido com outro atributo"
-                            className="absolute right-0 top-0 inline-flex items-center text-[#9E5B04]"
+                            className="inline-flex items-center shrink-0 text-[#9E5B04]"
                           >
                             <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-[#17111F]" aria-hidden="true" />
                             <span className="sr-only">Dado repetido com outro atributo</span>
@@ -1205,34 +1224,34 @@ export function SheetPage() {
               </div>
             </section>
 
-            {/* 3. TOKENS (MOEDAS >=48px) & BICICLETA BMX LADO A LADO */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(368px,0.75fr)_minmax(0,1.25fr)] gap-2.5 items-start">
-              {/* Bloco de Tokens: moedas de fliperama; altura própria, não acompanha a bicicleta */}
+            {/* 3. TOKENS (FARÓIS >=60px em 1440) & BICICLETA BMX LADO A LADO */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(380px,0.92fr)_minmax(0,1.08fr)] gap-2.5 items-start">
+              {/* Bloco de Tokens: altura própria, não acompanha a bicicleta */}
               <section
                 title="Fichas de Adversidade (FA)"
                 aria-label="Fichas de Adversidade (FA)"
-                className="kob-paper-sheet rounded-xl px-3 py-2.5 flex flex-col min-h-0"
+                className="kob-paper-sheet rounded-xl px-3 py-2.5 flex flex-col min-h-0 min-w-0"
               >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-baseline gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
+                  <div className="flex items-baseline gap-2 min-w-0 overflow-hidden">
                     <TokenBlockIcon className="w-6 h-6 shrink-0 self-center" />
-                    <span className="font-display text-xl uppercase tracking-wider text-[#17111F] leading-none">
+                    <span className="font-display text-xl uppercase tracking-wider text-[#17111F] leading-none shrink-0">
                       TOKEN
                     </span>
-                    <span data-testid="token-subtitle" className="text-xs font-semibold text-[#5E4E70] leading-none whitespace-nowrap">
+                    <span data-testid="token-subtitle" className="text-xs font-semibold text-[#5E4E70] leading-none truncate">
                       Ficha de Adversidade
                     </span>
                   </div>
                   <span
                     data-testid="tokens-count"
                     aria-label={`${litTokensCount} de 5 tokens acesos`}
-                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] border border-[#17111F]/50 text-[#17111F]"
+                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] border border-[#17111F]/50 text-[#17111F] shrink-0"
                   >
                     {litTokensCount}/5
                   </span>
                 </div>
 
-                <div className="flex-1 min-h-0 flex items-center justify-around gap-1 py-0.5">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 items-center justify-items-center py-1 min-w-0">
                   {state.data.tokens.map((lit, idx) => (
                     <TokenButton
                       key={idx}
@@ -1247,16 +1266,17 @@ export function SheetPage() {
 
               {/* Bloco da Bicicleta BMX */}
               <section
-                className={`rounded-xl px-3 py-2.5 border-[2.5px] transition-colors flex flex-col min-h-0 ${
+                data-expanded={bikeExpanded ? 'true' : 'false'}
+                className={`rounded-xl px-3 py-2.5 border-[2.5px] transition-colors flex flex-col min-w-0 ${
                   state.data.bike.damaged
                     ? 'bg-[#FDECEB] text-[#17111F] border-[#B8282E] shadow-[4px_4px_0_#7A181D]'
                     : 'kob-paper-sheet'
                 }`}
               >
-                <div className="flex items-center gap-2 mb-1 shrink-0">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-1 shrink-0 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <BikeBlockIcon damaged={state.data.bike.damaged} className="w-9 h-7 shrink-0" />
-                    <span className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none">
+                    <span className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none truncate">
                       Bicicleta
                     </span>
                   </div>
@@ -1271,31 +1291,49 @@ export function SheetPage() {
                       setBikeInfoFocus(null)
                       setBikeInfoOpen(true)
                     }}
-                    className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F] cursor-pointer shrink-0 shadow-[2px_2px_0_#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F] cursor-pointer shrink-0 shadow-[2px_2px_0_#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     <Info className="w-4 h-4" aria-hidden="true" />
                   </button>
 
-                  <label className="ml-auto inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 text-xs font-bold cursor-pointer select-none">
-                    <input
-                      data-testid="bike-damaged"
-                      type="checkbox"
-                      checked={state.data.bike.damaged}
-                      onChange={(e) =>
-                        dispatch({
-                          type: 'UPDATE_BIKE',
-                          patch: { damaged: e.target.checked },
-                        })
-                      }
-                      className="w-4 h-4 accent-[#B8282E]"
-                    />
-                    <span className={state.data.bike.damaged ? 'text-[#B8282E]' : 'text-[#4A3B5C]'}>
-                      Danificada
-                    </span>
-                  </label>
+                  <div className="ml-auto flex items-center gap-1.5 shrink-0">
+                    <label className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 text-xs font-bold cursor-pointer select-none">
+                      <input
+                        data-testid="bike-damaged"
+                        type="checkbox"
+                        checked={state.data.bike.damaged}
+                        onChange={(e) =>
+                          dispatch({
+                            type: 'UPDATE_BIKE',
+                            patch: { damaged: e.target.checked },
+                          })
+                        }
+                        className="w-4 h-4 accent-[#B8282E]"
+                      />
+                      <span className={state.data.bike.damaged ? 'text-[#B8282E]' : 'text-[#4A3B5C]'}>
+                        Danificada
+                      </span>
+                    </label>
+
+                    <button
+                      type="button"
+                      data-testid="bike-description-toggle"
+                      aria-expanded={bikeExpanded}
+                      aria-label={bikeExpanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
+                      title={bikeExpanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={handleToggleBikeCard}
+                      className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 kob-chevron ${bikeExpanded ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 shrink-0">
+                <div className="grid grid-cols-2 gap-2 shrink-0 min-w-0">
                   <BikePicker
                     kind="color"
                     label="Cor"
@@ -1304,6 +1342,7 @@ export function SheetPage() {
                     effect={state.data.bike.color_effect}
                     offList={bikeColorOffList}
                     accent="text-[#B51766]"
+                    expanded={bikeExpanded}
                     onOpen={() => setBikeInfoFocus('color')}
                     onClear={() => dispatch({ type: 'UPDATE_BIKE', patch: { color: '', color_effect: '' } })}
                   />
@@ -1315,17 +1354,20 @@ export function SheetPage() {
                     effect={state.data.bike.upgrade_effect}
                     offList={bikeUpgradeOffList}
                     accent="text-[#166960]"
+                    expanded={bikeExpanded}
                     onOpen={() => setBikeInfoFocus('upgrade')}
                     onClear={() => dispatch({ type: 'UPDATE_BIKE', patch: { upgrade: '', upgrade_effect: '' } })}
                   />
                 </div>
 
-                <div>
-
-                <div className="mt-1.5">
+                <div className="mt-1.5 min-w-0">
                   <BikeDescription
                     value={state.data.bike.description}
                     onValueChange={(v) => dispatch({ type: 'UPDATE_BIKE', patch: { description: v } })}
+                    expanded={bikeExpanded}
+                    focused={bikeDescFocused}
+                    onFocusedChange={setBikeDescFocused}
+                    fieldRef={bikeDescRef}
                   />
                 </div>
 
@@ -1345,7 +1387,6 @@ export function SheetPage() {
                     className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-[#FFFDF7] px-2 py-1 text-[15px] font-medium text-[#7A181D] placeholder:text-[#B86E72] focus:outline-none"
                   />
                 )}
-                </div>
               </section>
             </div>
 
@@ -1790,6 +1831,7 @@ function BikePicker({
   effect,
   offList,
   accent,
+  expanded,
   onOpen,
   onClear,
 }: {
@@ -1800,6 +1842,7 @@ function BikePicker({
   effect: string
   offList: boolean
   accent: string
+  expanded: boolean
   onOpen: () => void
   onClear: () => void
 }) {
@@ -1824,7 +1867,9 @@ function BikePicker({
             has ? 'font-semibold text-[#17111F]' : 'font-normal text-[#6E5D80]'
           }`}
         >
-          <span className="min-w-0 break-words">{has ? value.trim() : emptyLabel}</span>
+          <span className={expanded ? 'min-w-0 break-words whitespace-normal' : 'min-w-0 truncate'}>
+            {has ? value.trim() : emptyLabel}
+          </span>
           <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
         </button>
         {has && (
@@ -1849,7 +1894,9 @@ function BikePicker({
         <p
           data-testid={`bike-${kind}-effect-line`}
           title={effect}
-          className="mt-0.5 px-1.5 text-[13px] leading-snug text-[#322640] line-clamp-2"
+          className={`mt-0.5 px-1.5 text-[13px] leading-snug text-[#322640] ${
+            expanded ? 'break-words' : 'line-clamp-2'
+          }`}
         >
           <strong className={accent}>{effectHead}</strong> {effectRest}
         </p>

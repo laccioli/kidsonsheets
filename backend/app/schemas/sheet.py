@@ -268,7 +268,8 @@ class Notebook(_Strict):
 
 
 def _default_tokens() -> list[bool]:
-    return [False] * 5
+    """Regra de negócio: toda ficha nova começa com 3 tokens acesos."""
+    return [True, True, True, False, False]
 
 
 class SheetData(_Strict):

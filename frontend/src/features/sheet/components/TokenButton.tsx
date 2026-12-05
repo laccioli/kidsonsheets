@@ -24,7 +24,7 @@ export function TokenButton({ index, lit, fx, onToggle }: TokenButtonProps) {
       aria-pressed={lit}
       aria-label={`Token ${index + 1} (${lit ? 'aceso' : 'apagado'})`}
       onClick={onToggle}
-      className="relative flex-1 min-w-[50px] max-w-[76px] aspect-square rounded-full p-0 bg-transparent border-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+      className="relative w-full min-w-0 max-w-[72px] aspect-square min-h-[48px] rounded-full p-0 bg-transparent border-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
     >
       <span
         key={`token-${fx?.n ?? 0}`}

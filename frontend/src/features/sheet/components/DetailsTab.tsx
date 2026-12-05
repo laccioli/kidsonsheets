@@ -58,7 +58,7 @@ export function DetailsTab({
         id="talents"
         title="Talentos & Manias"
         color="#3FB5A8"
-        minRows={1}
+        minRows={2}
         maxLength={1000}
         value={details.talents}
         onValueChange={(v) => onChange({ talents: v })}
@@ -186,7 +186,7 @@ interface DetailBlockProps {
   placeholder: string
 }
 
-/** Cartão de Detalhes: faixa colorida à esquerda, título em Bangers e campo que cresce. */
+/** Cartão de Detalhes: faixa colorida à esquerda, cabeçalho fixo de 1 linha e campo que cresce (mín. 2 linhas). */
 function DetailBlock({
   id,
   title,
@@ -203,17 +203,21 @@ function DetailBlock({
     <div
       data-testid={`details-block-${id}`}
       style={{ borderLeftColor: color }}
-      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2"
+      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2.5 min-w-0"
     >
-      <div className="flex flex-wrap items-baseline gap-x-2">
+      <div className="h-6 flex items-baseline gap-2 min-w-0 overflow-hidden mb-1">
         <label
           htmlFor={`details-${id}`}
-          className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
+          className="block font-display text-lg uppercase tracking-wide leading-6 text-[#17111F] whitespace-nowrap shrink-0"
         >
           {title}
         </label>
         {note && (
-          <span data-testid={noteTestId} className="text-xs font-semibold text-[#5E4E70]">
+          <span
+            data-testid={noteTestId}
+            title={note}
+            className="min-w-0 truncate text-xs font-semibold leading-6 text-[#5E4E70]"
+          >
             {note}
           </span>
         )}

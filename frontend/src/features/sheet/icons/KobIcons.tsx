@@ -351,105 +351,11 @@ export function QuickItemIcon({ itemId, className = 'w-6 h-6' }: { itemId: strin
   }
 }
 
-/** Gerador determinístico: o céu e a mata saem sempre iguais, sem depender de imagem. */
-function seededRandom(seed: number): () => number {
-  let s = seed >>> 0
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0
-    return s / 4294967296
-  }
-}
-
-const SKY_W = 1600
-const SKY_H = 560
-
-/** Estrelas: pontos nítidos, mais densos no alto do céu, com brilhos diferentes. */
-const NIGHT_STARS = (() => {
-  const rand = seededRandom(1986)
-  return Array.from({ length: 110 }, () => {
-    const depth = rand()
-    const big = rand() > 0.9
-    return {
-      x: Math.round(rand() * SKY_W * 10) / 10,
-      y: Math.round(Math.pow(depth, 1.7) * SKY_H * 10) / 10,
-      r: Math.round((big ? 1.5 + rand() * 0.6 : 0.5 + rand() * 0.7) * 100) / 100,
-      o: Math.round((0.22 + rand() * 0.68) * (1 - depth * 0.55) * 100) / 100,
-    }
-  })
-})()
-
-const RIDGE_W = 2400
-const RIDGE_H = 240
-
-interface RidgeOptions {
-  seed: number
-  /** Altura média do chão da camada (0 = topo da faixa). */
-  base: number
-  /** Ondulação das colinas. */
-  amp: number
-  stepMin: number
-  stepMax: number
-  /** Altura das copas; sem `tree`, a camada é só colina. */
-  tree?: [number, number]
-}
-
-/** Uma camada do horizonte: colina ondulada com copas de pinheiro em silhueta. */
-function ridgePath({ seed, base, amp, stepMin, stepMax, tree }: RidgeOptions): string {
-  const rand = seededRandom(seed)
-  const p1 = rand() * Math.PI * 2
-  const p2 = rand() * Math.PI * 2
-  const ground = (x: number) => base + Math.sin(x / 270 + p1) * amp + Math.sin(x / 96 + p2) * amp * 0.34
-  const n = (v: number) => (Math.round(v * 10) / 10).toString()
-  let d = `M0 ${RIDGE_H} L0 ${n(ground(0))}`
-  let x = 0
-  while (x < RIDGE_W) {
-    const step = stepMin + rand() * (stepMax - stepMin)
-    const cx = x + step / 2
-    const g = ground(cx)
-    if (tree && rand() > 0.1) {
-      const h = tree[0] + rand() * (tree[1] - tree[0])
-      const hw = Math.min(step * 0.5, h * 0.25)
-      const mid = g - h * 0.48
-      d +=
-        ` L${n(cx - hw)} ${n(g)} L${n(cx - hw * 0.4)} ${n(mid)} L${n(cx - hw * 0.68)} ${n(mid)}` +
-        ` L${n(cx)} ${n(g - h)}` +
-        ` L${n(cx + hw * 0.68)} ${n(mid)} L${n(cx + hw * 0.4)} ${n(mid)} L${n(cx + hw)} ${n(g)}`
-    } else {
-      d += ` L${n(cx)} ${n(g)}`
-    }
-    x += step
-  }
-  return `${d} L${RIDGE_W} ${n(ground(RIDGE_W))} L${RIDGE_W} ${RIDGE_H} Z`
-}
-
-const RIDGE_LAYERS = [
-  { fill: '#1b0b30', d: ridgePath({ seed: 11, base: 104, amp: 24, stepMin: 22, stepMax: 30 }) },
-  { fill: '#150829', d: ridgePath({ seed: 23, base: 138, amp: 16, stepMin: 11, stepMax: 20, tree: [14, 32] }) },
-  { fill: '#0e051c', d: ridgePath({ seed: 37, base: 182, amp: 12, stepMin: 15, stepMax: 28, tree: [26, 60] }) },
-]
-
 /**
- * Fundo da noite, só com CSS e formas simples: céu em gradiente (index.css), estrelas, um halo de luz
- * de cidade pequena no horizonte, três camadas de colinas com pinheiros na base e granulação de filme.
- * Sem pessoas, bicicletas ou imagem externa.
+ * Fundo da noite exclusivamente em CSS puro (.kob-bg-night em index.css), sem SVG nem ilustrações.
  */
 export function SuburbanNightBackdrop({ variant = 'sheet' }: { variant?: 'cover' | 'list' | 'sheet' }) {
-  return (
-    <div className="kob-bg-night print:hidden" data-variant={variant} aria-hidden="true">
-      <svg className="kob-bg-stars" viewBox={`0 0 ${SKY_W} ${SKY_H}`} preserveAspectRatio="xMidYMin slice" focusable="false">
-        {NIGHT_STARS.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#FFF6E5" opacity={s.o} />
-        ))}
-      </svg>
-      <div className="kob-bg-haze" />
-      <svg className="kob-bg-ridge" viewBox={`0 0 ${RIDGE_W} ${RIDGE_H}`} preserveAspectRatio="xMidYMax slice" focusable="false">
-        {RIDGE_LAYERS.map((layer) => (
-          <path key={layer.fill} d={layer.d} fill={layer.fill} />
-        ))}
-      </svg>
-      <div className="kob-bg-grain" />
-    </div>
-  )
+  return <div className="kob-bg-night print:hidden" data-variant={variant} aria-hidden="true" />
 }
 
 /** Destino "Ficha" da barra do celular: personagem de anuário com bicicleta ao fundo */
@@ -475,7 +381,7 @@ export function TabSheetIcon({ className = 'w-6 h-6' }: IconProps) {
 export function HeadlightTokenGraphic({ lit, index }: { lit: boolean; index: number }) {
   const rayAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
   return (
-    <svg viewBox="0 0 68 68" className="w-full h-full overflow-visible" aria-hidden="true">
+    <svg viewBox="6 6 56 56" className="w-full h-full overflow-visible" aria-hidden="true">
       {lit ? (
         <g>
           {/* Halo de retícula estilo farol da capa da 2ª edição */}

@@ -159,18 +159,18 @@ export function SheetsListPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#1B0F2E] text-[#F3EADB] flex flex-col">
+    <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">
       <SuburbanNightBackdrop variant="list" />
 
       <header className="relative z-20 border-b-2 border-[#11081F] bg-[#26153F]/95 backdrop-blur-xs sticky top-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="min-w-0">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <div className="shrink-0 py-0.5">
               <KidsOnSheetsLogo size="nav" />
-              <span className="text-xs font-semibold text-[#C7AFE8] block truncate mt-0.5">
-                Jogador: {user?.username}
-              </span>
             </div>
+            <span className="text-xs font-semibold text-[#C7AFE8] min-w-0 truncate border-l border-[#6B3FA0]/60 pl-2.5 sm:pl-3">
+              Jogador: {user?.username}
+            </span>
           </div>
 
           <button
@@ -185,7 +185,7 @@ export function SheetsListPage() {
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 kob-rise-in">
           <div>
             <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-none">
@@ -251,30 +251,32 @@ export function SheetsListPage() {
             <span className="text-base font-medium">Carregando fichas...</span>
           </div>
         ) : sheets.length === 0 ? (
-          <div className="relative kob-paper-sheet rounded-xl p-6 sm:p-10 text-center max-w-xl mx-auto mt-8 kob-rise-in">
-            <div
-              className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
-              aria-hidden="true"
-            />
-            <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
-              <BikeBlockIcon className="w-12 h-12" />
-            </div>
-            <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
-              Nenhum personagem no seu anuário ainda
-            </h2>
-            <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
-              Monte seu primeiro personagem para pedalar pela noite ou importe uma ficha salva em JSON.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleCreateBlank}
-                disabled={creating}
-                className="min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#17111F] cursor-pointer"
-              >
-                <Plus className="w-5 h-5" aria-hidden="true" />
-                <span>Criar primeira ficha</span>
-              </button>
+          <div className="flex-1 flex items-center justify-center py-6">
+            <div className="relative kob-paper-sheet rounded-xl p-6 sm:p-10 text-center max-w-xl w-full kob-rise-in">
+              <div
+                className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
+                aria-hidden="true"
+              />
+              <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
+                <BikeBlockIcon className="w-12 h-12" />
+              </div>
+              <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
+                Nenhum personagem no seu anuário ainda
+              </h2>
+              <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
+                Monte seu primeiro personagem para pedalar pela noite ou importe uma ficha salva em JSON.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCreateBlank}
+                  disabled={creating}
+                  className="min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#17111F] cursor-pointer"
+                >
+                  <Plus className="w-5 h-5" aria-hidden="true" />
+                  <span>Criar primeira ficha</span>
+                </button>
+              </div>
             </div>
           </div>
         ) : (
