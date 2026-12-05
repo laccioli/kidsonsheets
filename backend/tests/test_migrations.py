@@ -128,3 +128,75 @@ def test_0004_preserves_users_sessions_sheets_and_campaigns(tmp_path: Path) -> N
         assert [tuple(m) for m in members] == [(7, 1, "gm")]
         assert conn.execute(sa.text("PRAGMA foreign_key_check")).all() == []
     engine.dispose()
+
+
+def test_0005_creates_app_settings_and_keeps_data(tmp_path: Path) -> None:
+    """A 0005 só cria `app_settings`: nada do que já existe é tocado."""
+    db = tmp_path / "antigo.sqlite3"
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0004_must_change_password")
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(
+                "INSERT INTO users (id, username, username_key, password_hash, created_at) "
+                "VALUES (1, 'Antigo', 'antigo', 'x', '2026-12-04 10:00:00')"
+            )
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO sessions (user_id, token_hash, created_at, expires_at) "
+                "VALUES (1, 'abc', '2026-12-04 10:00:00', '2099-01-01 00:00:00')"
+            )
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO campaigns (id, name, description, owner_id, invite_code, invite_enabled, "
+                "created_at, updated_at) VALUES (7, 'Mesa antiga', 'desc', 1, 'ABCDEFGH', 1, "
+                "'2026-12-05 10:00:00', '2026-12-05 10:00:00')"
+            )
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO campaign_members (campaign_id, user_id, role, joined_at) "
+                "VALUES (7, 1, 'gm', '2026-12-05 10:00:00')"
+            )
+        )
+        info = conn.execute(sa.text("PRAGMA table_info(sheets)")).all()
+        cols = [r[1] for r in info]
+        required = {r[1] for r in info if r[3] and r[4] is None}
+        values = {
+            "id": "'s1'",
+            "owner_id": "1",
+            "data": "'{}'",
+            "created_at": "'2026-12-04 10:00:00'",
+            "updated_at": "'2026-12-04 10:00:00'",
+        }
+        use = [c for c in cols if c in values or c in required]
+        vals = [values.get(c, "''") for c in use]
+        conn.execute(sa.text(f"INSERT INTO sheets ({', '.join(use)}) VALUES ({', '.join(vals)})"))
+    engine.dispose()
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite+aiosqlite:///" + db.as_posix(),
+        media_dir=tmp_path / "media",
+        frontend_dist=None,
+    )
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/api/health").status_code == 200
+
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        assert conn.execute(sa.text("SELECT username FROM users")).scalar_one() == "Antigo"
+        assert conn.execute(sa.text("SELECT token_hash FROM sessions")).scalar_one() == "abc"
+        assert conn.execute(sa.text("SELECT id FROM sheets")).scalar_one() == "s1"
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+        members = conn.execute(sa.text("SELECT campaign_id, user_id, role FROM campaign_members")).all()
+        assert [tuple(m) for m in members] == [(7, 1, "gm")]
+        keys = {r[0] for r in conn.execute(sa.text("SELECT key FROM app_settings")).all()}
+        assert keys == {"invite_code"}
+        assert conn.execute(sa.text("PRAGMA foreign_key_check")).all() == []
+    engine.dispose()

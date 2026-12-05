@@ -6,6 +6,7 @@ import type { AdminUserOut } from '../../types/api'
 import { AppNav } from '../../components/AppNav'
 import { usePageTitle } from '../../lib/title'
 import { useAuth } from '../auth/AuthContext'
+import { AccessPanel } from './AccessPanel'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
@@ -167,6 +168,13 @@ export function AdminPage() {
         <h1 className="font-display text-5xl sm:text-6xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow kob-title-in leading-none mb-8">
           Contas
         </h1>
+
+        <AccessPanel
+          onUnauthorized={() => {
+            clearSession()
+            navigate('/login', { replace: true })
+          }}
+        />
 
         {error && (
           <div

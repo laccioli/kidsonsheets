@@ -27,6 +27,7 @@ def make_client(tmp_path, media_dir):
                 "database_url": "sqlite+aiosqlite:///" + (tmp_path / "t.sqlite3").as_posix(),
                 "media_dir": media_dir,
                 "frontend_dist": None,
+                "registration_default_mode": "open",
                 **overrides,
             },
         )

@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
-import { ApiError } from '../../lib/api'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertCircle, ArrowRight, Info, Loader2 } from 'lucide-react'
+import { api, ApiError } from '../../lib/api'
 import type { UserOut } from '../../types/api'
 import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
@@ -21,6 +21,10 @@ function mapAuthError(err: unknown, mode: AuthMode): string {
         return err.message || 'Este nome de usuário já está em uso.'
       case 'registration_disabled':
         return err.message || 'O cadastro de novas contas está desativado no momento.'
+      case 'invite_required':
+        return 'Informe o código de convite.'
+      case 'invalid_invite_code':
+        return 'Código de convite inválido.'
       case 'too_many_attempts':
         return err.message || 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.'
       case 'validation_error':
@@ -40,11 +44,34 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [mode, setMode] = useState<AuthMode>('login')
+  const [searchParams] = useSearchParams()
+  const conviteParam = searchParams.get('convite') ?? ''
+  const [mode, setMode] = useState<AuthMode>(conviteParam ? 'register' : 'login')
+  const [inviteCode, setInviteCode] = useState(conviteParam)
+  const [inviteRequired, setInviteRequired] = useState<boolean | null>(null)
+  const [infoOpen, setInfoOpen] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (mode !== 'register') return
+    let cancelled = false
+    api.auth
+      .registration()
+      .then((info) => {
+        if (!cancelled) setInviteRequired(info.invite_required)
+      })
+      .catch(() => {
+        if (!cancelled) setInviteRequired(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [mode])
+
+  const showInvite = mode === 'register' && inviteRequired !== false
 
   if (!loading && user) {
     const from = (location.state as { from?: string } | null)?.from || (user.is_admin ? '/admin' : '/')
@@ -70,13 +97,22 @@ export function LoginPage() {
       return
     }
 
+    if (showInvite && !inviteCode.trim()) {
+      setError('Informe o código de convite.')
+      return
+    }
+
     setSubmitting(true)
     try {
       let logged: UserOut
       if (mode === 'login') {
         logged = await login({ username: trimmedUser, password })
       } else {
-        logged = await register({ username: trimmedUser, password })
+        logged = await register({
+          username: trimmedUser,
+          password,
+          ...(showInvite ? { invite_code: inviteCode.trim() } : {}),
+        })
       }
       const from = (location.state as { from?: string } | null)?.from || (logged.is_admin ? '/admin' : '/')
       navigate(from, { replace: true })
@@ -173,6 +209,52 @@ export function LoginPage() {
                 className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
               />
             </div>
+
+            {showInvite && (
+              <div>
+                <div className="flex items-center gap-1 mb-1">
+                  <label
+                    htmlFor="register-invite"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C]"
+                  >
+                    Código de convite
+                  </label>
+                  <button
+                    type="button"
+                    data-testid="register-invite-info"
+                    aria-label="Por que preciso de um código?"
+                    aria-expanded={infoOpen}
+                    aria-controls="register-invite-info-text"
+                    onClick={() => setInfoOpen((v) => !v)}
+                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-full text-[#6B3FA0] hover:text-[#482475] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                  >
+                    <Info className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                {infoOpen && (
+                  <p
+                    id="register-invite-info-text"
+                    data-testid="register-invite-info-text"
+                    className="mb-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/40 px-3 py-2 text-sm font-semibold text-[#17111F]"
+                  >
+                    Este site é de uso pessoal e, no momento, está fechado para acesso ao público. Peça o código a
+                    quem te convidou.
+                  </p>
+                )}
+                <input
+                  id="register-invite"
+                  data-testid="register-invite"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  required
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="KIDS-XXXX-XXXX"
+                  className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
+                />
+              </div>
+            )}
 
             <button
               type="submit"

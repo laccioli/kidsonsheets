@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     session_days: int = 30
     registration_enabled: bool = True
+    registration_default_mode: str = "invite"
+    invite_max_attempts: int = 20
+    invite_window_seconds: int = 300
     admin_username: str = "admin"
     admin_password: str = ""
     login_max_attempts: int = 10

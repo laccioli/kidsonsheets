@@ -3,6 +3,8 @@ import type {
   AdminUserOut,
   AuthCredentials,
   PasswordChangeBody,
+  RegistrationAdmin,
+  RegistrationInfo,
   SheetOut,
   SheetSummary,
   UserOut,
@@ -35,7 +37,7 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera (prefixo de `GET /api/health`). */
-export const EXPECTED_API = '1.8'
+export const EXPECTED_API = '1.9'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -143,6 +145,7 @@ export const api = {
 
   auth: {
     me: () => request<UserOut>('/api/auth/me'),
+    registration: () => request<RegistrationInfo>('/api/auth/registration'),
     login: (credentials: AuthCredentials) =>
       request<UserOut>('/api/auth/login', {
         method: 'POST',
@@ -166,6 +169,14 @@ export const api = {
 
   admin: {
     listUsers: () => request<AdminUserOut[]>('/api/admin/users'),
+    getRegistration: () => request<RegistrationAdmin>('/api/admin/registration'),
+    setRegistrationMode: (mode: 'invite' | 'open') =>
+      request<RegistrationAdmin>('/api/admin/registration', {
+        method: 'PATCH',
+        body: JSON.stringify({ mode }),
+      }),
+    rotateInviteCode: () =>
+      request<RegistrationAdmin>('/api/admin/registration/rotate-code', { method: 'POST' }),
     deleteUser: (userId: number) =>
       request<void>(`/api/admin/users/${userId}`, { method: 'DELETE' }),
     resetPassword: (userId: number) =>

@@ -26,6 +26,7 @@ from app.core.security import (
 from app.db.engine import get_db
 from app.db.models import Session, User
 from app.schemas.auth import UserOut
+from app.services import access
 
 
 INVALID_CREDENTIALS = "Usuário ou senha incorretos."
@@ -94,9 +95,29 @@ def username_key(username: str) -> str:
     return username.casefold()
 
 
-async def register_user(db: AsyncSession, settings: Settings, username: str, password: str) -> User:
+async def register_user(
+    db: AsyncSession,
+    settings: Settings,
+    username: str,
+    password: str,
+    invite_code: str | None = None,
+    limiter: LoginRateLimiter | None = None,
+    client_key: str = "-",
+) -> User:
     if not settings.registration_enabled:
         raise ApiError(403, "registration_disabled", "O cadastro de contas novas está desativado.")
+    if await access.get_mode(db, settings) == "invite":
+        # O código vem antes do nome: sem ele ninguém sonda nomes existentes.
+        if limiter is not None and limiter.is_blocked(client_key):
+            raise ApiError(
+                429, "too_many_attempts", "Muitas tentativas. Espere alguns minutos e tente de novo."
+            )
+        if not invite_code or not invite_code.strip():
+            raise ApiError(403, "invite_required", "Informe o código de convite para criar a conta.")
+        if not await access.code_matches(db, invite_code):
+            if limiter is not None:
+                limiter.record_failure(client_key)
+            raise ApiError(403, "invalid_invite_code", "Código de convite inválido.")
     key = username_key(username)
     taken = await db.scalar(select(User.id).where(User.username_key == key))
     if key == username_key(settings.admin_username):

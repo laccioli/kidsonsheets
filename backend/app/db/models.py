@@ -99,3 +99,12 @@ class CampaignMember(Base):
     )
     role: Mapped[str] = mapped_column(Text, nullable=False)  # 'gm' | 'player'
     joined_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class AppSetting(Base):
+    """Configuração do site gravada pelo administrador (`registration_mode`, `invite_code`)."""
+
+    __tablename__ = "app_settings"
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
