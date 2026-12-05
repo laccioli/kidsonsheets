@@ -36,12 +36,12 @@ INTIMACY_GROUPS: tuple[tuple[str, ...], ...] = (
     ("crush", "dating", "spouse"),
 )
 INTIMACY_BY_AGE_GROUP: dict[str, tuple[str, ...]] = {
-    "child": ("crush",),
+    "child": ("on-screen", "off-screen", "crush"),
     "teen": ("on-screen", "off-screen", "crush", "dating"),  # v1.3: cena liberada
     "adult": ("on-screen", "off-screen", "crush", "dating", "spouse"),
 }
 # Sem faixa nem idade, vale a regra mais restrita.
-INTIMACY_WITHOUT_AGE_GROUP: tuple[str, ...] = ("crush",)
+INTIMACY_WITHOUT_AGE_GROUP: tuple[str, ...] = ("on-screen", "off-screen", "crush")
 _AGE_GROUP_RANK = {"child": 0, "teen": 1, "adult": 2}
 
 

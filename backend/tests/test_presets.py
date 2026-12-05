@@ -187,11 +187,11 @@ def test_regra_de_intimidade_nos_presets(presets):
     rules = presets["intimacy_rules"]
     assert rules["groups"] == [["on-screen", "off-screen"], ["crush", "dating", "spouse"]]
     assert rules["allowed_by_age_group"] == {
-        "child": ["crush"],
+        "child": ["on-screen", "off-screen", "crush"],
         "teen": ["on-screen", "off-screen", "crush", "dating"],
         "adult": ["on-screen", "off-screen", "crush", "dating", "spouse"],
     }
-    assert rules["without_age_group"] == ["crush"]
+    assert rules["without_age_group"] == ["on-screen", "off-screen", "crush"]
 
 
 def test_faixas_de_idade_batem_com_a_regra_de_intimidade(presets):

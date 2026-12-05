@@ -5,6 +5,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { CampaignPage } from './features/campaigns/CampaignPage'
 import { CampaignSheetPage } from './features/campaigns/CampaignSheetPage'
+import { GmSheetEditPage } from './features/campaigns/GmSheetEditPage'
 import { CampaignsListPage } from './features/campaigns/CampaignsListPage'
 import { AdminPage } from './features/admin/AdminPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
@@ -47,6 +48,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <CampaignSheetPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campaigns/:id/sheets/:sheetId/edit"
+            element={
+              <ProtectedRoute>
+                <GmSheetEditPage />
               </ProtectedRoute>
             }
           />

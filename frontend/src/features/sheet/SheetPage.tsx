@@ -36,6 +36,7 @@ import { DEFAULT_INTIMACY_RULES, sanitizeIntimacy } from '../../lib/intimacy'
 import { buildExportPayload, downloadJsonFile, normalizeSheetData } from '../../lib/export'
 import { fetchImageAsDataUrl } from '../../lib/image'
 import { useBump } from '../../lib/motion'
+import type { SheetOut } from '../../types/api'
 import type { CampaignSheetOption } from '../../types/campaign'
 import type { Presets } from '../../types/presets'
 import {
@@ -51,6 +52,7 @@ import {
   type DieType,
   type Identity,
   type Injury,
+  type SheetData,
 } from '../../types/sheet'
 import { useAuth } from '../auth/AuthContext'
 import { usePageTitle } from '../../lib/title'
@@ -85,8 +87,19 @@ type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
 type ActiveTab = 'details' | 'backpack' | 'relationships' | 'notebook'
 type MobileView = 'sheet' | ActiveTab
 
-export function SheetPage() {
-  const { id } = useParams<{ id: string }>()
+/** Fonte de dados do editor. Sem ela, é o editor do dono (rotas de /api/sheets). O mestre passa a dele. */
+export interface SheetSource {
+  sheetId: string
+  get: () => Promise<SheetOut>
+  update: (version: number, data: SheetData) => Promise<SheetOut>
+  /** Presente só na edição pelo mestre: faixa no alto, sem trocar retrato, volta para a leitura. */
+  gm?: { campaignId: number; ownerUsername: string; backTo: string }
+}
+
+export function SheetPage({ source }: { source?: SheetSource } = {}) {
+  const params = useParams<{ id: string }>()
+  const id = source ? source.sheetId : params.id
+  const gm = source?.gm ?? null
   const navigate = useNavigate()
   const { clearSession } = useAuth()
 
@@ -161,7 +174,7 @@ export function SheetPage() {
       setLoadError(null)
       try {
         const [sheetOut, presetsOut] = await Promise.all([
-          api.sheets.get(id!),
+          source ? source.get() : api.sheets.get(id!),
           api.presets.get().catch(() => null),
         ])
         if (cancelled) return
@@ -235,7 +248,7 @@ export function SheetPage() {
     return () => {
       cancelled = true
     }
-  }, [id, clearSession, navigate])
+  }, [id, source, clearSession, navigate])
 
   useEffect(() => {
     if (state.dirty && saveStatus === 'saved') {
@@ -292,7 +305,9 @@ export function SheetPage() {
           toSave = { ...toSave, consent: { ...toSave.consent, intimacy: fixedIntimacy } }
           dispatch({ type: 'UPDATE_CONSENT', patch: { intimacy: fixedIntimacy } })
         }
-        const updated = await api.sheets.update(id, targetVersion, toSave)
+        const updated = source
+          ? await source.update(targetVersion, toSave)
+          : await api.sheets.update(id, targetVersion, toSave)
         const normalized = normalizeSheetData(updated.data, rulesRef.current)
         dispatch({ type: 'MARK_SAVED', version: updated.version, data: normalized })
         clearDraft(id)
@@ -318,7 +333,7 @@ export function SheetPage() {
         )
       }
     },
-    [id, clearSession, navigate],
+    [id, source, clearSession, navigate],
   )
 
   useEffect(() => {
@@ -335,7 +350,7 @@ export function SheetPage() {
   const handleReloadFromServer = async () => {
     if (!id) return
     try {
-      const fresh = await api.sheets.get(id)
+      const fresh = await (source ? source.get() : api.sheets.get(id))
       const normalized = normalizeSheetData(fresh.data, rulesRef.current)
       clearDraft(id)
       dispatch({ type: 'LOAD', data: normalized, version: fresh.version, dirty: false })
@@ -622,7 +637,7 @@ export function SheetPage() {
     if (state.dirty) {
       setLeaveConfirmOpen(true)
     } else {
-      navigate('/')
+      navigate(gm ? gm.backTo : '/')
     }
   }
 
@@ -702,11 +717,11 @@ export function SheetPage() {
             <button
               type="button"
               onClick={handleBackToList}
-              aria-label="Voltar para Meu anuário"
+              aria-label={gm ? 'Voltar para a leitura' : 'Voltar para Meu anuário'}
               className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Meu anuário</span>
+              <span className="hidden sm:inline">{gm ? 'Leitura' : 'Meu anuário'}</span>
             </button>
 
             <div className="min-w-0 flex items-baseline gap-2">
@@ -793,6 +808,22 @@ export function SheetPage() {
             </div>
           </div>
         </header>
+
+        {gm && (
+          <div
+            data-testid="gm-edit-banner"
+            className="relative z-20 shrink-0 mx-auto mt-2 w-[calc(100%-1.5rem)] max-w-[1416px] rounded-lg border-2 border-[#F2C230] bg-[#2D200B] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#FFFDF7] flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+          >
+            <span>Você está editando a ficha de {gm.ownerUsername} como mestre.</span>
+            <Link
+              to={gm.backTo}
+              data-testid="gm-edit-back"
+              className="underline font-bold text-[#F2C230] hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+            >
+              Voltar para a leitura
+            </Link>
+          </div>
+        )}
 
         {/* Avisos flutuantes de rascunho / erro */}
         {(draftNotice || staleDraftPrompt || (saveErrorMsg && !conflictVersion)) && (
@@ -888,7 +919,7 @@ export function SheetPage() {
                   />
                   <button
                     type="button"
-                    disabled={uploadingPortrait}
+                    disabled={uploadingPortrait || gm !== null}
                     onClick={() => portraitInputRef.current?.click()}
                     aria-label="Enviar retrato do personagem"
                     className="group w-[100px] h-[120px] max-[399px]:w-[120px] max-[399px]:h-[140px] sm:w-[136px] sm:h-[160px] xl:w-[146px] xl:h-[170px] tall:w-[130px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
@@ -911,7 +942,7 @@ export function SheetPage() {
                       </div>
                     )}
                   </button>
-                  {portraitUrl && (
+                  {portraitUrl && !gm && (
                     <button
                       type="button"
                       onClick={() => void handleDeletePortrait()}
@@ -1690,7 +1721,7 @@ export function SheetPage() {
           testId="unsaved-dialog"
           actions={[
             { label: "Continuar editando", tone: "neutral", onClick: () => setLeaveConfirmOpen(false) },
-            { label: "Sair sem salvar", tone: "danger", onClick: () => navigate("/") },
+            { label: "Sair sem salvar", tone: "danger", onClick: () => navigate(gm ? gm.backTo : "/") },
           ]}
         >
           Você tem alterações ainda não salvas no servidor. Deseja sair mesmo assim?

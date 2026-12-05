@@ -36,8 +36,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Versão da API que esta tela espera (prefixo de `GET /api/health`). */
-export const EXPECTED_API = '1.9'
+/** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.10.0`; `1.1.x` não conta). */
+export const EXPECTED_API = '1.10'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -237,6 +237,11 @@ export const api = {
       request<{ invite_code: string }>(`/api/campaigns/${id}/invite/rotate`, { method: 'POST' }),
     removeMember: (id: number, userId: number) =>
       request<void>(`/api/campaigns/${id}/members/${userId}`, { method: 'DELETE' }),
+    updateSheet: (id: number, sheetId: string, version: number, data: SheetData) =>
+      request<SheetOut>(`/api/campaigns/${id}/sheets/${encodeURIComponent(sheetId)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ version, data }),
+      }),
     getSheet: (id: number, sheetId: string) =>
       request<SheetOut>(`/api/campaigns/${id}/sheets/${encodeURIComponent(sheetId)}`),
     setMySheet: (id: number, sheetId: string | null) =>

@@ -7,7 +7,7 @@ Fichas de personagem online para o RPG *Kids on Bikes* (2ª edição). No códig
 O que já tem:
 
 - **Ficha completa:** atributos com dados, tokens, forças, bicicleta, mochila, relações, retrato e caderno de anotações.
-- **Mesas:** o mestre cria a mesa e passa um código; os jogadores entram e vinculam uma ficha. O mestre abre as fichas da mesa; os jogadores veem dos outros só o cartão público.
+- **Mesas:** o mestre cria a mesa e passa um código; os jogadores entram e vinculam uma ficha. O mestre abre, lê (caderno incluído) e edita as fichas vinculadas à mesa dele; os jogadores veem dos outros só o cartão público.
 - **Linhas e véus:** texto da mesa visível para todos os membros. As linhas e véus de cada ficha ficam só com o dono e com o mestre.
 - **Contas:** login por sessão, cadastro por código de convite (o site pode ser aberto ou fechado) e painel do administrador para redefinir senha e excluir conta.
 

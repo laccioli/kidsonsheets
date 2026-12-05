@@ -8,11 +8,11 @@ export const DEFAULT_INTIMACY_RULES: IntimacyRules = {
     ['crush', 'dating', 'spouse'],
   ],
   allowed_by_age_group: {
-    child: ['crush'],
+    child: ['on-screen', 'off-screen', 'crush'],
     teen: ['on-screen', 'off-screen', 'crush', 'dating'],
     adult: ['on-screen', 'off-screen', 'crush', 'dating', 'spouse'],
   },
-  without_age_group: ['crush'],
+  without_age_group: ['on-screen', 'off-screen', 'crush'],
 }
 
 const RANK: Record<AgeGroupId, number> = { child: 0, teen: 1, adult: 2 }

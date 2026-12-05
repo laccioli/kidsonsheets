@@ -14,7 +14,7 @@ from app.schemas.campaign import (
     JoinBody,
     MySheetBody,
 )
-from app.schemas.sheet import SheetOut
+from app.schemas.sheet import SheetOut, SheetUpdate
 from app.services import campaigns as svc
 from app.services.auth import get_current_user
 
@@ -134,3 +134,15 @@ async def gm_read_sheet(
 ) -> SheetOut:
     campaign = await svc.get_gm_campaign(db, user, campaign_id)
     return await svc.gm_read_sheet(db, campaign, sheet_id)
+
+
+@router.put("/{campaign_id}/sheets/{sheet_id}", response_model=SheetOut)
+async def gm_update_sheet(
+    campaign_id: int,
+    sheet_id: str,
+    body: SheetUpdate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SheetOut:
+    campaign = await svc.get_gm_campaign(db, user, campaign_id)
+    return await svc.gm_update_sheet(db, user, campaign, sheet_id, body.version, body.data)
