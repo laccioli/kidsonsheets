@@ -341,6 +341,7 @@ class SheetSummary(BaseModel):
     archetype: str
     age: int | None
     campaign_id: int | None
+    campaign_name: str | None = None
     portrait_url: str | None
     version: int
     updated_at: str

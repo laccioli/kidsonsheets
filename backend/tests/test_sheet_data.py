@@ -86,7 +86,11 @@ ITEM_FIELD_LIMITS = [
 @pytest.mark.parametrize("path,field,limit", ITEM_FIELD_LIMITS)
 def test_campo_de_item_no_limite_e_um_acima(client, path, field, limit):
     data = with_item_field(path, field, "y" * limit)
-    assert ok(client, data)["data"] == data
+    saved = ok(client, data)["data"]
+    if field == "target_sheet_id":
+        # Contrato de campanhas, seção 4: ficha sem mesa zera todo target_sheet_id ao gravar.
+        data["relationships"][0]["target_sheet_id"] = None
+    assert saved == data
     client.delete(f"/api/sheets/{client.get('/api/sheets').json()[0]['id']}")
     rejected(client, with_item_field(path, field, "y" * (limit + 1)))
 
