@@ -1,0 +1,145 @@
+"""Painel do administrador: lista de contas e redefinição de senha."""
+
+import asyncio
+import logging
+
+from fastapi import APIRouter, Depends, Request, Response, status
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.clock import iso_utc
+from app.core.errors import ApiError
+from app.core.security import hash_password
+from app.db.engine import get_db
+from app.core.clock import utcnow
+from app.db.models import Campaign, CampaignMember, Session, Sheet, User
+from app.schemas.admin import AdminPasswordReset, AdminUserOut
+from app.services import auth as auth_service
+from app.services import campaigns as campaigns_service
+from app.services import portraits
+from app.services import sheets as sheets_service
+
+router = APIRouter(prefix="/admin", tags=["admin"])
+log = logging.getLogger("kob.admin")
+
+
+@router.get("/users", response_model=list[AdminUserOut])
+async def list_users(
+    request: Request,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> list[AdminUserOut]:
+    settings = request.app.state.settings
+    counts = dict(
+        (await db.execute(select(Sheet.owner_id, func.count()).group_by(Sheet.owner_id))).all()
+    )
+    gm_counts = dict(
+        (
+            await db.execute(select(Campaign.owner_id, func.count()).group_by(Campaign.owner_id))
+        ).all()
+    )
+    users = (await db.scalars(select(User).order_by(User.username_key, User.id))).all()
+    return [
+        AdminUserOut(
+            id=u.id,
+            username=u.username,
+            created_at=iso_utc(u.created_at),
+            is_admin=auth_service.is_admin(settings, u),
+            must_change_password=u.must_change_password,
+            sheet_count=counts.get(u.id, 0),
+            campaign_count=gm_counts.get(u.id, 0),
+        )
+        for u in users
+    ]
+
+
+@router.post("/users/{user_id}/reset-password", response_model=AdminPasswordReset)
+async def reset_password(
+    user_id: int,
+    request: Request,
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> AdminPasswordReset:
+    target = await db.get(User, user_id)
+    if target is None:
+        raise ApiError(404, "user_not_found", "Conta não encontrada.")
+    if target.id == admin.id:
+        raise ApiError(
+            400, "cannot_reset_self", "Para trocar a sua própria senha, use a tela de troca de senha."
+        )
+    temporary = auth_service.new_temporary_password()
+    target.password_hash = await asyncio.to_thread(hash_password, temporary)
+    target.must_change_password = True
+    await db.execute(delete(Session).where(Session.user_id == target.id))
+    await db.commit()
+    request.app.state.login_limiter.reset(target.username_key)
+    log.info("administrador %s redefiniu a senha de %s", admin.username, target.username)
+    response.headers["Cache-Control"] = "no-store"
+    return AdminPasswordReset(user_id=target.id, username=target.username, temporary_password=temporary)
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(
+    user_id: int,
+    request: Request,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    target = await db.get(User, user_id)
+    if target is None:
+        raise ApiError(404, "user_not_found", "Conta não encontrada.")
+    if target.id == admin.id:
+        raise ApiError(400, "cannot_delete_self", "A conta do administrador não pode ser excluída.")
+    username, key = target.username, target.username_key
+
+    # 1. Mesas que a conta mestra: apagadas como em "apagar a mesa" (fichas dos outros só desvinculam).
+    owned = list(await db.scalars(select(Campaign).where(Campaign.owner_id == target.id)))
+    for campaign in owned:
+        await campaigns_service.delete_campaign(db, campaign)
+
+    # 2. Mesas em que a conta joga: fichas desvinculadas (limpa relações dos outros), participação
+    #    apagada e mesa tocada.
+    joined = list(
+        await db.scalars(select(CampaignMember.campaign_id).where(CampaignMember.user_id == target.id))
+    )
+    for campaign_id in joined:
+        mine = list(
+            await db.scalars(
+                select(Sheet.id).where(Sheet.owner_id == target.id, Sheet.campaign_id == campaign_id)
+            )
+        )
+        await sheets_service.detach_sheets(db, campaign_id, mine)
+        await db.execute(
+            delete(CampaignMember).where(
+                CampaignMember.campaign_id == campaign_id, CampaignMember.user_id == target.id
+            )
+        )
+        await db.execute(
+            update(Campaign).where(Campaign.id == campaign_id).values(updated_at=utcnow())
+        )
+
+    # 3. Fichas, sessões e a conta.
+    portraits_to_remove = list(
+        await db.scalars(
+            select(Sheet.portrait_file).where(Sheet.owner_id == target.id, Sheet.portrait_file.is_not(None))
+        )
+    )
+    sheet_count = await db.scalar(select(func.count()).select_from(Sheet).where(Sheet.owner_id == target.id))
+    await db.execute(delete(Sheet).where(Sheet.owner_id == target.id))
+    await db.execute(delete(Session).where(Session.user_id == target.id))
+    await db.execute(delete(User).where(User.id == target.id))
+    await db.commit()
+
+    media_dir = request.app.state.settings.media_dir
+    for portrait_file in portraits_to_remove:
+        portraits.remove_portrait_file(media_dir, portrait_file)
+    request.app.state.login_limiter.reset(key)
+    log.info(
+        "administrador %s excluiu a conta %s (%d fichas, %d mesas)",
+        admin.username,
+        username,
+        sheet_count or 0,
+        len(owned),
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

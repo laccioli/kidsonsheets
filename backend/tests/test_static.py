@@ -61,7 +61,7 @@ def test_api_desconhecida_segue_404_em_json(spa):
 
 
 def test_api_continua_funcionando_com_o_front(spa):
-    assert spa.get("/api/health").json() == {"status": "ok", "version": "1.7.0"}
+    assert spa.get("/api/health").json() == {"status": "ok", "version": "1.8.0"}
     assert spa.get("/api/sheets").json() == []
 
 

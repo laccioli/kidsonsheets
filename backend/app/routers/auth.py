@@ -4,10 +4,11 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.errors import ApiError
 from app.core.security import SESSION_COOKIE
 from app.db.engine import get_db
 from app.db.models import User
-from app.schemas.auth import Credentials, UserOut
+from app.schemas.auth import Credentials, PasswordChange, UserOut
 from app.services import auth as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -29,6 +30,11 @@ def _set_session_cookie(response: Response, settings: Settings, token: str) -> N
     )
 
 
+async def _out(request: Request, db: AsyncSession, user: User) -> UserOut:
+    admin = auth_service.is_admin(_settings(request), user)
+    return auth_service.user_out(user, admin)
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 async def register(
     body: Credentials,
@@ -41,7 +47,7 @@ async def register(
     token = await auth_service.create_session(db, settings, user)
     await db.commit()
     _set_session_cookie(response, settings, token)
-    return auth_service.user_out(user)
+    return await _out(request, db, user)
 
 
 @router.post("/login", response_model=UserOut)
@@ -56,7 +62,7 @@ async def login(
     token = await auth_service.create_session(db, settings, user)
     await db.commit()
     _set_session_cookie(response, settings, token)
-    return auth_service.user_out(user)
+    return await _out(request, db, user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -76,5 +82,34 @@ async def logout(request: Request, db: AsyncSession = Depends(get_db)) -> Respon
 
 
 @router.get("/me", response_model=UserOut)
-async def me(user: User = Depends(auth_service.get_current_user)) -> UserOut:
-    return auth_service.user_out(user)
+async def me(
+    request: Request,
+    user: User = Depends(auth_service.get_session_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserOut:
+    return await _out(request, db, user)
+
+
+@router.post("/password", response_model=UserOut)
+async def change_password(
+    body: PasswordChange,
+    request: Request,
+    user: User = Depends(auth_service.get_session_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserOut:
+    if auth_service.is_admin(_settings(request), user):
+        raise ApiError(
+            400,
+            "password_managed_by_config",
+            "A senha desta conta é definida na configuração do servidor.",
+        )
+    await auth_service.change_password(
+        db,
+        request.app.state.login_limiter,
+        user,
+        request.cookies.get(SESSION_COOKIE),
+        body.current_password,
+        body.new_password,
+    )
+    await db.commit()
+    return await _out(request, db, user)

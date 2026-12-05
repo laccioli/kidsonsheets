@@ -15,7 +15,8 @@ from app.core.config import Settings, get_settings
 from app.core.errors import ApiError, install_error_handlers
 from app.core.security import LoginRateLimiter
 from app.db.engine import build_engine, build_sessionmaker, migrate_to_head, prepare_directories
-from app.routers import auth, campaigns, health, presets, sheets
+from app.routers import admin, auth, campaigns, health, presets, sheets
+from app.services.auth import ensure_admin_account
 from app.services.presets import load_presets
 
 CONTENT_SECURITY_POLICY = (
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await migrate_to_head(engine)
             app.state.engine = engine
             app.state.sessionmaker = build_sessionmaker(engine)
+            await ensure_admin_account(app.state.sessionmaker, settings)
             app.state.presets = load_presets()
             yield
         finally:
@@ -102,7 +104,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.add_middleware(SecurityHeadersMiddleware)
 
-    for router in (health.router, auth.router, sheets.router, campaigns.router, presets.router):
+    for router in (health.router, auth.router, admin.router, sheets.router, campaigns.router, presets.router):
         app.include_router(router, prefix="/api")
 
     # Rotas registradas até aqui (a API e as de documentação), antes dos "pega-tudo".

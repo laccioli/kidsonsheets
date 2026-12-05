@@ -10,7 +10,8 @@ def test_cadastro_feliz_ja_entra_logado(anon):
     resp = register(anon, "Alice")
     assert resp.status_code == 201
     body = resp.json()
-    assert set(body) == {"id", "username", "created_at"}
+    assert set(body) == {"id", "username", "created_at", "is_admin", "must_change_password"}
+    assert body["is_admin"] is False and body["must_change_password"] is False
     assert isinstance(body["id"], int)
     assert body["username"] == "Alice"
     assert body["created_at"].endswith("Z")
