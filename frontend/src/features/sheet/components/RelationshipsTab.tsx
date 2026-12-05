@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Link2, Link2Off, Plus, Trash2, UserRound } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import { nameKey } from '../../../lib/text'
 import type { PresetRelationshipQuestion } from '../../../types/presets'
@@ -9,6 +9,8 @@ import { ArcadeHeart, ArcadeSkull } from '../icons/ArcadeMeter'
 import { TabRelationshipsIcon } from '../icons/KobIcons'
 import { nextFill } from '../sheetReducer'
 import { MenuDialog } from './MenuDialog'
+import { RelationshipPickDialog } from './RelationshipPickDialog'
+import type { PublicSheetCard } from '../../../types/campaign'
 
 interface RelationshipsTabProps {
   relationships: Relationship[]
@@ -16,6 +18,8 @@ interface RelationshipsTabProps {
   onAdd: (rel: Relationship) => void
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
+  /** Personagens da mesa (sem a própria ficha). Vazio ou ausente: sem escolha de personagem. */
+  campaignSheets?: PublicSheetCard[]
 }
 
 const KIND_LABEL: Record<RelationshipKind, string> = {
@@ -54,6 +58,7 @@ export function RelationshipsTab({
   onAdd,
   onUpdate,
   onRemove,
+  campaignSheets,
 }: RelationshipsTabProps) {
   return (
     <div className="space-y-3.5">
@@ -105,6 +110,7 @@ export function RelationshipsTab({
               }
               onUpdate={onUpdate}
               onRemove={onRemove}
+              campaignSheets={campaignSheets}
             />
           ))}
         </div>
@@ -121,6 +127,7 @@ function RelationshipCard({
   usedByOthers,
   onUpdate,
   onRemove,
+  campaignSheets,
 }: {
   rel: Relationship
   idx: number
@@ -128,8 +135,14 @@ function RelationshipCard({
   usedByOthers: Set<string>
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
+  campaignSheets?: PublicSheetCard[]
 }) {
   const [tab, setTab] = useState<'about' | 'question'>('about')
+  const [pickOpen, setPickOpen] = useState(false)
+  const canPick = !!campaignSheets && campaignSheets.length > 0
+  const linked = rel.target_sheet_id
+    ? (campaignSheets ?? []).find((s) => s.id === rel.target_sheet_id) ?? null
+    : null
   const [listOpen, setListOpen] = useState(false)
   const [pending, setPending] = useState<PresetRelationshipQuestion | null>(null)
   const [qKey, setQKey] = useState(0)
@@ -201,6 +214,50 @@ function RelationshipCard({
           <Trash2 className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
+
+      {(canPick || linked) && (
+        <div className="flex flex-wrap items-center gap-2 pb-1">
+          {linked && (
+            <span
+              data-testid="relationship-linked"
+              data-target-id={linked.id}
+              className="inline-flex min-w-0 items-center gap-2 rounded-full border-2 border-[#17111F] bg-[#FFFDF7] py-0.5 pl-0.5 pr-3 text-sm font-bold text-[#17111F]"
+            >
+              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#17111F] bg-[#EAE0CE] flex items-center justify-center text-[#6B3FA0]">
+                {linked.portrait_url ? (
+                  <img src={linked.portrait_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                )}
+              </span>
+              <span className="truncate">{linked.name.trim() || 'Personagem sem nome'}</span>
+            </span>
+          )}
+          {canPick && (
+            <button
+              type="button"
+              data-testid="relationship-pick"
+              aria-haspopup="dialog"
+              onClick={() => setPickOpen(true)}
+              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-sm font-bold text-[#17111F] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+            >
+              <Link2 className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
+              <span>Escolher da mesa</span>
+            </button>
+          )}
+          {linked && (
+            <button
+              type="button"
+              data-testid="relationship-unlink"
+              onClick={() => onUpdate(rel.id, { target_sheet_id: null })}
+              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-lg border-2 border-[#17111F]/50 bg-transparent hover:bg-[#EAE0CE] text-sm font-bold text-[#4A3B5C] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+            >
+              <Link2Off className="w-4 h-4" aria-hidden="true" />
+              <span>Desfazer vínculo</span>
+            </button>
+          )}
+        </div>
+      )}
 
       <div role="tablist" aria-label={`Relação ${idx + 1}`} className="flex items-end gap-1 pt-1 border-b-2 border-[#17111F]/25">
         {tabBtn('about', 'Laço', 'relationship-tab-about')}
@@ -363,6 +420,18 @@ function RelationshipCard({
             className="kob-ink-field w-full px-1.5 py-1 text-[15px] text-[#322640] leading-snug"
           />
         </div>
+      )}
+
+      {pickOpen && campaignSheets && (
+        <RelationshipPickDialog
+          options={campaignSheets}
+          currentTargetId={rel.target_sheet_id}
+          onClose={() => setPickOpen(false)}
+          onPick={(s) => {
+            setPickOpen(false)
+            onUpdate(rel.id, { target_sheet_id: s.id, name: s.name.trim().slice(0, 80) })
+          }}
+        />
       )}
 
       {listOpen && rel.kind && (

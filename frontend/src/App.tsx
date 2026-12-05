@@ -4,6 +4,7 @@ import { AuthProvider } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { CampaignPage } from './features/campaigns/CampaignPage'
+import { CampaignSheetPage } from './features/campaigns/CampaignSheetPage'
 import { CampaignsListPage } from './features/campaigns/CampaignsListPage'
 import { SheetPage } from './features/sheet/SheetPage'
 import { SheetsListPage } from './features/sheets/SheetsListPage'
@@ -36,6 +37,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <CampaignPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campaigns/:id/sheets/:sheetId"
+            element={
+              <ProtectedRoute>
+                <CampaignSheetPage />
               </ProtectedRoute>
             }
           />

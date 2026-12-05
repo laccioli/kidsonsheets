@@ -205,6 +205,8 @@ export const api = {
       request<{ invite_code: string }>(`/api/campaigns/${id}/invite/rotate`, { method: 'POST' }),
     removeMember: (id: number, userId: number) =>
       request<void>(`/api/campaigns/${id}/members/${userId}`, { method: 'DELETE' }),
+    getSheet: (id: number, sheetId: string) =>
+      request<SheetOut>(`/api/campaigns/${id}/sheets/${encodeURIComponent(sheetId)}`),
     setMySheet: (id: number, sheetId: string | null) =>
       request<CampaignOut>(`/api/campaigns/${id}/my-sheet`, {
         method: 'PUT',

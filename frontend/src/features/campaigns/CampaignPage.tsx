@@ -493,6 +493,7 @@ export function CampaignPage() {
                   <MemberCard
                     member={member}
                     index={index}
+                    openSheetTo={isGm ? `/campaigns/${campaign.id}/sheets` : undefined}
                     canRemove={isGm === true}
                     removeDisabled={busy}
                     onRemove={(m) => {
