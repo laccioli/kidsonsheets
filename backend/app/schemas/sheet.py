@@ -22,6 +22,7 @@ MAX_NOTEBOOK_PAGES = 12  # v1.3 (era 30)
 
 Die = Literal["d4", "d6", "d8", "d10", "d12", "d20"]
 AgeGroup = Literal["child", "teen", "adult"]
+AttributeId = Literal["brains", "brawn", "fight", "flight", "charm", "grit"]
 ItemId = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 ConsentEntry = Annotated[str, StringConstraints(max_length=200)]
 RelationshipKind = Literal["positive", "negative", "unknown"]
@@ -267,6 +268,17 @@ class Notebook(_Strict):
         return value
 
 
+class Injury(_Strict):
+    """Ferimento (v1.5). A penalidade não entra em `attributes`: a tela a deriva desta lista."""
+
+    id: ItemId
+    name: str = Field(default="", max_length=60)
+    # Atributo que sofre a penalidade; None = ferimento sem efeito mecânico.
+    stat: AttributeId | None = None
+    # Só vale quando `stat` não é None.
+    penalty: int = Field(default=1, ge=1, le=5)
+
+
 def _default_tokens() -> list[bool]:
     """Regra de negócio: toda ficha nova começa com 3 tokens acesos."""
     return [True, True, True, False, False]
@@ -278,6 +290,7 @@ class SheetData(_Strict):
     attributes: Attributes = Field(default_factory=Attributes)
     tokens: list[bool] = Field(default_factory=_default_tokens, min_length=5, max_length=5)
     strengths: list[Strength] = Field(default_factory=list, max_length=12)
+    injuries: list[Injury] = Field(default_factory=list, max_length=12)
     bike: Bike = Field(default_factory=Bike)
     details: Details = Field(default_factory=Details)
     backpack: list[BackpackItem] = Field(default_factory=list, max_length=60)

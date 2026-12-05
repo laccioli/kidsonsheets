@@ -84,19 +84,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col justify-center items-center px-4 py-8 overflow-hidden">
+    <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-8 overflow-hidden">
       <SuburbanNightBackdrop variant="cover" />
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md lg:max-w-[1000px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-center lg:gap-14">
         {/* Cabeçalho estilo capa da 2ª Edição */}
-        <div className="mb-7 text-center relative kob-rise-in">
+        <div className="mb-7 lg:mb-0 text-center relative kob-rise-in">
           <KidsOnSheetsLogo as="h1" size="hero" />
-          <div className="mt-2.5 flex items-center justify-center">
-            <span className="kob-logo-subtitle font-brush text-2xl sm:text-[1.95rem] -rotate-3 inline-block leading-none">
+          <div className="mt-2.5 lg:mt-3.5 flex items-center justify-center">
+            <span className="kob-logo-subtitle font-brush text-2xl sm:text-[1.95rem] lg:text-[2.15rem] -rotate-3 inline-block leading-none">
               Kids on Bikes · 2ª Edição
             </span>
           </div>
-          <p className="mt-2.5 text-[15px] text-[#E4D6F8] font-medium tracking-wide">
+          <p className="mt-2.5 text-[15px] lg:text-base text-[#E4D6F8] font-medium tracking-wide">
             Aventuras estranhas em cidades pequenas
           </p>
         </div>

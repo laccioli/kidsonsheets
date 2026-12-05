@@ -30,7 +30,13 @@ export const AGE_GROUP_LABELS: Record<AgeGroupId, string> = {
   adult: 'Adulto',
 }
 
-export const DEFAULT_INTIMACY_EMPTY_LABEL = 'Sem intimidade em cena'
+export const DEFAULT_INTIMACY_EMPTY_LABEL = 'Sem interações românticas'
+
+const VALID_ATTRIBUTE_IDS = new Set<string>(ATTRIBUTE_ORDER)
+
+export function isAttributeId(val: unknown): val is AttributeId {
+  return typeof val === 'string' && VALID_ATTRIBUTE_IDS.has(val)
+}
 
 export const DEFAULT_INTIMACY_OPTIONS: Array<{ id: IntimacyOptionId; label: string }> = [
   { id: 'on-screen', label: 'Intimidade em cena' },
@@ -80,6 +86,32 @@ export interface Strength {
   id: string
   name: string
   description: string
+}
+
+export const MAX_INJURIES = 12
+
+export interface Injury {
+  id: string
+  name: string
+  stat: AttributeId | null
+  penalty: number
+}
+
+export function injuryPenalties(injuries: readonly Injury[] = []): Record<AttributeId, number> {
+  const totals: Record<AttributeId, number> = {
+    brains: 0,
+    brawn: 0,
+    fight: 0,
+    flight: 0,
+    charm: 0,
+    grit: 0,
+  }
+  for (const item of injuries) {
+    if (item.stat && isAttributeId(item.stat) && typeof item.penalty === 'number' && Number.isFinite(item.penalty)) {
+      totals[item.stat] += Math.max(1, Math.min(5, Math.round(item.penalty)))
+    }
+  }
+  return totals
 }
 
 export interface Bike {
@@ -160,6 +192,7 @@ export interface SheetData {
   attributes: Attributes
   tokens: [boolean, boolean, boolean, boolean, boolean]
   strengths: Strength[]
+  injuries: Injury[]
   bike: Bike
   details: Details
   backpack: BackpackItem[]
@@ -189,6 +222,7 @@ export function createBlankSheetData(): SheetData {
     },
     tokens: [true, true, true, false, false],
     strengths: [],
+    injuries: [],
     bike: {
       color: '',
       color_effect: '',

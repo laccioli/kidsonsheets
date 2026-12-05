@@ -563,3 +563,56 @@ def test_ordem_das_listas_e_preservada(client):
     itens = [ITEMS["backpack"](i) for i in (5, 2, 9, 1)]
     sheet = ok(client, with_list("backpack", itens))
     assert [i["id"] for i in sheet["data"]["backpack"]] == ["b5", "b2", "b9", "b1"]
+
+
+# --- ferimentos (v1.5) ---------------------------------------------------
+
+def injury(i=0, **over) -> dict:
+    return {"id": f"f{i}", "name": "Tornozelo torcido", "stat": "flight", "penalty": 1, **over}
+
+
+def test_ficha_em_branco_nao_tem_ferimentos():
+    assert blank_data()["injuries"] == []
+
+
+def test_ficha_gravada_antes_da_v15_le_sem_ferimentos():
+    from app.schemas.sheet import SheetData
+
+    antiga = blank_data()
+    del antiga["injuries"]
+    assert SheetData.model_validate(antiga).injuries == []
+
+
+def test_ferimentos_ida_e_volta(client):
+    itens = [injury(0, penalty=2), injury(1, name="Susto", stat=None)]
+    assert ok(client, with_list("injuries", itens))["data"]["injuries"] == itens
+
+
+def test_ferimento_sem_penalidade_informada_usa_um(client):
+    salvo = ok(client, with_list("injuries", [{"id": "f0", "name": "Corte", "stat": "brawn"}]))
+    assert salvo["data"]["injuries"] == [{"id": "f0", "name": "Corte", "stat": "brawn", "penalty": 1}]
+
+
+@pytest.mark.parametrize("campo, valor", [
+    ("stat", "luck"), ("penalty", 0), ("penalty", 6), ("penalty", -1), ("name", "x" * 61), ("id", ""),
+])
+def test_ferimento_invalido_da_422(client, campo, valor):
+    rejected(client, with_list("injuries", [injury(0, **{campo: valor})]))
+
+
+def test_ferimento_com_campo_desconhecido_da_422(client):
+    rejected(client, with_list("injuries", [injury(0, severity="grave")]))
+
+
+def test_doze_ferimentos_cabem(client):
+    assert len(ok(client, with_list("injuries", [injury(i) for i in range(12)]))["data"]["injuries"]) == 12
+
+
+def test_treze_ferimentos_da_422(client):
+    rejected(client, with_list("injuries", [injury(i) for i in range(13)]))
+
+
+def test_ferimento_nao_mexe_nos_atributos(client):
+    """A penalidade é derivada na tela; o bônus gravado continua o que o jogador pôs."""
+    data = set_path(with_list("injuries", [injury(0, stat="brawn", penalty=3)]), "attributes.brawn.bonus", 1)
+    assert ok(client, data)["data"]["attributes"]["brawn"]["bonus"] == 1

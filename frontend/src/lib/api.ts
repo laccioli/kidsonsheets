@@ -17,7 +17,7 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera (prefixo de `GET /api/health`). */
-export const EXPECTED_API = '1.4'
+export const EXPECTED_API = '1.5'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -26,6 +26,7 @@ const FIELD_LABELS: Record<string, string> = {
   notebook: 'caderno',
   pages: 'páginas do caderno',
   intimacy: 'intimidade',
+  injuries: 'ferimentos',
 }
 
 type ValidationItem = { msg?: string; loc?: (string | number)[]; type?: string }

@@ -2,9 +2,12 @@ import type { ExportedSheetFile } from '../types/api'
 import type { IntimacyRules } from '../types/presets'
 import {
   createBlankSheetData,
+  isAttributeId,
   isValidIntimacyId,
+  MAX_INJURIES,
   MAX_NOTEBOOK_PAGES,
   type AgeGroupId,
+  type Injury,
   type IntimacyOptionId,
   type Notebook,
   type NotebookPage,
@@ -44,6 +47,27 @@ export function downloadJsonFile(payload: ExportedSheetFile, characterName: stri
 
 function asString(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : ''
+}
+
+function normalizeInjuries(raw: unknown): Injury[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  const result: Injury[] = []
+  for (const item of raw) {
+    if (result.length >= MAX_INJURIES) break
+    if (!item || typeof item !== 'object') continue
+    const rec = item as Record<string, unknown>
+    const id = typeof rec.id === 'string' ? rec.id.trim().slice(0, 64) : ''
+    const name = typeof rec.name === 'string' ? rec.name.trim().slice(0, 60) : ''
+    if (!id || !name || seen.has(id)) continue
+    seen.add(id)
+    const stat = isAttributeId(rec.stat) ? rec.stat : null
+    const rawPenalty =
+      typeof rec.penalty === 'number' && Number.isFinite(rec.penalty) ? Math.round(rec.penalty) : 1
+    const penalty = Math.max(1, Math.min(5, rawPenalty))
+    result.push({ id, name, stat, penalty })
+  }
+  return result
 }
 
 function isDoc(value: unknown): value is TiptapDocument {
@@ -147,6 +171,7 @@ export function normalizeSheetData(
         ? (Array.from({ length: 5 }, (_, i) => i < obj.tokens!.filter(Boolean).length) as SheetData['tokens'])
         : blank.tokens,
     strengths: Array.isArray(obj.strengths) ? obj.strengths : blank.strengths,
+    injuries: normalizeInjuries((obj as { injuries?: unknown }).injuries),
     // Só os campos que o servidor conhece (ele recusa campo extra com 422).
     bike: {
       color: asString(rawBike.color, 40),

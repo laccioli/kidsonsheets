@@ -146,7 +146,7 @@ def test_opcoes_de_intimidade(presets):
     assert [o["label"] for o in presets["intimacy_options"]] == [
         "Intimidade em cena", "Intimidade fora de cena", "Crush", "Namorico", "Cônjuge",
     ]
-    assert presets["intimacy_empty_label"] == "Sem intimidade em cena"
+    assert presets["intimacy_empty_label"] == "Sem interações românticas"
 
 
 def test_preset_cabe_numa_ficha(client, presets):
