@@ -332,14 +332,14 @@ export function CampaignSheetPage() {
           )}
         </Block>
 
-        <Block testId="sheet-read-injuries" title="Ferimentos">
+        <Block testId="sheet-read-injuries" title="Desvantagens">
           {injuries.length === 0 ? (
-            <p className="text-[15px] text-[#4A3B5C]">Nenhum ferimento.</p>
+            <p className="text-[15px] text-[#4A3B5C]">Nenhuma desvantagem.</p>
           ) : (
             <ul className="m-0 list-none p-0 space-y-1">
               {injuries.map((inj) => (
                 <li key={inj.id} className="text-[15px] break-words">
-                  <span className="font-bold">{inj.name.trim() || 'Ferimento'}</span>
+                  <span className="font-bold">{inj.name.trim() || 'Desvantagem'}</span>
                   {inj.stat ? (
                     <span className="font-bold text-[#B8282E]">
                       {' '}

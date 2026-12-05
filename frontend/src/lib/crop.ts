@@ -11,20 +11,20 @@ export interface SourceCropRect {
   y: number
   width: number
   height: number
-  /** Largura e altura do recorte já na orientação girada (proporção 10:11), em px da imagem. */
+  /** Largura e altura do recorte já na orientação girada (proporção 1:1), em px da imagem. */
   cropWidth: number
   cropHeight: number
-  /** Dimensões finais do canvas de saída (máx. 720x792, sem ampliar imagem menor). */
+  /** Dimensões finais do canvas de saída (máx. 720x720, sem ampliar imagem menor). */
   outWidth: number
   outHeight: number
 }
 
 export const MIN_CROP_ZOOM = 1
 export const MAX_CROP_ZOOM = 4
-export const PORTRAIT_ASPECT_W = 10
-export const PORTRAIT_ASPECT_H = 11
+export const PORTRAIT_ASPECT_W = 1
+export const PORTRAIT_ASPECT_H = 1
 export const TARGET_PORTRAIT_WIDTH = 720
-export const TARGET_PORTRAIT_HEIGHT = 792
+export const TARGET_PORTRAIT_HEIGHT = 720
 
 export function normalizeRotation(deg: number): CropRotation {
   const mod = ((Math.round(deg / 90) * 90) % 360 + 360) % 360
@@ -108,8 +108,8 @@ export function zoomKeepingCenter(
 }
 
 /**
- * Calcula o retângulo visível na imagem de origem e o tamanho de saída (720x792 ou o tamanho real
- * do recorte quando menor, preservando 10:11).
+ * Calcula o retângulo visível na imagem de origem e o tamanho de saída (720x720 ou o tamanho real
+ * do recorte quando menor, preservando 1:1).
  */
 export function sourceRect(
   naturalW: number,

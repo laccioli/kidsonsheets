@@ -7,6 +7,7 @@ import { AppNav } from '../../components/AppNav'
 import { usePageTitle } from '../../lib/title'
 import { useAuth } from '../auth/AuthContext'
 import { AccessPanel } from './AccessPanel'
+import { BugReportsPanel } from './BugReportsPanel'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
@@ -251,6 +252,13 @@ export function AdminPage() {
             ))}
           </ul>
         )}
+
+        <BugReportsPanel
+          onUnauthorized={() => {
+            clearSession()
+            navigate('/login', { replace: true })
+          }}
+        />
       </main>
 
       {target && (

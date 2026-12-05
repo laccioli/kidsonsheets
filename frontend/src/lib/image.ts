@@ -50,7 +50,7 @@ export async function renderPortraitCrop(
     const rot = normalizeRotation(params.rotation)
     const z = clampZoom(params.zoom)
     const viewW = params.viewW > 0 ? params.viewW : 320
-    const viewH = params.viewH > 0 ? params.viewH : 352
+    const viewH = params.viewH > 0 ? params.viewH : 320
     const clamped = clampOffset(params.offset, naturalW, naturalH, viewW, viewH, z, rot)
     const rect = sourceRect(naturalW, naturalH, viewW, viewH, z, clamped, rot)
 

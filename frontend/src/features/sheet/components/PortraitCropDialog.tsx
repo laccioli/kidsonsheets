@@ -41,7 +41,7 @@ interface CropViewState {
 }
 
 const DEFAULT_STAGE_W = 320
-const DEFAULT_STAGE_H = 352
+const DEFAULT_STAGE_H = 320
 
 export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDialogProps) {
   const [loaded, setLoaded] = useState<LoadedImageState>({

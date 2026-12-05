@@ -412,6 +412,7 @@ export function CampaignPage() {
             {linkedHere && (
               <Link
                 to={`/sheets/${linkedHere}`}
+                state={{ from: `/campaigns/${campaign.id}` }}
                 data-testid="my-sheet-open"
                 className={BTN_SECONDARY}
               >
@@ -535,6 +536,7 @@ export function CampaignPage() {
                         ? `/sheets/${encodeURIComponent(member.sheet.id)}`
                         : undefined
                     }
+                    ownSheetFrom={`/campaigns/${campaign.id}`}
                     canRemove={isGm === true}
                     removeDisabled={busy}
                     onRemove={(m) => {
