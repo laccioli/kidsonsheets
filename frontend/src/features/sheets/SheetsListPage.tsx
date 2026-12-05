@@ -15,7 +15,7 @@ import { parseImportedSheetFile } from '../../lib/export'
 import { dataUrlToBlob } from '../../lib/image'
 import type { SheetSummary } from '../../types/api'
 import { useAuth } from '../auth/AuthContext'
-import { PolyhedralDie } from '../sheet/dice/PolyhedralDie'
+import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
 import { BikeBlockIcon, SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 function formatUpdatedDate(iso: string): string {
@@ -165,11 +165,8 @@ export function SheetsListPage() {
       <header className="relative z-20 border-b-2 border-[#11081F] bg-[#26153F]/95 backdrop-blur-xs sticky top-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <PolyhedralDie die="d20" className="w-11 h-11 shrink-0" />
             <div className="min-w-0">
-              <span className="font-display text-2xl uppercase tracking-wide text-[#FFFDF7] block leading-none">
-                KoB Sheets
-              </span>
+              <KidsOnSheetsLogo size="nav" />
               <span className="text-xs font-semibold text-[#C7AFE8] block truncate mt-0.5">
                 Jogador: {user?.username}
               </span>
@@ -191,11 +188,8 @@ export function SheetsListPage() {
       <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 kob-rise-in">
           <div>
-            <span className="font-brush text-2xl text-[#FF8EC4] -rotate-2 inline-block">
-              Anuário da Turma
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-none mt-0.5">
-              Minhas Fichas
+            <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-none">
+              Meu Anuário
             </h1>
           </div>
 
@@ -262,7 +256,7 @@ export function SheetsListPage() {
               className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
               aria-hidden="true"
             />
-            <div className="w-20 h-20 rounded-full bg-[#26153F] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
+            <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
               <BikeBlockIcon className="w-12 h-12" />
             </div>
             <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">

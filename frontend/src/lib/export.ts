@@ -203,7 +203,7 @@ export function parseImportedSheetFile(text: string): { data: SheetData; portrai
 
   const record = parsed as Partial<ExportedSheetFile>
   if (record.format !== 'kob-sheets' || record.format_version !== 1 || !record.sheet?.data) {
-    throw new Error('Este arquivo não é uma ficha exportada pelo KoB Sheets (v1).')
+    throw new Error('Este arquivo não é uma ficha exportada pelo Kids on Sheets (v1).')
   }
 
   const data = normalizeSheetData(record.sheet.data)

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { ApiError } from '../../lib/api'
-import { PolyhedralDie } from '../sheet/dice/PolyhedralDie'
+import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { useAuth } from './AuthContext'
 
@@ -90,13 +90,8 @@ export function LoginPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Cabeçalho estilo capa da 2ª Edição */}
         <div className="mb-7 text-center relative kob-rise-in">
-          <div className="inline-flex items-center justify-center mb-2">
-            <PolyhedralDie die="d20" className="w-16 h-16 -rotate-6" />
-          </div>
-          <h1 className="font-display text-6xl sm:text-7xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-[0.9]">
-            KoB Sheets
-          </h1>
-          <div className="mt-1 flex items-center justify-center gap-2">
+          <KidsOnSheetsLogo as="h1" size="hero" />
+          <div className="mt-3 flex items-center justify-center gap-2">
             <span className="font-brush text-2xl sm:text-3xl text-[#FF8EC4] -rotate-3 inline-block drop-shadow-[1px_2px_0_#11081F]">
               Kids on Bikes · 2ª Edição
             </span>
@@ -114,8 +109,12 @@ export function LoginPage() {
           />
 
           <div className="flex items-baseline justify-between gap-3 mb-5">
-            <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
-              {mode === 'login' ? 'Entrar na mesa' : 'Criar conta'}
+            <h2
+              className={`font-display uppercase tracking-wide text-[#17111F] leading-none ${
+                mode === 'login' ? 'text-4xl' : 'text-3xl'
+              }`}
+            >
+              {mode === 'login' ? 'Entrar' : 'Criar conta'}
             </h2>
             {mode === 'register' && (
               <span className="font-brush text-lg text-[#B51766] -rotate-2">Novo jogador</span>
