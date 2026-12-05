@@ -1010,7 +1010,7 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
 }
 
 /* ============================================================
-   Microinteracoes (160 ms): realce sutil ao passar, leve reducao ao clicar. Sem quique nem giro; brilho correndo so nos cartoes do anuario (.kob-sheen).
+   Microinteracoes (160 ms): realce sutil ao passar, leve reducao ao clicar. Sem quique nem giro; brilho correndo nos cartoes do anuario (.kob-sheen) e nos botoes largos.
    Usa as propriedades independentes `translate` e `scale`, que nao brigam com o `transform` de popovers e tokens.
    ============================================================ */
 button,
@@ -1180,7 +1180,7 @@ button.kob-die-btn:not(:disabled):active {
   }
 
   .kob-sheen::before {
-    animation: kob-sheen-sweep 900ms ease-out 1 both;
+    animation: kob-sheen-sweep 1200ms ease-out 1 both;
     animation-delay: inherit;
   }
 
@@ -1188,6 +1188,73 @@ button.kob-die-btn:not(:disabled):active {
      e nao recomeca quando o mouse sai do cartao. */
   [data-testid='sheet-card']:hover .kob-sheen::after,
   [data-testid='sheet-card']:focus-within .kob-sheen::after {
-    animation: kob-sheen-sweep 900ms ease-out 1 both;
+    animation: kob-sheen-sweep 1200ms ease-out 1 both;
+  }
+}
+
+/* ============================================================
+   Rodada 11: janela de recorte do retrato (10:11) e brilho nos botoes largos.
+   O `position: relative` dos botoes largos fica em @layer components para nao vencer
+   utilitarios `fixed`, `absolute` e `sticky` (ex.: Salvar flutuante no celular).
+   ============================================================ */
+.kob-crop-stage {
+  position: relative;
+  width: min(78vw, 320px);
+  aspect-ratio: 10 / 11;
+  box-sizing: content-box;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background-color: #26153f;
+  border: 2px solid #17111f;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #17111f;
+}
+
+.kob-crop-range {
+  accent-color: #6b3fa0;
+  cursor: pointer;
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left']),
+    a[class*='shadow-[3px_3px_0']:not([aria-disabled='true']) {
+      position: relative;
+    }
+  }
+}
+
+@keyframes kob-btn-sheen {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left'])::after,
+  a[class*='shadow-[3px_3px_0']:not([aria-disabled='true'])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.35) 50%,
+        transparent 65%
+      )
+      no-repeat;
+    background-size: 250% 100%;
+    background-position: 150% 0;
+  }
+
+  button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left']):is(:hover, :focus-visible)::after,
+  a[class*='shadow-[3px_3px_0']:not([aria-disabled='true']):is(:hover, :focus-visible)::after {
+    animation: kob-btn-sheen 1000ms ease-out 1;
   }
 }
