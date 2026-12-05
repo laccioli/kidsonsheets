@@ -3,6 +3,8 @@ import { ApiVersionBanner } from './components/ApiVersionBanner'
 import { AuthProvider } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
+import { CampaignPage } from './features/campaigns/CampaignPage'
+import { CampaignsListPage } from './features/campaigns/CampaignsListPage'
 import { SheetPage } from './features/sheet/SheetPage'
 import { SheetsListPage } from './features/sheets/SheetsListPage'
 
@@ -18,6 +20,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <SheetsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campaigns"
+            element={
+              <ProtectedRoute>
+                <CampaignsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campaigns/:id"
+            element={
+              <ProtectedRoute>
+                <CampaignPage />
               </ProtectedRoute>
             }
           />

@@ -1,4 +1,5 @@
 import type { AuthCredentials, SheetOut, SheetSummary, UserOut } from '../types/api'
+import type { CampaignOut, CampaignPatch, CampaignSummary } from '../types/campaign'
 import type { Presets } from '../types/presets'
 import type { SheetData } from '../types/sheet'
 
@@ -6,13 +7,22 @@ export class ApiError extends Error {
   status: number
   code: string
   currentVersion?: number
+  /** Objeto `detail` inteiro da resposta (ex.: `campaign_id` em `already_member`). */
+  detail?: Record<string, unknown>
 
-  constructor(status: number, code: string, message: string, currentVersion?: number) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    currentVersion?: number,
+    detail?: Record<string, unknown>,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.currentVersion = currentVersion
+    this.detail = detail
   }
 }
 
@@ -54,6 +64,7 @@ async function parseErrorResponse(res: Response, path = ''): Promise<ApiError> {
   let code = 'unknown_error'
   let message = 'Ocorreu um erro inesperado. Tente novamente.'
   let currentVersion: number | undefined
+  let detailObj: Record<string, unknown> | undefined
 
   try {
     const body = (await res.json()) as {
@@ -64,6 +75,7 @@ async function parseErrorResponse(res: Response, path = ''): Promise<ApiError> {
     }
 
     if (body && typeof body.detail === 'object' && !Array.isArray(body.detail) && body.detail !== null) {
+      detailObj = body.detail as Record<string, unknown>
       if (body.detail.code) code = body.detail.code
       if (body.detail.message) message = body.detail.message
       if (typeof body.detail.current_version === 'number') {
@@ -87,7 +99,7 @@ async function parseErrorResponse(res: Response, path = ''): Promise<ApiError> {
     }
   }
 
-  return new ApiError(res.status, code, message, currentVersion)
+  return new ApiError(res.status, code, message, currentVersion, detailObj)
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -167,6 +179,36 @@ export const api = {
     deletePortrait: (id: string) =>
       request<void>(`/api/sheets/${encodeURIComponent(id)}/portrait`, {
         method: 'DELETE',
+      }),
+  },
+
+  campaigns: {
+    list: () => request<CampaignSummary[]>('/api/campaigns'),
+    create: (name: string, description = '') =>
+      request<CampaignOut>('/api/campaigns', {
+        method: 'POST',
+        body: JSON.stringify({ name, description }),
+      }),
+    join: (code: string) =>
+      request<CampaignOut>('/api/campaigns/join', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      }),
+    get: (id: number) => request<CampaignOut>(`/api/campaigns/${id}`),
+    update: (id: number, patch: CampaignPatch) =>
+      request<CampaignOut>(`/api/campaigns/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }),
+    remove: (id: number) => request<void>(`/api/campaigns/${id}`, { method: 'DELETE' }),
+    rotateInvite: (id: number) =>
+      request<{ invite_code: string }>(`/api/campaigns/${id}/invite/rotate`, { method: 'POST' }),
+    removeMember: (id: number, userId: number) =>
+      request<void>(`/api/campaigns/${id}/members/${userId}`, { method: 'DELETE' }),
+    setMySheet: (id: number, sheetId: string | null) =>
+      request<CampaignOut>(`/api/campaigns/${id}/my-sheet`, {
+        method: 'PUT',
+        body: JSON.stringify({ sheet_id: sheetId }),
       }),
   },
 

@@ -5,17 +5,17 @@ import {
   AlertCircle,
   FileUp,
   Loader2,
-  LogOut,
   Plus,
   Trash2,
   UserRound,
+  Users,
 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import { parseImportedSheetFile } from '../../lib/export'
 import { dataUrlToBlob } from '../../lib/image'
 import type { SheetSummary } from '../../types/api'
 import { useAuth } from '../auth/AuthContext'
-import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
+import { AppNav } from '../../components/AppNav'
 import { BikeBlockIcon, SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 function formatUpdatedDate(iso: string): string {
@@ -32,7 +32,7 @@ function formatUpdatedDate(iso: string): string {
 }
 
 export function SheetsListPage() {
-  const { user, logout, clearSession } = useAuth()
+  const { clearSession } = useAuth()
   const navigate = useNavigate()
   const importInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -153,35 +153,11 @@ export function SheetsListPage() {
     }
   }
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
-  }
-
   return (
     <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">
       <SuburbanNightBackdrop variant="list" />
 
-      <header className="kob-nav-pill sticky top-3 z-30 mt-3 mx-auto w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] max-w-[1104px] h-16 pl-5 sm:pl-6 pr-2.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="shrink-0 py-0.5">
-            <KidsOnSheetsLogo size="nav" />
-          </div>
-          <span className="text-xs font-semibold text-[#C7AFE8] min-w-0 truncate border-l border-[#6B3FA0]/60 pl-2.5 sm:pl-3">
-            Jogador: {user?.username}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          data-testid="logout"
-          onClick={handleLogout}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[15px] font-semibold text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
-        >
-          <LogOut className="w-4 h-4 text-[#C7AFE8]" aria-hidden="true" />
-          <span>Sair</span>
-        </button>
-      </header>
+      <AppNav active="sheets" />
 
       <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -325,6 +301,15 @@ export function SheetsListPage() {
                       <p className="mt-3 text-xs font-semibold text-[#5E4E70]">
                         Atualizada em {formatUpdatedDate(sheet.updated_at)}
                       </p>
+                      {sheet.campaign_name && (
+                        <span
+                          data-testid="sheet-card-campaign"
+                          className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2 py-0.5 text-xs font-bold text-[#17111F]"
+                        >
+                          <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{sheet.campaign_name}</span>
+                        </span>
+                      )}
                     </div>
                   </Link>
 
