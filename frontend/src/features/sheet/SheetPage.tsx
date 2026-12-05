@@ -34,7 +34,7 @@ import { api, ApiError } from '../../lib/api'
 import { clearDraft, loadDraft, saveDraft, type SheetDraft } from '../../lib/draft'
 import { DEFAULT_INTIMACY_RULES, sanitizeIntimacy } from '../../lib/intimacy'
 import { buildExportPayload, downloadJsonFile, normalizeSheetData } from '../../lib/export'
-import { fetchImageAsDataUrl, resizePortraitFile } from '../../lib/image'
+import { fetchImageAsDataUrl } from '../../lib/image'
 import { useBump } from '../../lib/motion'
 import type { Presets } from '../../types/presets'
 import {
@@ -60,6 +60,7 @@ import { DetailsTab } from './components/DetailsTab'
 import { InjuriesCard } from './components/InjuriesCard'
 import { InjuryDialog } from './components/InjuryDialog'
 import { NotebookTab } from './components/NotebookTab'
+import { PortraitCropDialog } from './components/PortraitCropDialog'
 import { PrintSheetView } from './components/PrintSheetView'
 import { RelationshipsTab } from './components/RelationshipsTab'
 import { StrengthMenu } from './components/StrengthMenu'
@@ -103,6 +104,8 @@ export function SheetPage() {
   const [exportOpen, setExportOpen] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
   const [pickerAttr, setPickerAttr] = useState<AttributeId | null>(null)
+  const [cropFile, setCropFile] = useState<File | null>(null)
+  const [cropOpenSeq, setCropOpenSeq] = useState(0)
   const [uploadingPortrait, setUploadingPortrait] = useState(false)
   const [portraitError, setPortraitError] = useState<string | null>(null)
 
@@ -536,15 +539,21 @@ export function SheetPage() {
   const archetypeWillReplace =
     ATTRIBUTE_ORDER.some((k) => state.data.attributes[k].die !== null)
 
-  const handlePortraitFile = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handlePortraitFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file || !id) return
 
     setPortraitError(null)
+    setCropOpenSeq((n) => n + 1)
+    setCropFile(file)
+  }
+
+  const handleConfirmPortraitCrop = async (blob: Blob, filename: string) => {
+    if (!id) return
+    setPortraitError(null)
     setUploadingPortrait(true)
     try {
-      const { blob, filename } = await resizePortraitFile(file)
       const res = await api.sheets.uploadPortrait(id, blob, filename)
       setPortraitUrl(res.portrait_url)
     } catch (err) {
@@ -553,6 +562,7 @@ export function SheetPage() {
       )
     } finally {
       setUploadingPortrait(false)
+      setCropFile(null)
     }
   }
 
@@ -886,34 +896,20 @@ export function SheetPage() {
 
                 {/* Campos de Identidade sem cara de formulário */}
                 <div className="flex-1 min-w-0 w-full space-y-3 tall:space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-2.5">
-                    <div className="flex-1 min-w-0">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap-reverse items-center justify-between gap-x-3 gap-y-1 min-w-0">
                       <label
                         htmlFor="identity-name"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70] whitespace-nowrap shrink-0"
                       >
                         Nome do Personagem
                       </label>
-                      <input
-                        id="identity-name"
-                        data-testid="identity-name"
-                        type="text"
-                        maxLength={80}
-                        value={state.data.identity.name}
-                        onChange={(e) =>
-                          dispatch({ type: 'UPDATE_IDENTITY', patch: { name: e.target.value } })
-                        }
-                        placeholder="Ex: Michael Wheeler"
-                        className="kob-ink-field w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-[#17111F]"
-                      />
-                    </div>
-                    {selectedAgeGroup && (
-                      <div className="sm:max-w-[230px] sm:shrink-0 flex sm:justify-end">
-                        {ageBonusLocked ? (
+                      {selectedAgeGroup &&
+                        (ageBonusLocked ? (
                           <span
                             data-testid="age-bonus-status"
                             title={ageBonusText}
-                            className="min-h-[24px] tall:min-h-[22px] max-w-full min-w-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold leading-tight text-[#0F4D46] sm:text-right"
+                            className="h-6 min-w-0 max-w-full inline-flex items-center gap-1.5 px-2.5 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold leading-none text-[#0F4D46] whitespace-nowrap"
                           >
                             <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
                               <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
@@ -924,7 +920,7 @@ export function SheetPage() {
                                 strokeWidth="1.6"
                               />
                             </svg>
-                            <span className="min-w-0 break-words">{ageBonusText}</span>
+                            <span className="min-w-0 truncate">{ageBonusText}</span>
                           </span>
                         ) : (
                           <button
@@ -932,13 +928,26 @@ export function SheetPage() {
                             data-testid="age-bonus-apply"
                             title={ageBonusText}
                             onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
-                            className="min-h-[32px] tall:min-h-[26px] max-w-full px-2.5 py-1 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold leading-tight text-[#17111F] sm:text-right cursor-pointer"
+                            className="h-6 min-w-0 max-w-full inline-flex items-center px-2.5 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold leading-none text-[#17111F] whitespace-nowrap cursor-pointer"
                           >
-                            Aplicar bônus ({selectedAgeGroup.label})
+                            <span className="min-w-0 truncate">
+                              Aplicar bônus ({selectedAgeGroup.label})
+                            </span>
                           </button>
-                        )}
-                      </div>
-                    )}
+                        ))}
+                    </div>
+                    <input
+                      id="identity-name"
+                      data-testid="identity-name"
+                      type="text"
+                      maxLength={80}
+                      value={state.data.identity.name}
+                      onChange={(e) =>
+                        dispatch({ type: 'UPDATE_IDENTITY', patch: { name: e.target.value } })
+                      }
+                      placeholder="Ex: Michael Wheeler"
+                      className="kob-ink-field mt-0.5 w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-[#17111F]"
+                    />
                   </div>
 
                   {/* Linha com Tropo, Idade e Faixa: rótulos na mesma linha de base, Idade e Faixa em par de caixas */}
@@ -1652,6 +1661,16 @@ export function SheetPage() {
         >
           Você tem alterações ainda não salvas no servidor. Deseja sair mesmo assim?
         </ConfirmDialog>
+      )}
+
+      {/* Recorte do Retrato */}
+      {cropFile && (
+        <PortraitCropDialog
+          key={cropOpenSeq}
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={handleConfirmPortraitCrop}
+        />
       )}
 
       {/* Visão exclusiva para Impressão A4 */}
