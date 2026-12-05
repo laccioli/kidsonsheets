@@ -17,7 +17,7 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera (prefixo de `GET /api/health`). */
-export const EXPECTED_API = '1.3'
+export const EXPECTED_API = '1.4'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',

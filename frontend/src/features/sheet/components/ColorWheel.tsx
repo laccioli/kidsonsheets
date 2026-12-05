@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, typ
 
 interface ColorWheelProps {
   onApply: (hex: string) => void
-  onReset: () => void
+  onReset?: () => void
   onClose: () => void
+  /** Dentro do popover da barra: sem moldura, sem posicionamento, sem foco nem fechamento próprios. */
+  embedded?: boolean
   /** O botão que abriu a roda: clicar nele não conta como "clique fora". */
   anchorRef?: RefObject<HTMLElement | null>
   /** Para quem é a cor ("do texto" ou "do marca-texto"): vai no nome acessível do diálogo. */
@@ -62,6 +64,7 @@ export function ColorWheel({
   onApply,
   onReset,
   onClose,
+  embedded = false,
   anchorRef,
   label = 'do texto',
   resetLabel = 'Cor padrão',
@@ -116,6 +119,7 @@ export function ColorWheel({
   }
 
   useEffect(() => {
+    if (embedded) return
     ringRef.current?.focus()
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -134,7 +138,7 @@ export function ColorWheel({
       window.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('mousedown', onMouseDown)
     }
-  }, [onClose, anchorRef])
+  }, [onClose, anchorRef, embedded])
 
   const setFromPointer = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -163,10 +167,10 @@ export function ColorWheel({
   return (
     <div
       ref={panelRef}
-      role="dialog"
+      role={embedded ? 'group' : 'dialog'}
       data-testid="notebook-color-panel"
       aria-label={`Roda de cores ${label}`}
-      className="max-lg:fixed max-lg:inset-x-0 max-lg:mx-auto max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-0 lg:top-0 z-[45] w-[232px] max-w-[calc(100vw-1.5rem)] kob-pop-in rounded-xl bg-[#F3EADB] border-[3px] border-[#17111F] shadow-[5px_5px_0_#17111F] p-3 space-y-2.5"
+      className={embedded ? 'space-y-2.5 pt-2.5' : "max-lg:fixed max-lg:inset-x-0 max-lg:mx-auto max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-0 lg:top-0 z-[45] w-[232px] max-w-[calc(100vw-1.5rem)] kob-pop-in rounded-xl bg-[#F3EADB] border-[3px] border-[#17111F] shadow-[5px_5px_0_#17111F] p-3 space-y-2.5"}
     >
       <div
         ref={ringRef}
@@ -275,6 +279,7 @@ export function ColorWheel({
       </div>
 
       <div className="flex items-center justify-between gap-2">
+        {!embedded && onReset ? (
         <button
           type="button"
           onClick={() => {
@@ -285,6 +290,9 @@ export function ColorWheel({
         >
           {resetLabel}
         </button>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
           data-testid="notebook-color-apply"

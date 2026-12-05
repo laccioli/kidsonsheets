@@ -1,42 +1,362 @@
 [
-  {"id": "positive-01", "kind": "positive", "number": 1, "text": "Por que você se sente eternamente em dívida com esse personagem?"},
-  {"id": "positive-02", "kind": "positive", "number": 2, "text": "O que você admira secretamente nesse personagem?"},
-  {"id": "positive-03", "kind": "positive", "number": 3, "text": "Que ato de bondade esse personagem fez para você sem pensar, mas que significou tudo para você?"},
-  {"id": "positive-04", "kind": "positive", "number": 4, "text": "Que parte da personalidade desse personagem é excepcional, porém ele não percebe?"},
-  {"id": "positive-05", "kind": "positive", "number": 5, "text": "De que forma você se importa com ele mas ele não pode ou não quer retribuir?"},
-  {"id": "positive-06", "kind": "positive", "number": 6, "text": "Como esse personagem contribuiu para o melhor dia da sua vida?"},
-  {"id": "positive-07", "kind": "positive", "number": 7, "text": "Qual plano você tem com esse personagem que mais os anima?"},
-  {"id": "positive-08", "kind": "positive", "number": 8, "text": "Qual é o seu apelido secreto para esse personagem e por quê?"},
-  {"id": "positive-09", "kind": "positive", "number": 9, "text": "Quando esse personagem o surpreendeu demonstrando até onde iria para ajudá-lo?"},
-  {"id": "positive-10", "kind": "positive", "number": 10, "text": "O que você está sacrificando para proteger esse personagem, e por que está tão disposto a fazer isso?"},
-  {"id": "positive-11", "kind": "positive", "number": 11, "text": "Você sente a necessidade de defender esse personagem frequentemente. Por que está disposto a ir tão longe por ele?"},
-  {"id": "positive-12", "kind": "positive", "number": 12, "text": "Que laço inquebrável você compartilha com esse personagem?"},
-  {"id": "positive-13", "kind": "positive", "number": 13, "text": "O que nesse personagem o deixa tão feliz?"},
-  {"id": "positive-14", "kind": "positive", "number": 14, "text": "Que ato de bravura você viu esse personagem realizar?"},
-  {"id": "positive-15", "kind": "positive", "number": 15, "text": "Pelo que você e esse personagem possuem um amor mútuo que não é compartilhado por mais ninguém na cidade?"},
-  {"id": "positive-16", "kind": "positive", "number": 16, "text": "Recentemente você pensou ter perdido esse personagem. Como? Por que isso foi tão desconcertante?"},
-  {"id": "positive-17", "kind": "positive", "number": 17, "text": "Qual aspecto da personalidade desse personagem você tenta utilizar como exemplo para a sua própria?"},
-  {"id": "positive-18", "kind": "positive", "number": 18, "text": "Quando você percebeu que amava esse personagem, seja platonicamente ou romanticamente?"},
-  {"id": "positive-19", "kind": "positive", "number": 19, "text": "Você admira esse personagem desde que o conheceu. Como ele deixou uma primeira impressão tão forte?"},
-  {"id": "positive-20", "kind": "positive", "number": 20, "text": "Por que você valoriza um item aparentemente inútil que esse personagem lhe deu?"},
-  {"id": "negative-01", "kind": "negative", "number": 1, "text": "O que esse personagem fez que ainda o deixa ressentido?"},
-  {"id": "negative-02", "kind": "negative", "number": 2, "text": "Que segredo você está escondendo dessa pessoa e quem sofreria com a revelação?"},
-  {"id": "negative-03", "kind": "negative", "number": 3, "text": "Você tem certeza de que esse personagem está escondendo algo de você. Como você se sente sabendo que ele o está enganando?"},
-  {"id": "negative-04", "kind": "negative", "number": 4, "text": "O que esse personagem tem que você deseja tomar para si?"},
-  {"id": "negative-05", "kind": "negative", "number": 5, "text": "Esse personagem regularmente faz algo que o machuca, talvez sem saber. O que é, e por que ele continua fazendo isso?"},
-  {"id": "negative-06", "kind": "negative", "number": 6, "text": "Como esse personagem contribuiu para o pior dia da sua vida?"},
-  {"id": "negative-07", "kind": "negative", "number": 7, "text": "Que coisa desonesta você viu esse personagem fazer que ainda o incomoda?"},
-  {"id": "negative-08", "kind": "negative", "number": 8, "text": "Como esse personagem continua colocando vocês dois em risco? Por que você acha que ele faz isso?"},
-  {"id": "negative-09", "kind": "negative", "number": 9, "text": "O que esse personagem faz constantemente que o deixa extremamente irritado?"},
-  {"id": "negative-10", "kind": "negative", "number": 10, "text": "Como você acha que esse personagem está se autossabotando? Por que você não consegue simpatizar?"},
-  {"id": "negative-11", "kind": "negative", "number": 11, "text": "Que parte da personalidade desse personagem o assusta? O que isso diz sobre você?"},
-  {"id": "negative-12", "kind": "negative", "number": 12, "text": "Você não consegue perdoar esse personagem por algo que ele fez. O que é, e por que você não consegue?"},
-  {"id": "negative-13", "kind": "negative", "number": 13, "text": "Que tipo de comportamento perigoso esse personagem exibiu recentemente? Como isso poderia afetar você?"},
-  {"id": "negative-14", "kind": "negative", "number": 14, "text": "Qual o seu plano para se vingar desse personagem, e que desentendimento o levou a fazer isso?"},
-  {"id": "negative-15", "kind": "negative", "number": 15, "text": "Por que você não gosta desse personagem quando a maioria da cidade parece adorá-lo?"},
-  {"id": "negative-16", "kind": "negative", "number": 16, "text": "Anos atrás, você magoou esse personagem. Por que você não consegue pedir perdão?"},
-  {"id": "negative-17", "kind": "negative", "number": 17, "text": "O que você faz intencionalmente para irritar esse personagem? O que você ganha com a reação dele?"},
-  {"id": "negative-18", "kind": "negative", "number": 18, "text": "Como esse personagem o traiu na última vez em que você confiou nele?"},
-  {"id": "negative-19", "kind": "negative", "number": 19, "text": "Esse personagem magoou alguém próximo a você. Por que você ainda não aceitou as desculpas dele mesmo após a pessoa magoada ter aceitado?"},
-  {"id": "negative-20", "kind": "negative", "number": 20, "text": "O que você deve a esse personagem? Por que você se recusa a pagá-lo?"}
+  {
+    "id": "positive-01",
+    "kind": "positive",
+    "number": 1,
+    "text": "Por que você se sente eternamente em dívida com esse personagem?"
+  },
+  {
+    "id": "positive-02",
+    "kind": "positive",
+    "number": 2,
+    "text": "O que você admira secretamente nesse personagem?"
+  },
+  {
+    "id": "positive-03",
+    "kind": "positive",
+    "number": 3,
+    "text": "Que ato de bondade esse personagem fez para você sem pensar, mas que significou tudo para você?"
+  },
+  {
+    "id": "positive-04",
+    "kind": "positive",
+    "number": 4,
+    "text": "Que parte da personalidade desse personagem é excepcional, porém ele não percebe?"
+  },
+  {
+    "id": "positive-05",
+    "kind": "positive",
+    "number": 5,
+    "text": "De que forma você se importa com ele mas ele não pode ou não quer retribuir?"
+  },
+  {
+    "id": "positive-06",
+    "kind": "positive",
+    "number": 6,
+    "text": "Como esse personagem contribuiu para o melhor dia da sua vida?"
+  },
+  {
+    "id": "positive-07",
+    "kind": "positive",
+    "number": 7,
+    "text": "Qual plano você tem com esse personagem que mais os anima?"
+  },
+  {
+    "id": "positive-08",
+    "kind": "positive",
+    "number": 8,
+    "text": "Qual é o seu apelido secreto para esse personagem e por quê?"
+  },
+  {
+    "id": "positive-09",
+    "kind": "positive",
+    "number": 9,
+    "text": "Quando esse personagem o surpreendeu demonstrando até onde iria para ajudá-lo?"
+  },
+  {
+    "id": "positive-10",
+    "kind": "positive",
+    "number": 10,
+    "text": "O que você está sacrificando para proteger esse personagem, e por que está tão disposto a fazer isso?"
+  },
+  {
+    "id": "positive-11",
+    "kind": "positive",
+    "number": 11,
+    "text": "Você sente a necessidade de defender esse personagem frequentemente. Por que está disposto a ir tão longe por ele?"
+  },
+  {
+    "id": "positive-12",
+    "kind": "positive",
+    "number": 12,
+    "text": "Que laço inquebrável você compartilha com esse personagem?"
+  },
+  {
+    "id": "positive-13",
+    "kind": "positive",
+    "number": 13,
+    "text": "O que nesse personagem o deixa tão feliz?"
+  },
+  {
+    "id": "positive-14",
+    "kind": "positive",
+    "number": 14,
+    "text": "Que ato de bravura você viu esse personagem realizar?"
+  },
+  {
+    "id": "positive-15",
+    "kind": "positive",
+    "number": 15,
+    "text": "Pelo que você e esse personagem possuem um amor mútuo que não é compartilhado por mais ninguém na cidade?"
+  },
+  {
+    "id": "positive-16",
+    "kind": "positive",
+    "number": 16,
+    "text": "Recentemente você pensou ter perdido esse personagem. Como? Por que isso foi tão desconcertante?"
+  },
+  {
+    "id": "positive-17",
+    "kind": "positive",
+    "number": 17,
+    "text": "Qual aspecto da personalidade desse personagem você tenta utilizar como exemplo para a sua própria?"
+  },
+  {
+    "id": "positive-18",
+    "kind": "positive",
+    "number": 18,
+    "text": "Quando você percebeu que amava esse personagem, seja platonicamente ou romanticamente?"
+  },
+  {
+    "id": "positive-19",
+    "kind": "positive",
+    "number": 19,
+    "text": "Você admira esse personagem desde que o conheceu. Como ele deixou uma primeira impressão tão forte?"
+  },
+  {
+    "id": "positive-20",
+    "kind": "positive",
+    "number": 20,
+    "text": "Por que você valoriza um item aparentemente inútil que esse personagem lhe deu?"
+  },
+  {
+    "id": "negative-01",
+    "kind": "negative",
+    "number": 1,
+    "text": "O que esse personagem fez que ainda o deixa ressentido?"
+  },
+  {
+    "id": "negative-02",
+    "kind": "negative",
+    "number": 2,
+    "text": "Que segredo você está escondendo dessa pessoa e quem sofreria com a revelação?"
+  },
+  {
+    "id": "negative-03",
+    "kind": "negative",
+    "number": 3,
+    "text": "Você tem certeza de que esse personagem está escondendo algo de você. Como você se sente sabendo que ele o está enganando?"
+  },
+  {
+    "id": "negative-04",
+    "kind": "negative",
+    "number": 4,
+    "text": "O que esse personagem tem que você deseja tomar para si?"
+  },
+  {
+    "id": "negative-05",
+    "kind": "negative",
+    "number": 5,
+    "text": "Esse personagem regularmente faz algo que o machuca, talvez sem saber. O que é, e por que ele continua fazendo isso?"
+  },
+  {
+    "id": "negative-06",
+    "kind": "negative",
+    "number": 6,
+    "text": "Como esse personagem contribuiu para o pior dia da sua vida?"
+  },
+  {
+    "id": "negative-07",
+    "kind": "negative",
+    "number": 7,
+    "text": "Que coisa desonesta você viu esse personagem fazer que ainda o incomoda?"
+  },
+  {
+    "id": "negative-08",
+    "kind": "negative",
+    "number": 8,
+    "text": "Como esse personagem continua colocando vocês dois em risco? Por que você acha que ele faz isso?"
+  },
+  {
+    "id": "negative-09",
+    "kind": "negative",
+    "number": 9,
+    "text": "O que esse personagem faz constantemente que o deixa extremamente irritado?"
+  },
+  {
+    "id": "negative-10",
+    "kind": "negative",
+    "number": 10,
+    "text": "Como você acha que esse personagem está se autossabotando? Por que você não consegue simpatizar?"
+  },
+  {
+    "id": "negative-11",
+    "kind": "negative",
+    "number": 11,
+    "text": "Que parte da personalidade desse personagem o assusta? O que isso diz sobre você?"
+  },
+  {
+    "id": "negative-12",
+    "kind": "negative",
+    "number": 12,
+    "text": "Você não consegue perdoar esse personagem por algo que ele fez. O que é, e por que você não consegue?"
+  },
+  {
+    "id": "negative-13",
+    "kind": "negative",
+    "number": 13,
+    "text": "Que tipo de comportamento perigoso esse personagem exibiu recentemente? Como isso poderia afetar você?"
+  },
+  {
+    "id": "negative-14",
+    "kind": "negative",
+    "number": 14,
+    "text": "Qual o seu plano para se vingar desse personagem, e que desentendimento o levou a fazer isso?"
+  },
+  {
+    "id": "negative-15",
+    "kind": "negative",
+    "number": 15,
+    "text": "Por que você não gosta desse personagem quando a maioria da cidade parece adorá-lo?"
+  },
+  {
+    "id": "negative-16",
+    "kind": "negative",
+    "number": 16,
+    "text": "Anos atrás, você magoou esse personagem. Por que você não consegue pedir perdão?"
+  },
+  {
+    "id": "negative-17",
+    "kind": "negative",
+    "number": 17,
+    "text": "O que você faz intencionalmente para irritar esse personagem? O que você ganha com a reação dele?"
+  },
+  {
+    "id": "negative-18",
+    "kind": "negative",
+    "number": 18,
+    "text": "Como esse personagem o traiu na última vez em que você confiou nele?"
+  },
+  {
+    "id": "negative-19",
+    "kind": "negative",
+    "number": 19,
+    "text": "Esse personagem magoou alguém próximo a você. Por que você ainda não aceitou as desculpas dele mesmo após a pessoa magoada ter aceitado?"
+  },
+  {
+    "id": "negative-20",
+    "kind": "negative",
+    "number": 20,
+    "text": "O que você deve a esse personagem? Por que você se recusa a pagá-lo?"
+  },
+  {
+    "id": "unknown-01",
+    "kind": "unknown",
+    "number": 1,
+    "text": "Que coisa boa você ouviu sobre esse personagem mas não consegue acreditar?"
+  },
+  {
+    "id": "unknown-02",
+    "kind": "unknown",
+    "number": 2,
+    "text": "Por que alguns cidadãos dessa cidade procuram esse personagem?"
+  },
+  {
+    "id": "unknown-03",
+    "kind": "unknown",
+    "number": 3,
+    "text": "Recentemente, esse personagem fez algo grandioso para a cidade. Por que foi tão surpreendente?"
+  },
+  {
+    "id": "unknown-04",
+    "kind": "unknown",
+    "number": 4,
+    "text": "Qual hábito charmoso desse personagem é conhecido pela cidade?"
+  },
+  {
+    "id": "unknown-05",
+    "kind": "unknown",
+    "number": 5,
+    "text": "Que recorde bizarro esse personagem tem na cidade?"
+  },
+  {
+    "id": "unknown-06",
+    "kind": "unknown",
+    "number": 6,
+    "text": "Por que a família desse personagem é importante na cidade?"
+  },
+  {
+    "id": "unknown-07",
+    "kind": "unknown",
+    "number": 7,
+    "text": "Que cidadão importante sempre tece elogios sobre esse personagem e por quê?"
+  },
+  {
+    "id": "unknown-08",
+    "kind": "unknown",
+    "number": 8,
+    "text": "Baseado no que você sabe, como esse personagem é diferente do resto da família dele?"
+  },
+  {
+    "id": "unknown-09",
+    "kind": "unknown",
+    "number": 9,
+    "text": "Por que você está se esforçando para conhecer esse personagem?"
+  },
+  {
+    "id": "unknown-10",
+    "kind": "unknown",
+    "number": 10,
+    "text": "Que coisa ruim você ouviu sobre esse personagem mas não consegue acreditar?"
+  },
+  {
+    "id": "unknown-11",
+    "kind": "unknown",
+    "number": 11,
+    "text": "O que você espera ganhar desse estranho?"
+  },
+  {
+    "id": "unknown-12",
+    "kind": "unknown",
+    "number": 12,
+    "text": "Que má reputação esse personagem possui na cidade?"
+  },
+  {
+    "id": "unknown-13",
+    "kind": "unknown",
+    "number": 13,
+    "text": "Com quem esse personagem tem uma rixa pública?"
+  },
+  {
+    "id": "unknown-14",
+    "kind": "unknown",
+    "number": 14,
+    "text": "Por que tantos cidadãos temem esse personagem?"
+  },
+  {
+    "id": "unknown-15",
+    "kind": "unknown",
+    "number": 15,
+    "text": "Quais benefícios você deseja obter dessa relação?"
+  },
+  {
+    "id": "unknown-16",
+    "kind": "unknown",
+    "number": 16,
+    "text": "Como esse personagem ameaça a reputação da família dele?"
+  },
+  {
+    "id": "unknown-17",
+    "kind": "unknown",
+    "number": 17,
+    "text": "Em que escândalo da cidade esse personagem está envolvido?"
+  },
+  {
+    "id": "unknown-18",
+    "kind": "unknown",
+    "number": 18,
+    "text": "Como você passou vexame da última vez que tentou conhecer esse personagem?"
+  },
+  {
+    "id": "unknown-19",
+    "kind": "unknown",
+    "number": 19,
+    "text": "Que rumores são espalhados pela cidade sobre esse personagem?"
+  },
+  {
+    "id": "unknown-20",
+    "kind": "unknown",
+    "number": 20,
+    "text": "Você sabe que esse personagem está interessado em conhecê-lo. Como descobriu isso?"
+  }
 ]

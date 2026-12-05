@@ -94,6 +94,8 @@ class RelationshipQuestionPreset(_Strict):
     kind: RelationshipKind
     number: int = Field(ge=1, le=20)
     text: str = Field(min_length=1, max_length=300)
+    # True enquanto o texto não foi conferido com o livro (v1.4: as de "Desconhecido").
+    draft: bool = False
 
 
 class Presets(_Strict):

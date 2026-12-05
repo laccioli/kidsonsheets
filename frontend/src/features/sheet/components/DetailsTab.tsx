@@ -31,106 +31,63 @@ export function DetailsTab({
 
   return (
     <div className="space-y-4">
-      {/* Medos e Defeitos lado a lado como colunas de anuário */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-lg bg-[#FAF5EC]/80 border-l-4 border-[#E5348B] pl-3 pr-2.5 py-2">
-          <label
-            htmlFor="details-fears"
-            className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
-          >
-            Medos
-          </label>
-          <AutoTextarea
-            id="details-fears"
-            minRows={2}
-            maxLength={1000}
-            value={details.fears}
-            onValueChange={(v) => onChange({ fears: v })}
-            placeholder="Do que seu personagem tem pavor?"
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
-          />
-        </div>
-
-        <div className="rounded-lg bg-[#FAF5EC]/80 border-l-4 border-[#6B3FA0] pl-3 pr-2.5 py-2">
-          <label
-            htmlFor="details-flaws"
-            className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
-          >
-            Defeitos
-          </label>
-          <AutoTextarea
-            id="details-flaws"
-            minRows={2}
-            maxLength={1000}
-            value={details.flaws}
-            onValueChange={(v) => onChange({ flaws: v })}
-            placeholder="Os defeitos do seu personagem, segredos ou impulsos..."
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
-          />
-        </div>
-      </div>
-
-      {/* Talentos */}
-      <div className="rounded-lg bg-[#FAF5EC]/80 border-l-4 border-[#3FB5A8] pl-3 pr-2.5 py-2">
-        <label
-          htmlFor="details-talents"
-          className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
-        >
-          Talentos &amp; Manias
-        </label>
-        <AutoTextarea
-          id="details-talents"
-          minRows={1}
-          maxLength={1000}
-          value={details.talents}
-          onValueChange={(v) => onChange({ talents: v })}
-          placeholder="Truques de skate, consertar rádios, imitar vozes..."
-          className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
-        />
-      </div>
-
-      {/* Aparência e História */}
-      <div className="space-y-3 pt-1">
-        <div>
-          <label
-            htmlFor="details-description"
-            className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
-          >
-            Aparência &amp; Jeito
-          </label>
-          <AutoTextarea
-            id="details-description"
-            minRows={2}
-            maxLength={4000}
-            value={details.description}
-            onValueChange={(v) => onChange({ description: v })}
-            placeholder="Jaqueta jeans, tênis surrado, apelido na escola..."
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="details-history"
-            className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
-          >
-            História na Cidade
-          </label>
-          <AutoTextarea
-            id="details-history"
-            minRows={2}
-            maxLength={8000}
-            value={details.history}
-            onValueChange={(v) => onChange({ history: v })}
-            placeholder="Família, vizinhança e o que aconteceu no último verão..."
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
-          />
-        </div>
-      </div>
+      {/* Cinco blocos empilhados, um por linha, todos no mesmo cartão de faixa colorida */}
+      <DetailBlock
+        id="fears"
+        title="Medos"
+        note="efeito mecânico"
+        noteTestId="fears-note"
+        color="#E5348B"
+        minRows={2}
+        maxLength={1000}
+        value={details.fears}
+        onValueChange={(v) => onChange({ fears: v })}
+        placeholder="Do que seu personagem tem pavor?"
+      />
+      <DetailBlock
+        id="flaws"
+        title="Defeitos"
+        color="#6B3FA0"
+        minRows={2}
+        maxLength={1000}
+        value={details.flaws}
+        onValueChange={(v) => onChange({ flaws: v })}
+        placeholder="Os defeitos do seu personagem, segredos ou impulsos..."
+      />
+      <DetailBlock
+        id="talents"
+        title="Talentos & Manias"
+        color="#3FB5A8"
+        minRows={1}
+        maxLength={1000}
+        value={details.talents}
+        onValueChange={(v) => onChange({ talents: v })}
+        placeholder="Truques de skate, consertar rádios, imitar vozes..."
+      />
+      <DetailBlock
+        id="description"
+        title="Aparência & Jeito"
+        color="#F28C28"
+        minRows={2}
+        maxLength={4000}
+        value={details.description}
+        onValueChange={(v) => onChange({ description: v })}
+        placeholder="Jaqueta jeans, tênis surrado, apelido na escola..."
+      />
+      <DetailBlock
+        id="history"
+        title="História na Cidade"
+        color="#3A7BD5"
+        minRows={2}
+        maxLength={8000}
+        value={details.history}
+        onValueChange={(v) => onChange({ history: v })}
+        placeholder="Família, vizinhança e o que aconteceu no último verão..."
+      />
 
       {/* Perguntas do Tropo como cartões de leitura editáveis no lugar */}
       <div className="pt-3 border-t-2 border-dashed border-[#C7B9A1]">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2.5 pl-3">
           <h3 className="font-display text-lg uppercase tracking-wide text-[#17111F]">
             Perguntas do Tropo ({details.questions.length}/12)
           </h3>
@@ -212,6 +169,64 @@ export function DetailsTab({
           }}
         />
       )}
+    </div>
+  )
+}
+
+interface DetailBlockProps {
+  id: string
+  title: string
+  color: string
+  note?: string
+  noteTestId?: string
+  minRows: number
+  maxLength: number
+  value: string
+  onValueChange: (v: string) => void
+  placeholder: string
+}
+
+/** Cartão de Detalhes: faixa colorida à esquerda, título em Bangers e campo que cresce. */
+function DetailBlock({
+  id,
+  title,
+  color,
+  note,
+  noteTestId,
+  minRows,
+  maxLength,
+  value,
+  onValueChange,
+  placeholder,
+}: DetailBlockProps) {
+  return (
+    <div
+      data-testid={`details-block-${id}`}
+      style={{ borderLeftColor: color }}
+      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2"
+    >
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <label
+          htmlFor={`details-${id}`}
+          className="block font-display text-lg uppercase tracking-wide text-[#17111F]"
+        >
+          {title}
+        </label>
+        {note && (
+          <span data-testid={noteTestId} className="text-xs font-semibold text-[#5E4E70]">
+            {note}
+          </span>
+        )}
+      </div>
+      <AutoTextarea
+        id={`details-${id}`}
+        minRows={minRows}
+        maxLength={maxLength}
+        value={value}
+        onValueChange={onValueChange}
+        placeholder={placeholder}
+        className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
+      />
     </div>
   )
 }

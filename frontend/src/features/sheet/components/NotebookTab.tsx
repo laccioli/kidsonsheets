@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { TextStyle } from '@tiptap/extension-text-style'
@@ -18,7 +19,6 @@ import {
   Italic,
   List,
   ListOrdered,
-  Pencil,
   Plus,
   Trash2,
   Underline as UnderlineIcon,
@@ -30,6 +30,7 @@ import {
   type TiptapDocument,
 } from '../../../types/sheet'
 import { ColorWheel } from './ColorWheel'
+import { KeepSelection, setKeepSelection } from './keepSelection'
 import { ConfirmDialog } from './ConfirmDialog'
 import {
   clampFontSize,
@@ -46,28 +47,45 @@ interface NotebookTabProps {
 }
 
 export const FONT_OPTIONS = [
-  { label: 'Caderno (Sans)', value: 'DM Sans, system-ui, sans-serif' },
-  { label: 'Mão (Patrick Hand)', value: 'Patrick Hand, cursive' },
-  { label: 'Cartaz (Londrina)', value: 'Londrina Solid, sans-serif' },
-  { label: 'Livro (Serif)', value: 'Bitter, Georgia, serif' },
-  { label: 'Máquina (Mono)', value: 'IBM Plex Mono, monospace' },
+  { label: 'Caderno', hint: 'Caderno (DM Sans)', value: 'DM Sans, system-ui, sans-serif' },
+  { label: 'Mão', hint: 'Mão (Patrick Hand)', value: 'Patrick Hand, cursive' },
+  { label: 'Cartaz', hint: 'Cartaz (Londrina)', value: 'Londrina Solid, sans-serif' },
+  { label: 'Livro', hint: 'Livro (Bitter, com serifa)', value: 'Bitter, Georgia, serif' },
+  { label: 'Máquina', hint: 'Máquina de escrever (IBM Plex Mono)', value: 'IBM Plex Mono, monospace' },
 ]
 
 const TEXT_COLORS = [
   { label: 'Tinta escura', value: '#17111F' },
-  { label: 'Violeta', value: '#6B3FA0' },
-  { label: 'Magenta', value: '#B51766' },
+  { label: 'Preto', value: '#000000' },
+  { label: 'Cinza', value: '#5E4E70' },
+  { label: 'Marrom', value: '#6B4423' },
+  { label: 'Vermelho', value: '#B8282E' },
+  { label: 'Laranja', value: '#C2570C' },
+  { label: 'Dourado', value: '#8A6A00' },
+  { label: 'Verde', value: '#2F7D32' },
   { label: 'Verde-azulado', value: '#166960' },
+  { label: 'Azul', value: '#1F5FA8' },
+  { label: 'Marinho', value: '#1B2A5C' },
+  { label: 'Violeta', value: '#6B3FA0' },
+  { label: 'Roxo claro', value: '#9B72D0' },
+  { label: 'Magenta', value: '#B51766' },
+  { label: 'Rosa', value: '#E5348B' },
+  { label: 'Azul claro', value: '#3B8EDB' },
 ]
 
 const HIGHLIGHT_COLORS = [
-  { label: 'Marca-texto amarelo', value: '#FDE047' },
-  { label: 'Marca-texto rosa', value: '#F9A8D4' },
-  { label: 'Marca-texto água', value: '#99F6E4' },
+  { label: 'Amarelo', value: '#FDE047' },
+  { label: 'Laranja', value: '#FDBA74' },
+  { label: 'Rosa', value: '#F9A8D4' },
+  { label: 'Vermelho claro', value: '#FCA5A5' },
+  { label: 'Lilás', value: '#DDD6FE' },
+  { label: 'Azul', value: '#BFDBFE' },
+  { label: 'Água', value: '#99F6E4' },
+  { label: 'Verde', value: '#BBF7D0' },
 ]
 
-const WHEEL_GRADIENT =
-  'conic-gradient(hsl(0 85% 50%), hsl(60 85% 50%), hsl(120 85% 50%), hsl(180 85% 50%), hsl(240 85% 50%), hsl(300 85% 50%), hsl(360 85% 50%))'
+const DEFAULT_TEXT_COLOR = '#17111F'
+const DEFAULT_HIGHLIGHT_COLOR = '#FDE047'
 
 const EMPTY_DOC = { type: 'doc', content: [{ type: 'paragraph' }] }
 
@@ -82,19 +100,34 @@ function pageHasContent(page: NotebookPage | undefined): boolean {
 }
 
 const toolBtn = (active: boolean) =>
-  `min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md border text-xs cursor-pointer ${
+  `kob-nb-btn inline-flex items-center justify-center rounded-md border text-xs cursor-pointer ${
     active
       ? 'bg-[#26153F] text-[#F2C230] border-[#17111F]'
-      : 'bg-[#FFFDF7] text-[#17111F] border-[#8E7D9E] hover:bg-[#F3EADB]'
+      : 'bg-[#FFFDF7] text-[#17111F] border-[#8E7D9E] hover:bg-[#F3EADB] hover:border-[#6B3FA0]'
   }`
 
 const HEADING_SIZES: Record<number, number> = { 1: 44, 2: 32, 3: 22 }
 
+type PanelKind = 'text' | 'highlight' | 'size' | null
+
+/** Campos de digitação mantêm o comportamento nativo do mouse; todo o resto da barra não pode tirar a seleção do editor. */
+function isTypingField(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('input, textarea, select')
+}
+
 /** Tamanho da fonte em px: campo numérico + lista de tamanhos prontos. Aplica à seleção (ou ao que for digitado em seguida). */
-function FontSizeControl({ editor }: { editor: Editor }) {
+function FontSizeControl({
+  editor,
+  open: menuOpen,
+  onOpenChange,
+}: {
+  editor: Editor
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
   const [draft, setDraft] = useState<string | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const setMenuOpen = onOpenChange
 
   const attrSize = editor.getAttributes('textStyle').fontSize as number | undefined
   const headingLevel = [1, 2, 3].find((l) => editor.isActive('heading', { level: l }))
@@ -102,19 +135,19 @@ function FontSizeControl({ editor }: { editor: Editor }) {
 
   useEffect(() => {
     if (!menuOpen) return
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: Event) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMenuOpen(false)
     }
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false)
     }
-    document.addEventListener('mousedown', onDown)
+    document.addEventListener('pointerdown', onDown, true)
     window.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('keydown', onKey)
     }
-  }, [menuOpen])
+  }, [menuOpen, setMenuOpen])
 
   const apply = (size: number, refocus: boolean) => {
     const clamped = clampFontSize(size)
@@ -134,7 +167,7 @@ function FontSizeControl({ editor }: { editor: Editor }) {
   }
 
   return (
-    <div ref={wrapRef} className="relative inline-flex items-center gap-1" role="group" aria-label="Tamanho da fonte">
+    <div ref={wrapRef} className="relative inline-flex items-center gap-px" role="group" aria-label="Tamanho da fonte (px)">
       <input
         type="number"
         inputMode="numeric"
@@ -157,20 +190,17 @@ function FontSizeControl({ editor }: { editor: Editor }) {
         onBlur={(e) => {
           if (draft !== null) commitText(e.currentTarget.value, false)
         }}
-        className="h-[36px] w-[64px] rounded-md border border-[#17111F] bg-[#FFFDF7] px-1.5 text-center text-[15px] font-bold tabular-nums text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+        className="kob-nb-size h-[30px] w-[42px] rounded-md border border-[#17111F] bg-[#FFFDF7] px-0.5 text-center text-[14px] font-bold tabular-nums text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
       />
-      <span className="text-xs font-bold text-[#4A3B5C]" aria-hidden="true">
-        px
-      </span>
       <button
         type="button"
         data-testid="notebook-font-size-menu"
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
-        aria-label="Tamanhos prontos"
-        title="Tamanhos prontos"
-        onClick={() => setMenuOpen((v) => !v)}
-        className={`${toolBtn(menuOpen)} h-[36px] w-[36px]`}
+        aria-label="Tamanhos prontos (px)"
+        title="Tamanhos prontos (px)"
+        onClick={() => setMenuOpen(!menuOpen)}
+        className={`${toolBtn(menuOpen)} kob-nb-btn-narrow`}
       >
         <ChevronDown className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -205,18 +235,172 @@ function FontSizeControl({ editor }: { editor: Editor }) {
   )
 }
 
-type WheelKind = 'text' | 'highlight' | null
+interface ColorPopoverProps {
+  editor: Editor
+  kind: 'text' | 'highlight'
+  anchorRef: RefObject<HTMLElement | null>
+  current: string
+  onPick: (hex: string) => void
+  onNone: () => void
+  onClose: () => void
+}
+
+/** Paleta compacta (estilo Word) presa ao botão, solta no body para nunca ser cortada pela área de rolagem. */
+function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClose }: ColorPopoverProps) {
+  const popRef = useRef<HTMLDivElement | null>(null)
+  const [more, setMore] = useState(false)
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+  const [maxH, setMaxH] = useState<number | undefined>(undefined)
+  const colors = kind === 'text' ? TEXT_COLORS : HIGHLIGHT_COLORS
+  const title = kind === 'text' ? 'Cor do texto' : 'Cor do marca-texto'
+
+  const place = useCallback(() => {
+    const pop = popRef.current
+    const anchor = anchorRef.current
+    if (!pop || !anchor) return
+    const margin = 8
+    const a = anchor.getBoundingClientRect()
+    const w = pop.offsetWidth
+    const h = pop.offsetHeight
+    const vw = document.documentElement.clientWidth
+    // No celular a barra de destinos fica embaixo (cerca de 64px): o popover para acima dela.
+    const bottomGap = vw < 1024 ? 80 : margin
+    const vh = window.innerHeight - bottomGap + margin
+    const left = Math.max(margin, Math.min(a.left, vw - w - margin))
+    let top = a.bottom + 4
+    if (top + h > vh - margin) {
+      const above = a.top - h - 4
+      top = above >= margin ? above : Math.max(margin, vh - h - margin)
+    }
+    setMaxH(vh - 2 * margin)
+    setPos((prev) => (prev && prev.left === left && prev.top === top ? prev : { left, top }))
+  }, [anchorRef])
+
+  useLayoutEffect(() => {
+    place()
+  }, [place, more])
+
+  useEffect(() => {
+    const onResize = () => place()
+    window.addEventListener('resize', onResize)
+    window.addEventListener('scroll', onResize, true)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onResize, true)
+    }
+  }, [place])
+
+  useEffect(() => {
+    const onDown = (e: Event) => {
+      const t = e.target as Node
+      if (popRef.current?.contains(t) || anchorRef.current?.contains(t)) return
+      onClose()
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      if (popRef.current?.contains(document.activeElement)) editor.chain().focus().run()
+      onClose()
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [anchorRef, editor, onClose])
+
+  const currentUp = current.toUpperCase()
+
+  return createPortal(
+    <div
+      ref={popRef}
+      role="dialog"
+      aria-label={title}
+      data-testid="notebook-color-popover"
+      data-target={kind}
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, maxHeight: maxH, visibility: pos ? 'visible' : 'hidden' }}
+      className="fixed z-[60] w-max max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border-[3px] border-[#17111F] bg-[#F3EADB] p-2 shadow-[4px_4px_0_#17111F] kob-pop-in-soft"
+    >
+      <p className="px-0.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#5E4E70]">{title}</p>
+      <div className="kob-swatch-grid" role="group" aria-label={`Cores prontas: ${title.toLowerCase()}`}>
+        {colors.map((c, i) => {
+          const active = c.value.toUpperCase() === currentUp
+          return (
+            <button
+              key={c.value}
+              type="button"
+              data-testid={`notebook-swatch-${i}`}
+              title={c.label}
+              aria-label={c.label}
+              aria-pressed={active}
+              onClick={() => onPick(c.value)}
+              className="kob-swatch-hit cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+            >
+              <span
+                className={`kob-swatch-dot rounded-md border ${active ? 'border-[3px] border-[#17111F]' : 'border-[#17111F]/60'}`}
+                style={{ backgroundColor: c.value }}
+              />
+            </button>
+          )
+        })}
+      </div>
+      <div className="mt-1.5 flex items-center gap-1.5">
+        <button
+          type="button"
+          data-testid="notebook-color-none"
+          onClick={onNone}
+          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+        >
+          Sem cor
+        </button>
+        <button
+          type="button"
+          data-testid="notebook-color-more"
+          aria-expanded={more}
+          onClick={() => setMore((v) => !v)}
+          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+        >
+          Mais cores
+        </button>
+      </div>
+      {more && (
+        <ColorWheel
+          embedded
+          label={kind === 'text' ? 'do texto' : 'do marca-texto'}
+          onClose={onClose}
+          onApply={onPick}
+        />
+      )}
+    </div>,
+    document.body,
+  )
+}
 
 function Toolbar({ editor }: { editor: Editor }) {
-  const [openWheel, setOpenWheel] = useState<WheelKind>(null)
-  const textWheelRef = useRef<HTMLButtonElement | null>(null)
-  const highlightWheelRef = useRef<HTMLButtonElement | null>(null)
-  const closeWheel = useCallback(() => setOpenWheel(null), [])
+  const [panel, setPanel] = useState<PanelKind>(null)
+  const [lastText, setLastText] = useState(DEFAULT_TEXT_COLOR)
+  const [lastHighlight, setLastHighlight] = useState(DEFAULT_HIGHLIGHT_COLOR)
+  const textAnchor = useRef<HTMLButtonElement | null>(null)
+  const highlightAnchor = useRef<HTMLButtonElement | null>(null)
+  const closePanel = useCallback(() => setPanel(null), [])
+  const setSizeOpen = useCallback((open: boolean) => setPanel(open ? 'size' : null), [])
   const currentFont =
     (editor.getAttributes('textStyle').fontFamily as string | undefined) || FONT_OPTIONS[0].value
+  const textColor = (editor.getAttributes('textStyle').color as string | undefined) || lastText
+  const highlightColor = (editor.getAttributes('highlight').color as string | undefined) || lastHighlight
 
-  const focusRing =
-    'focus-visible:outline-2 focus-visible:outline-[#6B3FA0]'
+  const pickText = (hex: string) => {
+    setLastText(hex)
+    editor.chain().focus().setColor(hex).run()
+    setPanel(null)
+  }
+  const pickHighlight = (hex: string) => {
+    setLastHighlight(hex)
+    editor.chain().focus().setHighlight({ color: hex }).run()
+    setPanel(null)
+  }
+
   const headingBtn = (level: 1 | 2 | 3, Icon: typeof Heading1, title: string) => (
     <button
       type="button"
@@ -231,147 +415,143 @@ function Toolbar({ editor }: { editor: Editor }) {
     </button>
   )
 
+  const fmtBtn = (
+    label: string,
+    Icon: typeof Bold,
+    active: boolean,
+    run: () => void,
+    testId?: string,
+  ) => (
+    <button
+      type="button"
+      data-testid={testId}
+      onClick={run}
+      aria-pressed={active}
+      title={label}
+      aria-label={label}
+      className={toolBtn(active)}
+    >
+      <Icon className="w-4 h-4" aria-hidden="true" />
+    </button>
+  )
+
+  const keep = (on: boolean) => setKeepSelection(editor, on)
+
   return (
     <div
       role="toolbar"
       aria-label="Formatação do caderno"
-      className="relative flex flex-col gap-1.5 p-2 bg-[#EAE0CE] border-2 border-[#17111F] rounded-t-lg"
+      data-testid="notebook-toolbar"
+      // Nada na barra (menos campos de digitação) pode tirar o foco nem a seleção do editor.
+      onMouseDown={(e) => {
+        if (!isTypingField(e.target)) e.preventDefault()
+      }}
+      onPointerDown={(e) => {
+        if (!isTypingField(e.target)) e.preventDefault()
+      }}
+      onFocus={(e) => {
+        if (isTypingField(e.target)) keep(true)
+      }}
+      onBlur={(e) => {
+        if (isTypingField(e.target)) keep(false)
+      }}
+      className="kob-nb-toolbar relative p-1 bg-[#EAE0CE] border-2 border-[#17111F] rounded-t-lg"
     >
-      {/* Linha 1: formatação */}
-      <div className="flex flex-wrap items-center gap-1.5" data-testid="notebook-toolbar-format">
+      <div className="kob-nb-row" data-testid="notebook-toolbar-format">
         <select
           aria-label="Família de fonte"
           data-testid="notebook-font"
           value={FONT_OPTIONS.some((o) => o.value === currentFont) ? currentFont : FONT_OPTIONS[0].value}
           onChange={(e) => editor.chain().focus().setFontFamily(e.target.value).run()}
-          className="min-h-[36px] max-w-full rounded-md border border-[#17111F] bg-[#FFFDF7] px-2 text-[15px] font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+          className="kob-nb-select h-[30px] w-[84px] max-w-full rounded-md border border-[#17111F] bg-[#FFFDF7] px-0.5 text-[12px] font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
         >
           {FONT_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={opt.value} value={opt.value} title={opt.hint}>
               {opt.label}
             </option>
           ))}
         </select>
 
-        <FontSizeControl editor={editor} />
+        <FontSizeControl editor={editor} open={panel === 'size'} onOpenChange={setSizeOpen} />
 
-        <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} aria-pressed={editor.isActive('bold')} title="Negrito" aria-label="Negrito" className={toolBtn(editor.isActive('bold'))}>
-          <Bold className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} aria-pressed={editor.isActive('italic')} title="Itálico" aria-label="Itálico" className={toolBtn(editor.isActive('italic'))}>
-          <Italic className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleUnderline().run()} aria-pressed={editor.isActive('underline')} title="Sublinhado" aria-label="Sublinhado" className={toolBtn(editor.isActive('underline'))}>
-          <UnderlineIcon className="w-4 h-4" aria-hidden="true" />
-        </button>
+        {fmtBtn('Negrito', Bold, editor.isActive('bold'), () => editor.chain().focus().toggleBold().run(), 'notebook-bold')}
+        {fmtBtn('Itálico', Italic, editor.isActive('italic'), () => editor.chain().focus().toggleItalic().run(), 'notebook-italic')}
+        {fmtBtn('Sublinhado', UnderlineIcon, editor.isActive('underline'), () => editor.chain().focus().toggleUnderline().run(), 'notebook-underline')}
         {headingBtn(1, Heading1, 'Título grande')}
         {headingBtn(2, Heading2, 'Título')}
         {headingBtn(3, Heading3, 'Subtítulo')}
-        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} aria-pressed={editor.isActive('bulletList')} title="Lista com marcadores" aria-label="Lista com marcadores" className={toolBtn(editor.isActive('bulletList'))}>
-          <List className="w-4 h-4" aria-hidden="true" />
+        {fmtBtn('Lista com marcadores', List, editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run(), 'notebook-bullet-list')}
+        {fmtBtn('Lista numerada', ListOrdered, editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run(), 'notebook-ordered-list')}
+
+        <button
+          ref={textAnchor}
+          type="button"
+          data-testid="notebook-text-color"
+          aria-haspopup="dialog"
+          aria-expanded={panel === 'text'}
+          title="Cor do texto"
+          aria-label="Cor do texto"
+          onClick={() => setPanel((v) => (v === 'text' ? null : 'text'))}
+          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'text' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
+        >
+          <span aria-hidden="true" className="kob-nb-a">A</span>
+          <span
+            aria-hidden="true"
+            data-testid="notebook-text-color-bar"
+            className="kob-nb-bar"
+            style={{ backgroundColor: textColor }}
+          />
         </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} aria-pressed={editor.isActive('orderedList')} title="Lista numerada" aria-label="Lista numerada" className={toolBtn(editor.isActive('orderedList'))}>
-          <ListOrdered className="w-4 h-4" aria-hidden="true" />
+        <button
+          ref={highlightAnchor}
+          type="button"
+          data-testid="notebook-highlight-color"
+          aria-haspopup="dialog"
+          aria-expanded={panel === 'highlight'}
+          title="Cor do marca-texto"
+          aria-label="Cor do marca-texto"
+          onClick={() => setPanel((v) => (v === 'highlight' ? null : 'highlight'))}
+          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'highlight' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
+        >
+          <Highlighter className="w-4 h-4" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            data-testid="notebook-highlight-color-bar"
+            className="kob-nb-bar"
+            style={{ backgroundColor: highlightColor }}
+          />
         </button>
       </div>
 
-      {/* Linha 2: cor do texto (lápis) */}
-      <div role="group" className="relative flex flex-wrap items-center gap-1" aria-label="Cor do texto" data-testid="notebook-toolbar-text">
-        <Pencil className="w-5 h-5 mr-1 text-[#4A3B5C]" aria-hidden="true" data-testid="notebook-text-icon" />
-        {TEXT_COLORS.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            title={c.label}
-            aria-label={c.label}
-            onClick={() => editor.chain().focus().setColor(c.value).run()}
-            className={`kob-swatch-hit cursor-pointer rounded-md ${focusRing}`}
-          >
-            <span className="kob-swatch-dot rounded-full border border-[#17111F]" style={{ backgroundColor: c.value }} />
-          </button>
-        ))}
-        <button
-          ref={textWheelRef}
-          type="button"
-          data-testid="notebook-color-wheel"
-          aria-haspopup="dialog"
-          aria-expanded={openWheel === 'text'}
-          title="Roda de cores do texto"
-          aria-label="Abrir roda de cores do texto"
-          onClick={() => setOpenWheel((v) => (v === 'text' ? null : 'text'))}
-          className={`kob-swatch-hit kob-swatch-hit-wheel cursor-pointer rounded-md ${focusRing}`}
-        >
-          <span
-            data-testid="notebook-color-wheel-disc"
-            className="kob-swatch-dot kob-swatch-wheel rounded-full border-2 border-[#17111F]"
-            style={{ background: WHEEL_GRADIENT }}
-          />
-        </button>
-        {openWheel === 'text' && (
-          <ColorWheel
-            anchorRef={textWheelRef}
-            label="do texto"
-            resetLabel="Cor padrão"
-            onClose={closeWheel}
-            onApply={(hex) => editor.chain().focus().setColor(hex).run()}
-            onReset={() => editor.chain().focus().unsetColor().run()}
-          />
-        )}
-      </div>
-
-      {/* Linha 3: marca-texto */}
-      <div role="group" className="relative flex flex-wrap items-center gap-1" aria-label="Marca-texto" data-testid="notebook-toolbar-highlight">
-        <Highlighter className="w-5 h-5 mr-1 text-[#4A3B5C]" aria-hidden="true" data-testid="notebook-highlight-icon" />
-        {HIGHLIGHT_COLORS.map((h) => (
-          <button
-            key={h.value}
-            type="button"
-            title={h.label}
-            aria-label={h.label}
-            onClick={() => editor.chain().focus().toggleHighlight({ color: h.value }).run()}
-            className={`kob-swatch-hit cursor-pointer rounded-md ${focusRing}`}
-          >
-            <span className="kob-swatch-dot rounded-full border border-[#17111F]" style={{ backgroundColor: h.value }} />
-          </button>
-        ))}
-        <button
-          ref={highlightWheelRef}
-          type="button"
-          data-testid="notebook-highlight-wheel"
-          aria-haspopup="dialog"
-          aria-expanded={openWheel === 'highlight'}
-          title="Roda de cores do marca-texto"
-          aria-label="Abrir roda de cores do marca-texto"
-          onClick={() => setOpenWheel((v) => (v === 'highlight' ? null : 'highlight'))}
-          className={`kob-swatch-hit kob-swatch-hit-wheel cursor-pointer rounded-md ${focusRing}`}
-        >
-          <span
-            data-testid="notebook-highlight-wheel-disc"
-            className="kob-swatch-dot kob-swatch-wheel rounded-full border-2 border-[#17111F]"
-            style={{ background: WHEEL_GRADIENT }}
-          />
-        </button>
-        <button
-          type="button"
-          data-testid="notebook-highlight-clear"
-          title="Remover marca-texto"
-          aria-label="Remover marca-texto"
-          onClick={() => editor.chain().focus().unsetHighlight().run()}
-          className="px-2 h-[30px] rounded border border-[#8E7D9E] bg-[#FFFDF7] text-xs font-semibold text-[#4A3B5C] cursor-pointer"
-        >
-          limpar
-        </button>
-        {openWheel === 'highlight' && (
-          <ColorWheel
-            anchorRef={highlightWheelRef}
-            label="do marca-texto"
-            resetLabel="Sem marca-texto"
-            onClose={closeWheel}
-            onApply={(hex) => editor.chain().focus().setHighlight({ color: hex }).run()}
-            onReset={() => editor.chain().focus().unsetHighlight().run()}
-          />
-        )}
-      </div>
+      {panel === 'text' && (
+        <ColorPopover
+          editor={editor}
+          kind="text"
+          anchorRef={textAnchor}
+          current={textColor}
+          onPick={pickText}
+          onNone={() => {
+            setLastText(DEFAULT_TEXT_COLOR)
+            editor.chain().focus().unsetColor().run()
+            setPanel(null)
+          }}
+          onClose={closePanel}
+        />
+      )}
+      {panel === 'highlight' && (
+        <ColorPopover
+          editor={editor}
+          kind="highlight"
+          anchorRef={highlightAnchor}
+          current={highlightColor}
+          onPick={pickHighlight}
+          onNone={() => {
+            editor.chain().focus().unsetHighlight().run()
+            setPanel(null)
+          }}
+          onClose={closePanel}
+        />
+      )}
     </div>
   )
 }
@@ -398,6 +578,7 @@ function PageEditor({
       Color,
       Underline,
       Highlight.configure({ multicolor: true }),
+      KeepSelection,
     ],
     content: content ?? EMPTY_DOC,
     editorProps: {

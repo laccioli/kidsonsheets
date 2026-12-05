@@ -98,10 +98,12 @@ def consistency_errors(presets: Presets) -> list[str]:
     for question in presets.questions:
         if question.archetype_id is not None and question.archetype_id not in archetype_ids:
             errors.append(f"questions.{question.id}: tropo {question.archetype_id!r} não existe")
-    for kind in ("positive", "negative"):
+    for kind in ("positive", "negative", "unknown"):
         numbers = [q.number for q in presets.relationship_questions if q.kind == kind]
         if numbers != list(range(1, 21)):
             errors.append(f"relationship_questions: {kind} precisa ter as 20 perguntas, de 1 a 20, em ordem")
+    if any(q.draft for q in presets.relationship_questions) != ("relationship_questions" in presets.draft_sections):
+        errors.append("relationship_questions: pergunta em rascunho pede a seção em draft_sections (e vice-versa)")
     known_sections = set(LIST_FILES)
     for section in presets.draft_sections:
         if section not in known_sections:

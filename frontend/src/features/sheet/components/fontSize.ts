@@ -58,7 +58,7 @@ export const FontSize = Extension.create({
               // fracao, porque a altura nao depende da metrica da fonte. O glifo e levado de volta para a linha
               // de base do bloco por 'top' (so visual).
               return {
-                style: `font-size:${px}px;line-height:calc(var(--nb-line) * ${lines});vertical-align:bottom;position:relative;top:calc(var(--nb-line) * ${lines / 2} - 0.34em - var(--nb-below, 9.5px))`,
+                style: `font-size:${px}px;line-height:calc(var(--nb-line) * ${lines});vertical-align:bottom;position:relative;top:calc(var(--nb-line) * ${lines / 2} - 0.34em - var(--nb-below, 9.5px));background-color:var(--nb-paper);padding:0 3px;border-radius:2px`,
               }
             },
           },
