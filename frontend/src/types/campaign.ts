@@ -10,6 +10,11 @@ export interface PublicSheetCard {
   intimacy: IntimacyOptionId[]
 }
 
+/** Personagem da mesa como a ficha o usa nas relações: o cartão público mais o nome de usuário do dono. */
+export interface CampaignSheetOption extends PublicSheetCard {
+  owner_username: string
+}
+
 export interface QuickSheetCard {
   age: number | null
   age_group: AgeGroupId | null

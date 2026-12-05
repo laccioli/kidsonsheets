@@ -15,6 +15,7 @@ import { parseImportedSheetFile } from '../../lib/export'
 import { dataUrlToBlob } from '../../lib/image'
 import type { SheetSummary } from '../../types/api'
 import { useAuth } from '../auth/AuthContext'
+import { usePageTitle } from '../../lib/title'
 import { AppNav } from '../../components/AppNav'
 import { BikeBlockIcon, SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
@@ -32,6 +33,7 @@ function formatUpdatedDate(iso: string): string {
 }
 
 export function SheetsListPage() {
+  usePageTitle('Anuário')
   const { clearSession } = useAuth()
   const navigate = useNavigate()
   const importInputRef = useRef<HTMLInputElement | null>(null)

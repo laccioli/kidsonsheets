@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/api'
 import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { useAuth } from './AuthContext'
+import { usePageTitle } from '../../lib/title'
 
 type AuthMode = 'login' | 'register'
 
@@ -33,6 +34,7 @@ function mapAuthError(err: unknown, mode: AuthMode): string {
 }
 
 export function LoginPage() {
+  usePageTitle()
   const { user, loading, login, register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

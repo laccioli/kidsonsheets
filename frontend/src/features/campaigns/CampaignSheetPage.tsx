@@ -13,6 +13,7 @@ import {
 } from '../../types/sheet'
 import { AppNav } from '../../components/AppNav'
 import { useAuth } from '../auth/AuthContext'
+import { usePageTitle } from '../../lib/title'
 import { PolyhedralDie } from '../sheet/dice/PolyhedralDie'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
@@ -81,6 +82,7 @@ export function CampaignSheetPage() {
   const navigate = useNavigate()
 
   const [sheet, setSheet] = useState<SheetOut | null>(null)
+  usePageTitle(sheet?.data.identity.name || 'Ficha')
   const [loading, setLoading] = useState(validId)
   const [notFound, setNotFound] = useState(!validId)
   const [loadError, setLoadError] = useState<string | null>(null)

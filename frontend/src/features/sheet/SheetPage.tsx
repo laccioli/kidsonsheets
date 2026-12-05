@@ -36,7 +36,7 @@ import { DEFAULT_INTIMACY_RULES, sanitizeIntimacy } from '../../lib/intimacy'
 import { buildExportPayload, downloadJsonFile, normalizeSheetData } from '../../lib/export'
 import { fetchImageAsDataUrl } from '../../lib/image'
 import { useBump } from '../../lib/motion'
-import type { PublicSheetCard } from '../../types/campaign'
+import type { CampaignSheetOption } from '../../types/campaign'
 import type { Presets } from '../../types/presets'
 import {
   AGE_GROUP_LABELS,
@@ -53,6 +53,7 @@ import {
   type Injury,
 } from '../../types/sheet'
 import { useAuth } from '../auth/AuthContext'
+import { usePageTitle } from '../../lib/title'
 import { ArchetypeMenu } from './components/ArchetypeMenu'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { BackpackTab } from './components/BackpackTab'
@@ -90,12 +91,13 @@ export function SheetPage() {
   const { clearSession } = useAuth()
 
   const [state, dispatch] = useReducer(sheetReducer, undefined, createInitialEditorState)
+  usePageTitle(state.data.identity.name || 'Ficha')
   const [presets, setPresets] = useState<Presets | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [sheetCampaign, setSheetCampaign] = useState<{ id: number; name: string } | null>(null)
-  const [campaignSheets, setCampaignSheets] = useState<PublicSheetCard[]>([])
+  const [campaignSheets, setCampaignSheets] = useState<CampaignSheetOption[]>([])
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
   const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null)
@@ -180,7 +182,9 @@ export function SheetPage() {
             .then((c) => {
               if (cancelled) return
               setCampaignSheets(
-                c.members.flatMap((m) => (m.sheet && m.sheet.id !== sheetOut.id ? [m.sheet] : [])),
+                c.members.flatMap((m) =>
+                  m.sheet && m.sheet.id !== sheetOut.id ? [{ ...m.sheet, owner_username: m.username }] : [],
+                ),
               )
             })
             .catch(() => undefined)
