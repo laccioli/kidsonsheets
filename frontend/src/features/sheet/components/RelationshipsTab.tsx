@@ -60,6 +60,24 @@ export function RelationshipsTab({
   onRemove,
   campaignSheets,
 }: RelationshipsTabProps) {
+  // Personagens da mesa que nenhuma relação aponta: aparecem como cartões "da mesa" (em memória).
+  const linkedIds = new Set(relationships.map((r) => r.target_sheet_id).filter((v): v is string => !!v))
+  const pendingSheets = (campaignSheets ?? [])
+    .filter((s) => !linkedIds.has(s.id))
+    .slice(0, Math.max(0, 30 - relationships.length))
+  const savedIds = new Set(relationships.map((r) => r.id))
+  // Id estável por personagem pendente (o mesmo com que a relação é gravada na primeira edição, para o
+  // cartão não remontar). Um id que virou relação gravada é descartado: se o vínculo for desfeito, o
+  // personagem volta a ficar pendente com id novo.
+  const [pendingIds, setPendingIds] = useState<Record<string, string>>({})
+  const stale = pendingSheets.filter((s) => !pendingIds[s.id] || savedIds.has(pendingIds[s.id]))
+  if (stale.length > 0) {
+    const fresh: Record<string, string> = {}
+    for (const s of stale) fresh[s.id] = crypto.randomUUID()
+    setPendingIds((prev) => ({ ...prev, ...fresh }))
+  }
+  const pendingCards = stale.length > 0 ? [] : pendingSheets
+
   return (
     <div className="space-y-3.5">
       <div className="flex items-center justify-between gap-2">
@@ -90,7 +108,7 @@ export function RelationshipsTab({
         </button>
       </div>
 
-      {relationships.length === 0 ? (
+      {relationships.length === 0 && pendingCards.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-[#B8A990] bg-[#FAF5EC]/70 p-6 text-center">
           <TabRelationshipsIcon className="w-10 h-10 mx-auto mb-2" />
           <p className="text-[15px] font-medium text-[#5E4E70]">
@@ -99,7 +117,25 @@ export function RelationshipsTab({
         </div>
       ) : (
         <div className="space-y-2.5">
-          {relationships.map((rel, idx) => (
+          {/* Um array só: a key (id da relação) só é preservada dentro do mesmo array, e é ela que
+              impede o cartão da mesa de remontar (e perder o foco) quando a primeira edição o grava. */}
+          {[
+            ...relationships.map((rel) => ({ rel, virtual: false })),
+            ...pendingCards.map((s) => ({
+              rel: {
+                id: pendingIds[s.id],
+                target_sheet_id: s.id,
+                name: s.name.trim().slice(0, 80),
+                description: '',
+                hearts: 0,
+                icon: 'heart',
+                kind: null,
+                question: '',
+                answer: '',
+              } as Relationship,
+              virtual: true,
+            })),
+          ].map(({ rel, virtual }, idx) => (
             <RelationshipCard
               key={rel.id}
               rel={rel}
@@ -108,9 +144,11 @@ export function RelationshipsTab({
               usedByOthers={
                 new Set(relationships.filter((r) => r.id !== rel.id && r.question).map((r) => nameKey(r.question)))
               }
-              onUpdate={onUpdate}
+              // Cartão da mesa: a primeira edição grava a relação completa (mesmo id); nada é despachado ao montar.
+              onUpdate={virtual ? (_id, patch) => onAdd({ ...rel, ...patch }) : onUpdate}
               onRemove={onRemove}
               campaignSheets={campaignSheets}
+              virtual={virtual}
             />
           ))}
         </div>
@@ -128,7 +166,9 @@ function RelationshipCard({
   onUpdate,
   onRemove,
   campaignSheets,
+  virtual,
 }: {
+  virtual: boolean
   rel: Relationship
   idx: number
   presets: PresetRelationshipQuestion[]
@@ -192,6 +232,7 @@ function RelationshipCard({
   return (
     <div
       data-testid="relationship-card"
+      data-virtual={virtual ? 'true' : 'false'}
       className="kob-slide-in rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 shadow-[2px_2px_0_#17111F] space-y-1"
     >
       <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-2 gap-y-0.5">
@@ -205,14 +246,16 @@ function RelationshipCard({
           className="order-1 kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-[#17111F]"
         />
         <Hearts value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
-        <button
-          type="button"
-          aria-label={`Remover relação ${rel.name || idx + 1}`}
-          onClick={() => onRemove(rel.id)}
-          className="order-2 lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
-        >
-          <Trash2 className="w-4 h-4" aria-hidden="true" />
-        </button>
+        {!virtual && (
+          <button
+            type="button"
+            aria-label={`Remover relação ${rel.name || idx + 1}`}
+            onClick={() => onRemove(rel.id)}
+            className="order-2 lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {(canPick || linked) && (
@@ -233,7 +276,12 @@ function RelationshipCard({
               <span className="truncate">{linked.name.trim() || 'Personagem sem nome'}</span>
             </span>
           )}
-          {canPick && (
+          {virtual && (
+            <p data-testid="relationship-virtual-hint" className="text-xs font-semibold text-[#5E4E70]">
+              Da sua mesa. Preencha para guardar na ficha.
+            </p>
+          )}
+          {canPick && !virtual && (
             <button
               type="button"
               data-testid="relationship-pick"
@@ -245,7 +293,7 @@ function RelationshipCard({
               <span>Escolher da mesa</span>
             </button>
           )}
-          {linked && (
+          {linked && !virtual && (
             <button
               type="button"
               data-testid="relationship-unlink"

@@ -1277,3 +1277,49 @@ button.kob-die-btn:not(:disabled):active {
   letter-spacing: 0.18em;
   user-select: all;
 }
+/* ==========================================================================
+   Campanhas C3.1
+   ========================================================================== */
+
+/* Rodape dos dialogos: 0.75rem de respiro mais a area segura (substitui pb-3 + kob-safe-bottom). */
+.kob-dialog-footer {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Brilho na passada do mouse tambem nos cartoes das mesas e dos membros. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid='campaign-card']:hover .kob-sheen::after,
+  [data-testid='campaign-card']:focus-within .kob-sheen::after,
+  [data-testid='member-card']:hover .kob-sheen::after,
+  [data-testid='member-card']:focus-within .kob-sheen::after {
+    animation: kob-sheen-sweep 1200ms ease-out 1 both;
+  }
+}
+
+/* Subida do cartao de membro (propriedades independentes: a entrada kob-rise-in usa transform). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kob-member-card {
+    transition:
+      translate 180ms ease,
+      scale 180ms ease,
+      rotate 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .kob-member-card:hover {
+    translate: 0 -6px;
+  }
+
+  .kob-member-card:hover {
+    scale: 1.03;
+  }
+
+  .kob-member-card:hover {
+    rotate: 0deg;
+  }
+
+  .kob-member-card:hover {
+    box-shadow: 6px 12px 0 #11081f;
+    z-index: 1;
+  }
+}

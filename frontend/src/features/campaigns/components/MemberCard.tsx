@@ -185,7 +185,15 @@ export function MemberCard({
               <p className="text-[15px] font-bold text-[#B51766] break-words mt-0.5">
                 {sheet.archetype.trim() || 'Tropo livre'}
               </p>
-              <p data-testid="member-consent" className="mt-1 text-xs font-semibold text-[#5E4E70] break-words">
+              <p
+                data-testid="member-consent"
+                data-intimacy={sheet.intimacy.length === 0 ? 'none' : 'some'}
+                className={`mt-1 inline-block max-w-full rounded-md border px-2 py-0.5 text-xs font-bold break-words ${
+                  sheet.intimacy.length === 0
+                    ? 'bg-[#FBE3E1] border-[#E8A5A0] text-[#8E2A2A]'
+                    : 'bg-[#FCE4EF] border-[#EFA9CB] text-[#9C1458]'
+                }`}
+              >
                 {formatConsentSummary(sheet.intimacy)}
               </p>
             </>
@@ -239,6 +247,11 @@ export function MemberCard({
         </Link>
       )}
 
+      <span
+        className="kob-sheen"
+        aria-hidden="true"
+        style={{ animationDelay: `${Math.min(index, 8) * 60 + 80 + 450}ms` }}
+      />
     </article>
   )
 }
