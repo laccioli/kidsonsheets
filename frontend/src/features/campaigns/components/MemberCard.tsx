@@ -1,4 +1,5 @@
-import { Crown, Trash2, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BookOpen, Crown, Trash2, UserRound } from 'lucide-react'
 import {
   AGE_GROUP_LABELS,
   ATTRIBUTE_LABELS,
@@ -123,6 +124,8 @@ interface MemberCardProps {
   canRemove: boolean
   removeDisabled: boolean
   onRemove: (member: MemberOut) => void
+  /** Base da rota de leitura (`/campaigns/:id/sheets`); só o mestre recebe. */
+  openSheetTo?: string
 }
 
 export function MemberCard({
@@ -131,6 +134,7 @@ export function MemberCard({
   canRemove,
   removeDisabled,
   onRemove,
+  openSheetTo,
 }: MemberCardProps) {
   const sheet = member.sheet
   const tilt =
@@ -223,6 +227,17 @@ export function MemberCard({
       </div>
 
       {member.quick && sheet && <QuickBlock quick={member.quick} />}
+
+      {openSheetTo && sheet && (
+        <Link
+          to={`${openSheetTo}/${encodeURIComponent(sheet.id)}`}
+          data-testid="member-open-sheet"
+          className="mt-3 min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 py-2 text-[15px] font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+        >
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <span>Abrir ficha</span>
+        </Link>
+      )}
 
     </article>
   )

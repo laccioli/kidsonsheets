@@ -10,7 +10,7 @@ import {
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -36,6 +36,7 @@ import { DEFAULT_INTIMACY_RULES, sanitizeIntimacy } from '../../lib/intimacy'
 import { buildExportPayload, downloadJsonFile, normalizeSheetData } from '../../lib/export'
 import { fetchImageAsDataUrl } from '../../lib/image'
 import { useBump } from '../../lib/motion'
+import type { PublicSheetCard } from '../../types/campaign'
 import type { Presets } from '../../types/presets'
 import {
   AGE_GROUP_LABELS,
@@ -93,6 +94,8 @@ export function SheetPage() {
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [sheetCampaign, setSheetCampaign] = useState<{ id: number; name: string } | null>(null)
+  const [campaignSheets, setCampaignSheets] = useState<PublicSheetCard[]>([])
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
   const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null)
@@ -165,6 +168,23 @@ export function SheetPage() {
         const serverData = normalizeSheetData(sheetOut.data, loadRules)
         setPresets(presetsOut)
         setPortraitUrl(sheetOut.portrait_url)
+        setSheetCampaign(
+          sheetOut.campaign_id !== null
+            ? { id: sheetOut.campaign_id, name: sheetOut.campaign_name ?? 'Mesa' }
+            : null,
+        )
+        setCampaignSheets([])
+        if (sheetOut.campaign_id !== null) {
+          api.campaigns
+            .get(sheetOut.campaign_id)
+            .then((c) => {
+              if (cancelled) return
+              setCampaignSheets(
+                c.members.flatMap((m) => (m.sheet && m.sheet.id !== sheetOut.id ? [m.sheet] : [])),
+              )
+            })
+            .catch(() => undefined)
+        }
 
         const draft = loadDraft(id!)
         if (draft) {
@@ -693,6 +713,15 @@ export function SheetPage() {
                 Kids on Bikes · v{state.version}
               </span>
             </div>
+            {sheetCampaign && (
+              <Link
+                to={`/campaigns/${sheetCampaign.id}`}
+                data-testid="sheet-campaign-badge"
+                className="min-h-[44px] lg:min-h-[28px] max-w-[7rem] sm:max-w-[12rem] inline-flex items-center px-2.5 rounded-full border-2 border-[#17111F] bg-[#3FB5A8] text-xs font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+              >
+                <span className="truncate">{sheetCampaign.name}</span>
+              </Link>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -1438,6 +1467,7 @@ export function SheetPage() {
                         dispatch({ type: 'UPDATE_RELATIONSHIP', id: relId, patch })
                       }
                       onRemove={(relId) => dispatch({ type: 'REMOVE_RELATIONSHIP', id: relId })}
+                      campaignSheets={campaignSheets}
                     />
                   )}
 
