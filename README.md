@@ -33,6 +33,12 @@ Variáveis de ambiente com o prefixo `KOB_`, ou um arquivo `backend/.env` (model
 
 Os caminhos relativos partem de `backend/`: o `uvicorn` tem de ser iniciado dessa pasta (os scripts já fazem isso).
 
+## Publicar na Discloud
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\package_discloud.py   # gera _deploy\kidsonsheets.zip (--no-build pula o npm)
+```
+
 ## Estrutura
 
 ```
