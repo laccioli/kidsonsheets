@@ -49,7 +49,6 @@ export function LoginPage() {
   const [mode, setMode] = useState<AuthMode>(conviteParam ? 'register' : 'login')
   const [inviteCode, setInviteCode] = useState(conviteParam)
   const [inviteRequired, setInviteRequired] = useState<boolean | null>(null)
-  const [infoOpen, setInfoOpen] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -212,38 +211,31 @@ export function LoginPage() {
 
             {showInvite && (
               <div>
-                <div className="flex items-center gap-1 mb-1">
-                  <label
-                    htmlFor="register-invite"
-                    className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C]"
-                  >
-                    Código de convite
-                  </label>
-                  <button
-                    type="button"
+                <label
+                  htmlFor="register-invite"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
+                >
+                  Código de convite
+                </label>
+                <p
+                  id="register-invite-info-text"
+                  data-testid="register-invite-info-text"
+                  className="mb-2 flex items-start gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/40 px-3 py-2 text-sm font-semibold text-[#17111F]"
+                >
+                  <Info
                     data-testid="register-invite-info"
-                    aria-label="Por que preciso de um código?"
-                    aria-expanded={infoOpen}
-                    aria-controls="register-invite-info-text"
-                    onClick={() => setInfoOpen((v) => !v)}
-                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-full text-[#6B3FA0] hover:text-[#482475] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
-                  >
-                    <Info className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-                {infoOpen && (
-                  <p
-                    id="register-invite-info-text"
-                    data-testid="register-invite-info-text"
-                    className="mb-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/40 px-3 py-2 text-sm font-semibold text-[#17111F]"
-                  >
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#482475]"
+                    aria-hidden="true"
+                  />
+                  <span>
                     Este site é de uso pessoal e, no momento, está fechado para acesso ao público. Peça o código a
                     quem te convidou.
-                  </p>
-                )}
+                  </span>
+                </p>
                 <input
                   id="register-invite"
                   data-testid="register-invite"
+                  aria-describedby="register-invite-info-text"
                   type="text"
                   autoComplete="off"
                   autoCapitalize="characters"
