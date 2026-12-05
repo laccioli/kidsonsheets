@@ -4,6 +4,8 @@ export interface UserOut {
   id: number
   username: string
   created_at: string
+  is_admin: boolean
+  must_change_password: boolean
 }
 
 export interface AuthCredentials {
@@ -44,4 +46,25 @@ export interface ExportedSheetFile {
     data: SheetData
   }
   portrait: string | null
+}
+
+export interface PasswordChangeBody {
+  current_password: string
+  new_password: string
+}
+
+export interface AdminUserOut {
+  id: number
+  username: string
+  created_at: string
+  is_admin: boolean
+  must_change_password: boolean
+  sheet_count: number
+  campaign_count: number
+}
+
+export interface AdminPasswordReset {
+  user_id: number
+  username: string
+  temporary_password: string
 }

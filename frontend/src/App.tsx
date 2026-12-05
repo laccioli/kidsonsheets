@@ -6,6 +6,8 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { CampaignPage } from './features/campaigns/CampaignPage'
 import { CampaignSheetPage } from './features/campaigns/CampaignSheetPage'
 import { CampaignsListPage } from './features/campaigns/CampaignsListPage'
+import { AdminPage } from './features/admin/AdminPage'
+import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { SheetPage } from './features/sheet/SheetPage'
 import { SheetsListPage } from './features/sheets/SheetsListPage'
 
@@ -53,6 +55,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <SheetPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/password"
+            element={
+              <ProtectedRoute allowPending>
+                <ChangePasswordPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminPage />
               </ProtectedRoute>
             }
           />

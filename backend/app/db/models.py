@@ -30,6 +30,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     discord_id: Mapped[str | None] = mapped_column(Text, nullable=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("0")
+    )
 
 
 class Session(Base):

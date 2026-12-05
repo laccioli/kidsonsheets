@@ -10,6 +10,7 @@ interface AuthContextValue {
   register: (credentials: AuthCredentials) => Promise<UserOut>
   logout: () => Promise<void>
   clearSession: () => void
+  updateUser: (user: UserOut) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -64,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, refresh, login, register, logout, clearSession }}
+      value={{ user, loading, refresh, login, register, logout, clearSession, updateUser: setUser }}
     >
       {children}
     </AuthContext.Provider>

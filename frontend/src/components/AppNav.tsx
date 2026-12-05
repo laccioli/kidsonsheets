@@ -1,11 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { KeyRound, LogOut, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 import { KidsOnSheetsLogo } from './KidsOnSheetsLogo'
 
 interface AppNavProps {
   /** Destino ativo da barra (recebe `aria-current="page"`). */
-  active: 'sheets' | 'campaigns'
+  active: 'sheets' | 'campaigns' | 'admin' | 'password'
 }
 
 const LINK_BASE =
@@ -15,6 +15,7 @@ const LINK_BASE =
 export function AppNav({ active }: AppNavProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const pending = Boolean(user?.must_change_password)
 
   const handleLogout = async () => {
     await logout()
@@ -40,22 +41,50 @@ export function AppNav({ active }: AppNavProps) {
       </div>
 
       <nav aria-label="Principal" className="flex items-center gap-1 shrink-0">
-        <Link
-          to="/"
-          data-testid="nav-sheets"
-          aria-current={active === 'sheets' ? 'page' : undefined}
-          className={linkClass(active === 'sheets')}
-        >
-          Anuário
-        </Link>
-        <Link
-          to="/campaigns"
-          data-testid="nav-campaigns"
-          aria-current={active === 'campaigns' ? 'page' : undefined}
-          className={linkClass(active === 'campaigns')}
-        >
-          Mesas
-        </Link>
+        {!pending && (
+          <>
+            <Link
+              to="/"
+              data-testid="nav-sheets"
+              aria-current={active === 'sheets' ? 'page' : undefined}
+              className={linkClass(active === 'sheets')}
+            >
+              Anuário
+            </Link>
+            <Link
+              to="/campaigns"
+              data-testid="nav-campaigns"
+              aria-current={active === 'campaigns' ? 'page' : undefined}
+              className={linkClass(active === 'campaigns')}
+            >
+              Mesas
+            </Link>
+            {user?.is_admin && (
+              <Link
+                to="/admin"
+                data-testid="nav-admin"
+                aria-label="Admin"
+                aria-current={active === 'admin' ? 'page' : undefined}
+                className={`${linkClass(active === 'admin')} gap-1.5 max-sm:min-w-[44px] max-sm:justify-center`}
+              >
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Admin</span>
+              </Link>
+            )}
+            {!user?.is_admin && (
+            <Link
+              to="/password"
+              data-testid="nav-password"
+              aria-label="Trocar senha"
+              title="Trocar senha"
+              aria-current={active === 'password' ? 'page' : undefined}
+              className={`${linkClass(active === 'password')} min-w-[44px] justify-center`}
+            >
+              <KeyRound className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            )}
+          </>
+        )}
         <button
           type="button"
           data-testid="logout"

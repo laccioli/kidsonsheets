@@ -1,4 +1,12 @@
-import type { AuthCredentials, SheetOut, SheetSummary, UserOut } from '../types/api'
+import type {
+  AdminPasswordReset,
+  AdminUserOut,
+  AuthCredentials,
+  PasswordChangeBody,
+  SheetOut,
+  SheetSummary,
+  UserOut,
+} from '../types/api'
 import type { CampaignOut, CampaignPatch, CampaignSummary } from '../types/campaign'
 import type { Presets } from '../types/presets'
 import type { SheetData } from '../types/sheet'
@@ -27,7 +35,7 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera (prefixo de `GET /api/health`). */
-export const EXPECTED_API = '1.7'
+export const EXPECTED_API = '1.8'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -145,10 +153,23 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(credentials),
       }),
+    changePassword: (body: PasswordChangeBody) =>
+      request<UserOut>('/api/auth/password', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
     logout: () =>
       request<void>('/api/auth/logout', {
         method: 'POST',
       }),
+  },
+
+  admin: {
+    listUsers: () => request<AdminUserOut[]>('/api/admin/users'),
+    deleteUser: (userId: number) =>
+      request<void>(`/api/admin/users/${userId}`, { method: 'DELETE' }),
+    resetPassword: (userId: number) =>
+      request<AdminPasswordReset>(`/api/admin/users/${userId}/reset-password`, { method: 'POST' }),
   },
 
   sheets: {

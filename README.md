@@ -29,6 +29,8 @@ Variáveis de ambiente com o prefixo `KOB_`, ou um arquivo `backend/.env` (model
 | `KOB_MEDIA_DIR` | `./data/media` | retratos enviados |
 | `KOB_COOKIE_SECURE` | `false` | ligar (`true`) quando o site estiver em HTTPS |
 | `KOB_REGISTRATION_ENABLED` | `true` | desligar para fechar o cadastro de contas novas |
+| `KOB_ADMIN_USERNAME` | `admin` | nome da conta exclusiva do administrador (nome reservado no cadastro) |
+| `KOB_ADMIN_PASSWORD` | vazio | senha do administrador (12 a 128 caracteres); vazia = sem administrador. Ao subir, o servidor cria a conta ou ajusta a senha para a da variável |
 | `KOB_SESSION_DAYS` | `30` | duração do login |
 
 Os caminhos relativos partem de `backend/`: o `uvicorn` tem de ser iniciado dessa pasta (os scripts já fazem isso).

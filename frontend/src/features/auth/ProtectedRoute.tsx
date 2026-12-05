@@ -3,7 +3,14 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from './AuthContext'
 
-export function ProtectedRoute({ children }: { children: ReactNode }) {
+export function ProtectedRoute({
+  children,
+  allowPending = false,
+}: {
+  children: ReactNode
+  /** A tela de troca de senha precisa abrir mesmo com a troca pendente. */
+  allowPending?: boolean
+}) {
   const { user, loading } = useAuth()
   const location = useLocation()
 
@@ -18,6 +25,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  }
+
+  if (user.must_change_password && !allowPending) {
+    return <Navigate to="/password" replace />
   }
 
   return <>{children}</>

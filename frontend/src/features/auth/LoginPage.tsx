@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { ApiError } from '../../lib/api'
+import type { UserOut } from '../../types/api'
 import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
-import { useAuth } from './AuthContext'
 import { usePageTitle } from '../../lib/title'
+import { useAuth } from './AuthContext'
 
 type AuthMode = 'login' | 'register'
 
@@ -46,7 +47,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!loading && user) {
-    const from = (location.state as { from?: string } | null)?.from || '/'
+    const from = (location.state as { from?: string } | null)?.from || (user.is_admin ? '/admin' : '/')
     return <Navigate to={from} replace />
   }
 
@@ -71,12 +72,13 @@ export function LoginPage() {
 
     setSubmitting(true)
     try {
+      let logged: UserOut
       if (mode === 'login') {
-        await login({ username: trimmedUser, password })
+        logged = await login({ username: trimmedUser, password })
       } else {
-        await register({ username: trimmedUser, password })
+        logged = await register({ username: trimmedUser, password })
       }
-      const from = (location.state as { from?: string } | null)?.from || '/'
+      const from = (location.state as { from?: string } | null)?.from || (logged.is_admin ? '/admin' : '/')
       navigate(from, { replace: true })
     } catch (err) {
       setError(mapAuthError(err, mode))

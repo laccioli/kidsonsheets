@@ -1,6 +1,9 @@
 """Cadastro, login, sessões e usuário atual."""
 
 import asyncio
+import logging
+import re
+import secrets
 from datetime import timedelta
 
 from fastapi import Depends, Request
@@ -24,11 +27,67 @@ from app.db.engine import get_db
 from app.db.models import Session, User
 from app.schemas.auth import UserOut
 
+
 INVALID_CREDENTIALS = "Usuário ou senha incorretos."
 
 
-def user_out(user: User) -> UserOut:
-    return UserOut(id=user.id, username=user.username, created_at=iso_utc(user.created_at))
+def user_out(user: User, is_admin: bool) -> UserOut:
+    return UserOut(
+        id=user.id,
+        username=user.username,
+        created_at=iso_utc(user.created_at),
+        is_admin=is_admin,
+        must_change_password=user.must_change_password,
+    )
+
+
+ADMIN_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
+log = logging.getLogger("kob.auth")
+
+
+def admin_credential(settings: Settings) -> tuple[str, str] | None:
+    """Única regra da conta de administrador: (nome, senha) válidos ou None."""
+    if not settings.admin_password:
+        return None
+    name, password = settings.admin_username, settings.admin_password
+    if not ADMIN_NAME_RE.match(name) or not 12 <= len(password) <= 128:
+        log.error("KOB_ADMIN_USERNAME ou KOB_ADMIN_PASSWORD inválidos: nome de 3 a 32 caracteres e senha de 12 a 128. Sem administrador.")
+        return None
+    return name, password
+
+
+def is_admin(settings: Settings, user: User) -> bool:
+    cred = admin_credential(settings)
+    return cred is not None and user.username_key == username_key(cred[0])
+
+
+async def ensure_admin_account(sessionmaker, settings: Settings) -> None:
+    """Cria ou sincroniza a conta do administrador (depois das migrações)."""
+    cred = admin_credential(settings)
+    if cred is None:
+        return
+    name, password = cred
+    key = username_key(name)
+    async with sessionmaker() as db:
+        user = await db.scalar(select(User).where(User.username_key == key))
+        if user is None:
+            db.add(
+                User(
+                    username=name,
+                    username_key=key,
+                    password_hash=await asyncio.to_thread(hash_password, password),
+                    created_at=utcnow(),
+                )
+            )
+            log.info("conta de administrador criada")
+        elif await asyncio.to_thread(verify_password, user.password_hash, password):
+            return
+        else:
+            user.password_hash = await asyncio.to_thread(hash_password, password)
+            user.must_change_password = False
+            await db.execute(delete(Session).where(Session.user_id == user.id))
+            log.info("senha do administrador sincronizada")
+        await db.commit()
 
 
 def username_key(username: str) -> str:
@@ -40,6 +99,8 @@ async def register_user(db: AsyncSession, settings: Settings, username: str, pas
         raise ApiError(403, "registration_disabled", "O cadastro de contas novas está desativado.")
     key = username_key(username)
     taken = await db.scalar(select(User.id).where(User.username_key == key))
+    if key == username_key(settings.admin_username):
+        taken = taken or -1
     if taken is not None:
         raise ApiError(409, "username_taken", "Este nome de usuário já está em uso.")
     password_hash = await asyncio.to_thread(hash_password, password)
@@ -94,8 +155,8 @@ async def delete_session(db: AsyncSession, token: str | None) -> None:
         await db.execute(delete(Session).where(Session.token_hash == hash_token(token)))
 
 
-async def get_current_user(request: Request, db: AsyncSession = Depends(get_db)) -> User:
-    """Dependência: usuário da sessão válida no cookie, ou 401 not_authenticated."""
+async def get_session_user(request: Request, db: AsyncSession = Depends(get_db)) -> User:
+    """Usuário da sessão válida no cookie, ou 401 not_authenticated (sem bloqueio de troca pendente)."""
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         user = await db.scalar(
@@ -106,3 +167,54 @@ async def get_current_user(request: Request, db: AsyncSession = Depends(get_db))
         if user is not None:
             return user
     raise ApiError(401, "not_authenticated", "Entre na sua conta para continuar.")
+
+
+async def get_current_user(user: User = Depends(get_session_user)) -> User:
+    """Dependência das rotas autenticadas: recusa conta com troca de senha pendente."""
+    if user.must_change_password:
+        raise ApiError(403, "password_change_required", "Escolha uma senha nova para continuar.")
+    return user
+
+
+async def require_admin(
+    request: Request, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+) -> User:
+    if not is_admin(request.app.state.settings, user):
+        raise ApiError(403, "admin_required", "Só o administrador pode fazer isso.")
+    return user
+
+
+TEMP_PASSWORD_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"  # sem 0 O 1 l I
+
+
+def new_temporary_password() -> str:
+    chars = [secrets.choice(TEMP_PASSWORD_ALPHABET) for _ in range(12)]
+    return "-".join("".join(chars[i : i + 4]) for i in (0, 4, 8))
+
+
+async def change_password(
+    db: AsyncSession,
+    limiter: LoginRateLimiter,
+    user: User,
+    current_token: str | None,
+    current_password: str,
+    new_password: str,
+) -> None:
+    key = user.username_key
+    if limiter.is_blocked(key):
+        raise ApiError(
+            429, "too_many_attempts", "Muitas tentativas. Espere alguns minutos e tente de novo."
+        )
+    ok = await asyncio.to_thread(verify_password, user.password_hash, current_password)
+    if not ok:
+        limiter.record_failure(key)
+        raise ApiError(400, "wrong_current_password", "A senha atual está incorreta.")
+    if new_password == current_password:
+        raise ApiError(400, "same_password", "A senha nova precisa ser diferente da atual.")
+    user.password_hash = await asyncio.to_thread(hash_password, new_password)
+    user.must_change_password = False
+    stmt = delete(Session).where(Session.user_id == user.id)
+    if current_token:
+        stmt = stmt.where(Session.token_hash != hash_token(current_token))
+    await db.execute(stmt)
+    limiter.reset(key)
