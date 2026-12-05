@@ -1,0 +1,10 @@
+[
+  {"id": "walkie-talkie", "name": "Walkie-talkie"},
+  {"id": "flashlight", "name": "Lanterna"},
+  {"id": "chocolate-bar", "name": "Barra de chocolate"},
+  {"id": "chewing-gum", "name": "Chiclete"},
+  {"id": "sports-ball", "name": "Bola esportiva"},
+  {"id": "cigarettes", "name": "Cigarros"},
+  {"id": "lighter", "name": "Isqueiro"},
+  {"id": "watch", "name": "Relógio"}
+]

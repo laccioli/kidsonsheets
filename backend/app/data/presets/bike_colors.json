@@ -1,0 +1,14 @@
+[
+  {"id": "black", "name": "Preta", "trait": "Intenso", "effect": "Você ganha +1 em testes de Lutar."},
+  {"id": "blue", "name": "Azul", "trait": "Confiável", "effect": "Você ganha +1 em testes de Charme."},
+  {"id": "gold", "name": "Dourada", "trait": "Chamativo", "effect": "Se fizer uma manobra, você ganha +3 em testes de Charme contra personagens que a testemunharam."},
+  {"id": "gray", "name": "Cinza", "trait": "Racional", "effect": "Se você conhece a área, não pode se perder nela."},
+  {"id": "green", "name": "Verde", "trait": "Forte", "effect": "Você ganha +1 em testes de Músculo."},
+  {"id": "hot-pink", "name": "Rosa Fluorescente", "trait": "Rápido", "effect": "Você ganha +1 em testes de Fugir."},
+  {"id": "orange", "name": "Laranja", "trait": "Extrovertido", "effect": "Cada vez que passar em um teste, você escolhe um aliado para receber uma FA."},
+  {"id": "purple", "name": "Roxa", "trait": "Decisivo", "effect": "Você pode tratar Decisões Rápidas como Ações Planejadas."},
+  {"id": "red", "name": "Vermelha", "trait": "Ambicioso", "effect": "Cada FA gasta durante um teste acrescenta um bônus de +1 ao resultado final."},
+  {"id": "rusty", "name": "Enferrujada", "trait": "Durão", "effect": "Você ganha +1 em testes de Coragem."},
+  {"id": "silver", "name": "Prateada", "trait": "Nobre", "effect": "Você tem o Ponto Forte Protetor."},
+  {"id": "white", "name": "Branca", "trait": "Confiante", "effect": "Você ganha +1 em testes de Cérebro."}
+]

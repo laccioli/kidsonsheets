@@ -1,0 +1,7 @@
+[
+  {"id": "on-screen", "label": "Intimidade em cena"},
+  {"id": "off-screen", "label": "Intimidade fora de cena"},
+  {"id": "crush", "label": "Crush"},
+  {"id": "dating", "label": "Namorico"},
+  {"id": "spouse", "label": "Cônjuge"}
+]

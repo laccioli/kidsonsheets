@@ -1,0 +1,46 @@
+import type { SheetData } from './sheet'
+
+export interface UserOut {
+  id: number
+  username: string
+  created_at: string
+}
+
+export interface AuthCredentials {
+  username: string
+  password: string
+}
+
+export interface SheetSummary {
+  id: string
+  kind: 'pc' | 'npc'
+  name: string
+  archetype: string
+  age: number | null
+  campaign_id: number | null
+  portrait_url: string | null
+  version: number
+  updated_at: string
+}
+
+export interface SheetOut extends SheetSummary {
+  owner_id: number
+  created_at: string
+  data: SheetData
+}
+
+export interface ApiErrorDetail {
+  code: string
+  message: string
+  current_version?: number
+}
+
+export interface ExportedSheetFile {
+  format: 'kob-sheets'
+  format_version: 1
+  exported_at: string
+  sheet: {
+    data: SheetData
+  }
+  portrait: string | null
+}

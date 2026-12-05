@@ -1,0 +1,5 @@
+[
+  {"id": "child", "label": "Criança", "min_age": 0, "max_age": 12, "bonuses": {"charm": 1, "flight": 1}, "strength_id": "quick-healing"},
+  {"id": "teen", "label": "Adolescente", "min_age": 13, "max_age": 17, "bonuses": {"brawn": 1, "fight": 1}, "strength_id": "rebellious"},
+  {"id": "adult", "label": "Adulto", "min_age": 18, "max_age": 120, "bonuses": {"brains": 1, "grit": 1}, "strength_id": "skilled-at"}
+]
