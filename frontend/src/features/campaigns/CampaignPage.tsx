@@ -13,6 +13,7 @@ import {
   LogOut,
   Pencil,
   RefreshCw,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
@@ -24,6 +25,7 @@ import { ConfirmDialog } from '../sheet/components/ConfirmDialog'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { MemberCard } from './components/MemberCard'
+import { SafetyDialog } from './components/SafetyDialog'
 
 const REFRESH_MS = 30_000
 
@@ -56,6 +58,7 @@ export function CampaignPage() {
   const [editDescription, setEditDescription] = useState('')
   const [editError, setEditError] = useState<string | null>(null)
   const [linkOpen, setLinkOpen] = useState(false)
+  const [safetyOpen, setSafetyOpen] = useState(false)
   const [mySheets, setMySheets] = useState<SheetSummary[] | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -64,7 +67,7 @@ export function CampaignPage() {
   const busyRef = useRef(false)
   const dialogOpenRef = useRef(false)
   const loadingRef = useRef(false)
-  const dialogOpen = confirm !== null || editOpen || linkOpen
+  const dialogOpen = confirm !== null || editOpen || linkOpen || safetyOpen
   useEffect(() => {
     dialogOpenRef.current = dialogOpen
   }, [dialogOpen])
@@ -357,6 +360,17 @@ export function CampaignPage() {
                 {campaign.description}
               </p>
             )}
+            <div>
+              <button
+                type="button"
+                data-testid="campaign-safety-open"
+                onClick={() => setSafetyOpen(true)}
+                className={BTN_SECONDARY}
+              >
+                <ShieldCheck className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
+                <span>Linhas e véus</span>
+              </button>
+            </div>
           </div>
 
           {campaign.archived && (
@@ -736,6 +750,17 @@ export function CampaignPage() {
             )}
           </form>
         </MenuDialog>
+      )}
+
+      {safetyOpen && (
+        <SafetyDialog
+          text={campaign.lines_and_veils}
+          canEdit={isGm === true && !campaign.archived}
+          busy={busy}
+          error={actionError}
+          onSave={(text) => patch({ lines_and_veils: text }, 'Não foi possível salvar as linhas e véus.')}
+          onClose={() => setSafetyOpen(false)}
+        />
       )}
 
       {linkOpen && (

@@ -336,7 +336,7 @@ def test_limpeza_nao_causa_version_conflict_em_quem_edita(mesa):
 def test_resposta_da_mesa_so_tem_campos_do_contrato(mesa):
     body = mesa.client.get(f"/api/campaigns/{mesa.cid}").json()
     assert set(body) == {
-        "id", "name", "description", "role", "archived", "invite_enabled", "invite_code",
+        "id", "name", "description", "lines_and_veils", "role", "archived", "invite_enabled", "invite_code",
         "my_sheet_id", "members", "created_at", "updated_at",
     }
     assert set(body["members"][0]) == {"user_id", "username", "role", "joined_at", "sheet", "quick"}

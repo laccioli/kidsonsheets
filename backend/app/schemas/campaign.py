@@ -32,6 +32,7 @@ class CampaignCreate(_In):
 class CampaignPatch(_In):
     name: CampaignName | None = None
     description: str | None = Field(default=None, max_length=500)
+    lines_and_veils: str | None = Field(default=None, max_length=4000)
     invite_enabled: bool | None = None
     archived: bool | None = None
 
@@ -99,6 +100,7 @@ class CampaignOut(_Out):
     id: int
     name: str
     description: str
+    lines_and_veils: str
     role: Role
     archived: bool
     invite_enabled: bool

@@ -164,6 +164,7 @@ async def build_out(db: AsyncSession, campaign: Campaign, viewer: CampaignMember
         id=campaign.id,
         name=campaign.name,
         description=campaign.description,
+        lines_and_veils=campaign.lines_and_veils,
         role=viewer.role,  # type: ignore[arg-type]
         archived=campaign.archived_at is not None,
         invite_enabled=campaign.invite_enabled,
@@ -307,6 +308,8 @@ def patch_campaign(campaign: Campaign, body: CampaignPatch) -> None:
         campaign.name = body.name
     if "description" in fields and body.description is not None:
         campaign.description = body.description
+    if "lines_and_veils" in fields and body.lines_and_veils is not None:
+        campaign.lines_and_veils = body.lines_and_veils
     if "invite_enabled" in fields and body.invite_enabled is not None:
         campaign.invite_enabled = body.invite_enabled
     if "archived" in fields and body.archived is not None:
