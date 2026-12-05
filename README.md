@@ -2,6 +2,8 @@
 
 Fichas de personagem online para o RPG *Kids on Bikes* (2ª edição). No código e nos documentos o projeto aparece como `kob-sheets`.
 
+**No ar:** <https://kidsonsheets.discloud.dev> (hospedado na Discloud). O site é de uso pessoal: para criar conta é preciso um código de convite.
+
 O que já tem:
 
 - **Ficha completa:** atributos com dados, tokens, forças, bicicleta, mochila, relações, retrato e caderno de anotações.
