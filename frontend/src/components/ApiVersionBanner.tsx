@@ -16,7 +16,7 @@ export function ApiVersionBanner() {
     api
       .health()
       .then((h) => {
-        if (!cancelled && typeof h?.version === 'string' && !h.version.startsWith(EXPECTED_API)) {
+        if (!cancelled && typeof h?.version === 'string' && !(h.version === EXPECTED_API || h.version.startsWith(`${EXPECTED_API}.`))) {
           setVersion(h.version)
         }
       })

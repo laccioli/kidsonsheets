@@ -130,13 +130,13 @@ def test_membro_sem_ficha_tem_sheet_e_quick_nulos(mesa):
     assert bob["sheet"] is None and bob["quick"] is None
 
 
-def test_mestre_le_ficha_sem_caderno(mesa):
+def test_mestre_le_ficha_com_caderno(mesa):
     sid = mesa.sheets["bob"]["id"]
     resp = mesa.client.get(f"/api/campaigns/{mesa.cid}/sheets/{sid}")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["data"]["notebook"]["pages"] == []
-    assert "SEGREDO-CADERNO" not in resp.text
+    assert body["data"]["notebook"]["pages"][0]["id"] == "p1"
+    assert "SEGREDO-CADERNO" in resp.text  # C5: o mestre vê o caderno
     assert body["data"]["details"]["history"] == "SEGREDO-HISTORIA"  # o resto vem inteiro
     assert body["data"]["consent"]["lines"] == ["SEGREDO-LINHA"]
     assert body["campaign_name"] == "Mesa Teste"

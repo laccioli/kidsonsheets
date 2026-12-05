@@ -163,6 +163,8 @@ def with_intimacy(marcadas, age_group=None, age=None) -> dict:
     (["off-screen", "dating"], "teen", None),
     (["on-screen", "crush"], "adult", 15),           # a idade conta como adolescente
     (["on-screen"], "adult", None),
+    (["on-screen", "crush"], "child", 9),            # C5: criança pode cena
+    (["off-screen"], None, None),                    # C5: sem faixa vale o mesmo que criança
     (["off-screen", "spouse"], "adult", 30),
     (["spouse", "on-screen"], None, 40),
     (["dating", "off-screen"], "adult", 18),
@@ -178,9 +180,9 @@ def test_intimidade_dentro_da_regra_volta_igual(client, marcadas, age_group, age
     (["crush", "spouse"], "adult", None),
     (INTIMACY, "adult", 30),
     (["dating"], None, None),                        # sem faixa: só crush
-    (["on-screen"], None, None),
+    (["dating", "on-screen"], None, None),
     (["dating"], "child", None),                     # criança: só crush
-    (["off-screen"], "child", 9),
+    (["spouse", "off-screen"], "child", 9),
     (["spouse"], "teen", None),                      # adolescente: tudo menos cônjuge
     (["spouse"], "adult", 15),                       # a idade vale mais que a faixa escolhida
     (["on-screen", "off-screen"], "teen", 16),
@@ -214,12 +216,12 @@ def test_regra_de_intimidade_funcoes():
     assert effective_age_group(None, 18) == "adult"
     assert effective_age_group("adult", 14) == "teen"
     assert effective_age_group("child", 40) == "child"
-    assert allowed_intimacy(None, None) == ("crush",)
+    assert allowed_intimacy(None, None) == ("on-screen", "off-screen", "crush")
     assert allowed_intimacy("teen", None) == ("on-screen", "off-screen", "crush", "dating")
     assert sanitize_intimacy(["crush", "dating", "on-screen", "off-screen"], "adult", None) == ["crush", "on-screen"]
     assert sanitize_intimacy(["dating", "on-screen"], "teen", None) == ["dating", "on-screen"]
     assert sanitize_intimacy(["spouse", "off-screen"], "teen", None) == ["off-screen"]
-    assert sanitize_intimacy(["spouse", "off-screen"], "child", None) == []
+    assert sanitize_intimacy(["spouse", "dating"], "child", None) == []
     assert sanitize_intimacy(["dating", "crush"], None, None) == ["crush"]
 
 

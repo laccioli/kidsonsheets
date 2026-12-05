@@ -401,6 +401,17 @@ async def gm_read_sheet(
     )
     if sheet is None:
         raise sheets_service.sheet_not_found()
-    out = sheets_service.to_out(sheet, campaign.name)
-    out.data.notebook.pages = []  # o mestre não vê o caderno
-    return out
+    return sheets_service.to_out(sheet, campaign.name)
+
+
+async def gm_update_sheet(
+    db: AsyncSession, user: User, campaign: Campaign, sheet_id: str, version: int, data: SheetData
+) -> SheetOut:
+    if campaign.archived_at is not None:
+        raise ApiError(409, "campaign_archived", "A mesa está arquivada.")
+    sheet = await sheets_service.update_sheet(
+        db, user, sheet_id, version, data, gm_campaign_id=campaign.id
+    )
+    _touch(campaign)
+    await db.commit()
+    return sheets_service.to_out(sheet, campaign.name)

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Eye, Loader2, UserRound } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Eye, Loader2, Pencil, UserRound } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import type { SheetOut } from '../../types/api'
 import {
@@ -15,6 +15,8 @@ import { AppNav } from '../../components/AppNav'
 import { useAuth } from '../auth/AuthContext'
 import { usePageTitle } from '../../lib/title'
 import { PolyhedralDie } from '../sheet/dice/PolyhedralDie'
+import { renderTiptapNode } from '../sheet/components/richText'
+import type { CampaignOut } from '../../types/campaign'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 const KIND_LABEL: Record<RelationshipKind, string> = {
@@ -82,6 +84,7 @@ export function CampaignSheetPage() {
   const navigate = useNavigate()
 
   const [sheet, setSheet] = useState<SheetOut | null>(null)
+  const [campaign, setCampaign] = useState<CampaignOut | null>(null)
   usePageTitle(sheet?.data.identity.name || 'Ficha')
   const [loading, setLoading] = useState(validId)
   const [notFound, setNotFound] = useState(!validId)
@@ -94,6 +97,14 @@ export function CampaignSheetPage() {
     setNotFound(false)
     setLoadError(null)
     setSheet(null)
+    setCampaign(null)
+    // A mesa vem à parte: só serve para listar os personagens sem relação e para saber se está arquivada.
+    api.campaigns
+      .get(campaignId)
+      .then((c) => {
+        if (!cancelled) setCampaign(c)
+      })
+      .catch(() => undefined)
     api.campaigns
       .getSheet(campaignId, sheetId)
       .then((out) => {
@@ -188,6 +199,14 @@ export function CampaignSheetPage() {
   const injuries = data.injuries
   const bike = data.bike
   const details = data.details
+  // Personagens da mesa que nenhuma relação aponta (os cartões "virtuais" da aba Relações do dono).
+  const pointed = new Set(data.relationships.map((r) => r.target_sheet_id).filter(Boolean))
+  const virtualRels = (campaign?.members ?? []).flatMap((m) =>
+    m.sheet && m.sheet.id !== sheet.id && !pointed.has(m.sheet.id)
+      ? [{ sheet: m.sheet, username: m.username }]
+      : [],
+  )
+  const relCount = data.relationships.length + virtualRels.length
 
   return shell(
     <>
@@ -208,6 +227,16 @@ export function CampaignSheetPage() {
         >
           <Eye className="w-4 h-4 shrink-0 text-[#3FB5A8]" aria-hidden="true" />
           <span>Somente leitura</span>
+          {campaign && !campaign.archived && (
+            <Link
+              to={`/campaigns/${campaignId}/sheets/${sheet.id}/edit`}
+              data-testid="sheet-read-edit"
+              className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            >
+              <Pencil className="w-4 h-4" aria-hidden="true" />
+              Editar ficha
+            </Link>
+          )}
         </div>
 
         <header className="kob-paper-sheet rounded-xl p-4 sm:p-5 text-[#17111F] flex items-start gap-4 min-w-0 kob-rise-in">
@@ -395,8 +424,8 @@ export function CampaignSheetPage() {
           )}
         </Block>
 
-        <Block testId="sheet-read-relationships" title={`Relações (${data.relationships.length})`}>
-          {data.relationships.length === 0 ? (
+        <Block testId="sheet-read-relationships" title={`Relações (${relCount})`}>
+          {relCount === 0 ? (
             <p className="text-[15px] text-[#4A3B5C]">Nenhuma relação registrada.</p>
           ) : (
             <ul className="m-0 list-none p-0 space-y-3">
@@ -407,6 +436,7 @@ export function CampaignSheetPage() {
                   <li
                     key={rel.id}
                     data-testid="sheet-read-relationship"
+                    data-virtual="false"
                     className="rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 min-w-0"
                   >
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -440,7 +470,53 @@ export function CampaignSheetPage() {
                   </li>
                 )
               })}
+              {virtualRels.map(({ sheet: other, username }) => (
+                <li
+                  key={`virtual-${other.id}`}
+                  data-testid="sheet-read-relationship"
+                  data-virtual="true"
+                  data-target-id={other.id}
+                  className="rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 min-w-0"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <p className="font-display text-xl tracking-wide text-[#17111F] break-words min-w-0">
+                      {other.name.trim() || 'Personagem sem nome'}
+                    </p>
+                    <span
+                      data-icon="heart"
+                      data-hearts={0}
+                      aria-label="0 de 5 corações"
+                      className="tracking-wider text-[#B8A990]"
+                    >
+                      {'♥︎'.repeat(5)}
+                    </span>
+                    <span className="text-xs font-bold text-[#5E4E70]">{username}</span>
+                  </div>
+                </li>
+              ))}
             </ul>
+          )}
+        </Block>
+
+        <Block testId="sheet-read-notebook" title="Caderno" count={data.notebook.pages.length}>
+          {data.notebook.pages.length === 0 ? (
+            <p className="text-[15px] text-[#4A3B5C]">Caderno vazio.</p>
+          ) : (
+            <div className="space-y-4">
+              {data.notebook.pages.map((page, i) => (
+                <article key={page.id} className="min-w-0 text-[15px] leading-relaxed text-[#17111F]">
+                  <h3 className="font-bold border-b border-[#C7B9A1] pb-0.5 mb-1 break-words">
+                    Página {i + 1}
+                    {page.title.trim() ? ` — ${page.title.trim()}` : ''}
+                  </h3>
+                  {page.content ? (
+                    renderTiptapNode(page.content as unknown as Record<string, unknown>, 0)
+                  ) : (
+                    <p className="text-[#4A3B5C]">Página em branco.</p>
+                  )}
+                </article>
+              ))}
+            </div>
           )}
         </Block>
 

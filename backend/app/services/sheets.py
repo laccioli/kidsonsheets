@@ -130,12 +130,22 @@ async def create_sheet(db: AsyncSession, user: User, data: SheetData, max_sheets
 
 
 async def update_sheet(
-    db: AsyncSession, user: User, sheet_id: str, version: int, data: SheetData
+    db: AsyncSession,
+    user: User,
+    sheet_id: str,
+    version: int,
+    data: SheetData,
+    gm_campaign_id: int | None = None,
 ) -> Sheet:
+    """Grava a ficha. Do dono (padrão) ou, com `gm_campaign_id`, do mestre dessa mesa
+    (a ficha precisa estar vinculada a ela; dono e vínculo nunca mudam aqui)."""
+    scope = (
+        (Sheet.owner_id == user.id)
+        if gm_campaign_id is None
+        else (Sheet.campaign_id == gm_campaign_id)
+    )
     row = (
-        await db.execute(
-            select(Sheet.campaign_id).where(Sheet.id == sheet_id, Sheet.owner_id == user.id)
-        )
+        await db.execute(select(Sheet.campaign_id).where(Sheet.id == sheet_id, scope))
     ).one_or_none()
     if row is None:
         raise sheet_not_found()
@@ -149,7 +159,7 @@ async def update_sheet(
     # Conferência e incremento da versão no mesmo UPDATE: sem janela para sobrescrita silenciosa.
     result = await db.execute(
         update(Sheet)
-        .where(Sheet.id == sheet_id, Sheet.owner_id == user.id, Sheet.version == version)
+        .where(Sheet.id == sheet_id, scope, Sheet.version == version)
         .values(
             data=data.model_dump(mode="json"),
             name=data.identity.name,
@@ -160,9 +170,7 @@ async def update_sheet(
         .execution_options(synchronize_session=False)
     )
     if result.rowcount == 0:
-        current = await db.scalar(
-            select(Sheet.version).where(Sheet.id == sheet_id, Sheet.owner_id == user.id)
-        )
+        current = await db.scalar(select(Sheet.version).where(Sheet.id == sheet_id, scope))
         if current is None:
             raise sheet_not_found()
         raise ApiError(
