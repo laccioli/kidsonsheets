@@ -162,27 +162,25 @@ export function SheetsListPage() {
     <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">
       <SuburbanNightBackdrop variant="list" />
 
-      <header className="relative z-20 border-b-2 border-[#11081F] bg-[#26153F]/95 backdrop-blur-xs sticky top-0">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-            <div className="shrink-0 py-0.5">
-              <KidsOnSheetsLogo size="nav" />
-            </div>
-            <span className="text-xs font-semibold text-[#C7AFE8] min-w-0 truncate border-l border-[#6B3FA0]/60 pl-2.5 sm:pl-3">
-              Jogador: {user?.username}
-            </span>
+      <header className="kob-nav-pill sticky top-3 z-30 mt-3 mx-auto w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] max-w-[1104px] h-16 pl-5 sm:pl-6 pr-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <div className="shrink-0 py-0.5">
+            <KidsOnSheetsLogo size="nav" />
           </div>
-
-          <button
-            type="button"
-            data-testid="logout"
-            onClick={handleLogout}
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[15px] font-semibold text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
-          >
-            <LogOut className="w-4 h-4 text-[#C7AFE8]" aria-hidden="true" />
-            <span>Sair</span>
-          </button>
+          <span className="text-xs font-semibold text-[#C7AFE8] min-w-0 truncate border-l border-[#6B3FA0]/60 pl-2.5 sm:pl-3">
+            Jogador: {user?.username}
+          </span>
         </div>
+
+        <button
+          type="button"
+          data-testid="logout"
+          onClick={handleLogout}
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[15px] font-semibold text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+        >
+          <LogOut className="w-4 h-4 text-[#C7AFE8]" aria-hidden="true" />
+          <span>Sair</span>
+        </button>
       </header>
 
       <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">

@@ -158,7 +158,7 @@ export function BikeInfoPanel({
     <MenuDialog
       kicker="Cor e melhoria"
       title="Bicicleta"
-      testId="bike-info-panel"
+      testId="bike-picker-dialog"
       onClose={onClose}
       widthClass="max-w-4xl"
       footer={

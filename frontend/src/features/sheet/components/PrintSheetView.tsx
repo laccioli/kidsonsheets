@@ -7,6 +7,7 @@ import {
   DEFAULT_INTIMACY_EMPTY_LABEL,
   DEFAULT_INTIMACY_OPTIONS,
   formatConsentSummary,
+  injuryPenalties,
   type SheetData,
 } from '../../../types/sheet'
 import { PolyhedralDie } from '../dice/PolyhedralDie'
@@ -111,6 +112,7 @@ export function PrintSheetView({
   intimacyEmptyLabel = DEFAULT_INTIMACY_EMPTY_LABEL,
 }: PrintSheetViewProps) {
   const litTokens = data.tokens.filter(Boolean).length
+  const penalties = injuryPenalties(data.injuries)
   const consentSummary = formatConsentSummary(
     data.consent.intimacy,
     intimacyOptions,
@@ -153,6 +155,7 @@ export function PrintSheetView({
         <div className="grid grid-cols-6 gap-2">
           {ATTRIBUTE_ORDER.map((id) => {
             const attr = data.attributes[id]
+            const effective = attr.bonus - penalties[id]
             return (
               <div
                 key={id}
@@ -164,13 +167,29 @@ export function PrintSheetView({
                 <PolyhedralDie die={attr.die} monochrome className="w-14 h-14 my-1" />
                 <span className="text-xs font-bold">
                   {attr.die ?? 'Sem dado'} ·{' '}
-                  {attr.bonus !== 0 ? (attr.bonus > 0 ? `+${attr.bonus}` : attr.bonus) : '0'}
+                  {effective !== 0 ? (effective > 0 ? `+${effective}` : effective) : '0'}
                 </span>
               </div>
             )
           })}
         </div>
       </section>
+
+      {data.injuries.length > 0 && (
+        <section className="space-y-1 border-t border-neutral-400 pt-3">
+          <h2 className="font-display text-lg uppercase tracking-wide">
+            Ferimentos ({data.injuries.length})
+          </h2>
+          <ul className="list-disc pl-5 text-xs space-y-0.5">
+            {data.injuries.map((inj) => (
+              <li key={inj.id}>
+                <strong>{inj.name}</strong>
+                {inj.stat !== null ? ` — −${inj.penalty} ${ATTRIBUTE_LABELS[inj.stat]}` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <section>

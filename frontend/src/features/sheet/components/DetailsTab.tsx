@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
-import type { PresetArchetype, PresetQuestion } from '../../../types/presets'
-import type { Details, Question } from '../../../types/sheet'
+import type { PresetArchetype, PresetBikeOption, PresetQuestion } from '../../../types/presets'
+import type { Bike, Details, Question } from '../../../types/sheet'
+import { BikeCard } from './BikeCard'
 import { QuestionMenu } from './QuestionMenu'
 
 interface DetailsTabProps {
   details: Details
+  bike: Bike
+  bikeColors: PresetBikeOption[]
+  bikeUpgrades: PresetBikeOption[]
+  draftSections: string[]
+  presetsLoaded: boolean
   questionPresets: PresetQuestion[]
   archetypes: PresetArchetype[]
   /** Nome do tropo da ficha (identity.archetype): suas perguntas vêm primeiro no menu. */
   archetypeName: string
+  onUpdateBike: (patch: Partial<Bike>) => void
   onChange: (patch: Partial<Details>) => void
   onAddQuestion: (q: Question) => void
   onUpdateQuestion: (id: string, patch: Partial<Omit<Question, 'id'>>) => void
@@ -19,9 +26,15 @@ interface DetailsTabProps {
 
 export function DetailsTab({
   details,
+  bike,
+  bikeColors,
+  bikeUpgrades,
+  draftSections,
+  presetsLoaded,
   questionPresets,
   archetypes,
   archetypeName,
+  onUpdateBike,
   onChange,
   onAddQuestion,
   onUpdateQuestion,
@@ -30,15 +43,24 @@ export function DetailsTab({
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div className="space-y-4">
-      {/* Cinco blocos empilhados, um por linha, todos no mesmo cartão de faixa colorida */}
+    <div className="space-y-3">
+      {/* Bicicleta no topo da aba Detalhes */}
+      <BikeCard
+        bike={bike}
+        colors={bikeColors}
+        upgrades={bikeUpgrades}
+        draftSections={draftSections}
+        presetsLoaded={presetsLoaded}
+        onChange={onUpdateBike}
+      />
+
+      {/* Cinco blocos empilhados de uma linha com rolagem interna compacta */}
       <DetailBlock
         id="fears"
         title="Medos"
         note="efeito mecânico"
         noteTestId="fears-note"
         color="#E5348B"
-        minRows={2}
         maxLength={1000}
         value={details.fears}
         onValueChange={(v) => onChange({ fears: v })}
@@ -48,7 +70,6 @@ export function DetailsTab({
         id="flaws"
         title="Defeitos"
         color="#6B3FA0"
-        minRows={2}
         maxLength={1000}
         value={details.flaws}
         onValueChange={(v) => onChange({ flaws: v })}
@@ -58,7 +79,6 @@ export function DetailsTab({
         id="talents"
         title="Talentos & Manias"
         color="#3FB5A8"
-        minRows={2}
         maxLength={1000}
         value={details.talents}
         onValueChange={(v) => onChange({ talents: v })}
@@ -68,7 +88,6 @@ export function DetailsTab({
         id="description"
         title="Aparência & Jeito"
         color="#F28C28"
-        minRows={2}
         maxLength={4000}
         value={details.description}
         onValueChange={(v) => onChange({ description: v })}
@@ -78,7 +97,6 @@ export function DetailsTab({
         id="history"
         title="História na Cidade"
         color="#3A7BD5"
-        minRows={2}
         maxLength={8000}
         value={details.history}
         onValueChange={(v) => onChange({ history: v })}
@@ -179,21 +197,19 @@ interface DetailBlockProps {
   color: string
   note?: string
   noteTestId?: string
-  minRows: number
   maxLength: number
   value: string
   onValueChange: (v: string) => void
   placeholder: string
 }
 
-/** Cartão de Detalhes: faixa colorida à esquerda, cabeçalho fixo de 1 linha e campo que cresce (mín. 2 linhas). */
+/** Cartão de Detalhes: faixa colorida à esquerda, cabeçalho fixo de 1 linha e campo de 1 linha com rolagem interna compacta. */
 function DetailBlock({
   id,
   title,
   color,
   note,
   noteTestId,
-  minRows,
   maxLength,
   value,
   onValueChange,
@@ -203,12 +219,12 @@ function DetailBlock({
     <div
       data-testid={`details-block-${id}`}
       style={{ borderLeftColor: color }}
-      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2.5 min-w-0"
+      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2 min-w-0"
     >
-      <div className="h-6 flex items-baseline gap-2 min-w-0 overflow-hidden mb-1">
+      <div className="h-6 flex items-baseline gap-2 min-w-0 overflow-hidden mb-0.5">
         <label
           htmlFor={`details-${id}`}
-          className="block font-display text-lg uppercase tracking-wide leading-6 text-[#17111F] whitespace-nowrap shrink-0"
+          className="block font-display text-lg uppercase tracking-wide leading-none text-[#17111F] whitespace-nowrap shrink-0"
         >
           {title}
         </label>
@@ -216,20 +232,20 @@ function DetailBlock({
           <span
             data-testid={noteTestId}
             title={note}
-            className="min-w-0 truncate text-xs font-semibold leading-6 text-[#5E4E70]"
+            className="min-w-0 truncate font-brush text-[19px] font-normal leading-none text-[#E5348B]"
           >
             {note}
           </span>
         )}
       </div>
-      <AutoTextarea
+      <textarea
         id={`details-${id}`}
-        minRows={minRows}
+        rows={1}
         maxLength={maxLength}
         value={value}
-        onValueChange={onValueChange}
+        onChange={(e) => onValueChange(e.target.value)}
         placeholder={placeholder}
-        className="kob-ink-field w-full px-1.5 py-1 text-[15px] leading-relaxed"
+        className="kob-ink-field kob-scroll-compact block w-full h-[34px] resize-none overflow-y-auto px-1.5 py-1 text-[15px] leading-[22px]"
       />
     </div>
   )

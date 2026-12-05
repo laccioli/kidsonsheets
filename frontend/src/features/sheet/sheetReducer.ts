@@ -2,6 +2,7 @@ import { nameKey } from '../../lib/text'
 import type { Presets, PresetArchetype } from '../../types/presets'
 import {
   ATTRIBUTE_ORDER,
+  MAX_INJURIES,
   type AgeGroupId,
   createBlankSheetData,
   type AttributeId,
@@ -11,6 +12,7 @@ import {
   type Details,
   type DieType,
   type Identity,
+  type Injury,
   type Question,
   type Relationship,
   type SheetData,
@@ -48,6 +50,9 @@ export type SheetAction =
   | { type: 'ADD_STRENGTH'; strength: Strength }
   | { type: 'UPDATE_STRENGTH'; id: string; patch: Partial<Omit<Strength, 'id'>> }
   | { type: 'REMOVE_STRENGTH'; id: string }
+  | { type: 'ADD_INJURY'; injury: Injury }
+  | { type: 'UPDATE_INJURY'; id: string; patch: Partial<Omit<Injury, 'id'>> }
+  | { type: 'REMOVE_INJURY'; id: string }
   | { type: 'UPDATE_BIKE'; patch: Partial<Bike> }
   | { type: 'UPDATE_DETAILS'; patch: Partial<Details> }
   | { type: 'ADD_QUESTION'; question: Question }
@@ -138,7 +143,10 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
   switch (action.type) {
     case 'LOAD':
       return {
-        data: action.data,
+        data: {
+          ...action.data,
+          injuries: Array.isArray(action.data.injuries) ? action.data.injuries : [],
+        },
         version: action.version,
         dirty: Boolean(action.dirty),
       }
@@ -302,6 +310,59 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
         data: {
           ...state.data,
           strengths: state.data.strengths.filter((s) => s.id !== action.id),
+        },
+      }
+
+    case 'ADD_INJURY': {
+      if (state.data.injuries.length >= MAX_INJURIES) return state
+      const cleanName = action.injury.name.trim().slice(0, 60)
+      if (!cleanName) return state
+      const penalty = clamp(Math.round(action.injury.penalty || 1), 1, 5)
+      return {
+        ...state,
+        dirty: true,
+        data: {
+          ...state.data,
+          injuries: [
+            ...state.data.injuries,
+            { ...action.injury, name: cleanName, penalty },
+          ],
+        },
+      }
+    }
+
+    case 'UPDATE_INJURY':
+      return {
+        ...state,
+        dirty: true,
+        data: {
+          ...state.data,
+          injuries: state.data.injuries.map((item) => {
+            if (item.id !== action.id) return item
+            const nextName =
+              action.patch.name !== undefined ? action.patch.name.trim().slice(0, 60) : item.name
+            if (!nextName) return item
+            const nextPenalty =
+              action.patch.penalty !== undefined
+                ? clamp(Math.round(action.patch.penalty), 1, 5)
+                : item.penalty
+            return {
+              ...item,
+              ...action.patch,
+              name: nextName,
+              penalty: nextPenalty,
+            }
+          }),
+        },
+      }
+
+    case 'REMOVE_INJURY':
+      return {
+        ...state,
+        dirty: true,
+        data: {
+          ...state.data,
+          injuries: state.data.injuries.filter((item) => item.id !== action.id),
         },
       }
 
@@ -484,7 +545,12 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
 
     case 'MARK_SAVED':
       return {
-        data: action.data ?? state.data,
+        data: action.data
+          ? {
+              ...action.data,
+              injuries: Array.isArray(action.data.injuries) ? action.data.injuries : [],
+            }
+          : state.data,
         version: action.version,
         dirty: false,
       }

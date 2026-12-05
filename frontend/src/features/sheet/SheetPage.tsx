@@ -14,20 +14,20 @@ import { useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  Bandage,
   Camera,
   Check,
   ChevronDown,
   Download,
   FileJson,
-  Info,
   Loader2,
   Minus,
+  Pencil,
   Plus,
   Printer,
   RotateCcw,
   Save,
   Trash2,
-  X,
 } from 'lucide-react'
 import { AutoTextarea } from '../../components/AutoTextarea'
 import { api, ApiError } from '../../lib/api'
@@ -44,19 +44,21 @@ import {
   DEFAULT_INTIMACY_EMPTY_LABEL,
   DEFAULT_INTIMACY_OPTIONS,
   formatConsentSummary,
+  injuryPenalties,
   type AgeGroupId,
   type AttributeId,
   type DieType,
   type Identity,
+  type Injury,
 } from '../../types/sheet'
 import { useAuth } from '../auth/AuthContext'
 import { ArchetypeMenu } from './components/ArchetypeMenu'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { BackpackTab } from './components/BackpackTab'
-import { BikeDescription } from './components/BikeDescription'
-import { BikeInfoPanel } from './components/BikeInfoPanel'
 import { ConsentModal } from './components/ConsentModal'
 import { DetailsTab } from './components/DetailsTab'
+import { InjuriesCard } from './components/InjuriesCard'
+import { InjuryDialog } from './components/InjuryDialog'
 import { NotebookTab } from './components/NotebookTab'
 import { PrintSheetView } from './components/PrintSheetView'
 import { RelationshipsTab } from './components/RelationshipsTab'
@@ -65,7 +67,6 @@ import { TokenButton, type TokenFx } from './components/TokenButton'
 import { DiePickerPopover } from './dice/DiePickerPopover'
 import { PolyhedralDie } from './dice/PolyhedralDie'
 import {
-  BikeBlockIcon,
   ConsentBlockIcon,
   SuburbanNightBackdrop,
   TabBackpackIcon,
@@ -110,8 +111,10 @@ export function SheetPage() {
   const [conflictVersion, setConflictVersion] = useState<number | null>(null)
   const [archetypeMenuOpen, setArchetypeMenuOpen] = useState(false)
   const [strengthMenuOpen, setStrengthMenuOpen] = useState(false)
-  const [bikeInfoOpen, setBikeInfoOpen] = useState(false)
-  const [bikeInfoFocus, setBikeInfoFocus] = useState<'color' | 'upgrade' | null>(null)
+  const [injuryModal, setInjuryModal] = useState<{ open: boolean; editing: Injury | null }>({
+    open: false,
+    editing: null,
+  })
   const [consentAdjusted, setConsentAdjusted] = useState<string | null>(null)
   const [ageEditing, setAgeEditing] = useState(false)
   const [ageNotice, setAgeNotice] = useState<string | null>(null)
@@ -119,9 +122,6 @@ export function SheetPage() {
   const ageNoticeTimer = useRef<number | null>(null)
   const ageDirtyWhileFocusedRef = useRef(false)
   const ageGroupBoxRef = useRef<HTMLDivElement | null>(null)
-  const [bikeExpanded, setBikeExpanded] = useState(false)
-  const [bikeDescFocused, setBikeDescFocused] = useState(false)
-  const bikeDescRef = useRef<HTMLTextAreaElement | null>(null)
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false,
@@ -360,6 +360,11 @@ export function SheetPage() {
     [state.data.tokens],
   )
 
+  const penalties = useMemo(
+    () => injuryPenalties(state.data.injuries),
+    [state.data.injuries],
+  )
+
   const intimacyOptions = presets?.intimacy_options ?? DEFAULT_INTIMACY_OPTIONS
   const intimacyEmptyLabel = presets?.intimacy_empty_label ?? DEFAULT_INTIMACY_EMPTY_LABEL
 
@@ -371,13 +376,6 @@ export function SheetPage() {
         intimacyEmptyLabel,
       ),
     [state.data.consent.intimacy, intimacyOptions, intimacyEmptyLabel],
-  )
-
-  const consentHasAny = useMemo(
-    () =>
-      state.data.consent.intimacy.length > 0 ||
-      state.data.consent.notes.trim().length > 0,
-    [state.data.consent],
   )
 
   const selectedAgeGroup = useMemo(() => {
@@ -516,16 +514,6 @@ export function SheetPage() {
     [],
   )
 
-  const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
-  const bikeColorOffList =
-    !!presets &&
-    state.data.bike.color.trim() !== '' &&
-    !presets.bike_colors.some((o) => sameName(o.name, state.data.bike.color))
-  const bikeUpgradeOffList =
-    !!presets &&
-    state.data.bike.upgrade.trim() !== '' &&
-    !presets.bike_upgrades.some((o) => sameName(o.name, state.data.bike.upgrade))
-
   const handleAgeBlur = (e: ReactFocusEvent<HTMLInputElement>) => {
     setAgeEditing(false)
     if (!ageDirtyWhileFocusedRef.current && ageDebounce.current === null) return
@@ -622,16 +610,6 @@ export function SheetPage() {
   const showPanel = !isMobileView || mobileView !== 'sheet'
   const panelTab: ActiveTab = isMobileView && mobileView !== 'sheet' ? mobileView : activeTab
 
-  const handleToggleBikeCard = () => {
-    setBikeExpanded((prev) => {
-      const next = !prev
-      if (!next && bikeDescFocused) {
-        bikeDescRef.current?.blur()
-      }
-      return next
-    })
-  }
-
   const saveStatusPill = (
     <span
       key={`status-${savePulse}`}
@@ -684,14 +662,14 @@ export function SheetPage() {
       <div className="relative min-h-screen tall:h-[calc(100vh-var(--api-banner-h,0px))] tall:overflow-hidden bg-[#120822] text-[#F3EADB] flex flex-col print:hidden">
         <SuburbanNightBackdrop variant="sheet" />
 
-        {/* Barra de Topo Compacta */}
-        <header className="relative max-lg:sticky max-lg:top-0 z-30 shrink-0 h-12 border-b-2 border-[#11081F] bg-[#26153F]/95 px-3 sm:px-5 flex items-center justify-between gap-2">
+        {/* Barra de Topo Flutuante Arredondada */}
+        <header className="kob-nav-pill relative max-lg:sticky max-lg:top-2.5 z-30 shrink-0 mt-2.5 mx-auto w-[calc(100%-1.5rem)] max-w-[1416px] h-12 pl-1.5 pr-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleBackToList}
               aria-label="Voltar para Meu anuário"
-              className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+              className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Meu anuário</span>
@@ -717,7 +695,7 @@ export function SheetPage() {
                 disabled={saveStatus === 'saving'}
                 onClick={() => void handleSave()}
                 title="Salvar ficha (Ctrl+S)"
-                className="inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1 rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 {saveStatus === 'saving' ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -735,7 +713,7 @@ export function SheetPage() {
                 aria-expanded={exportOpen}
                 aria-haspopup="menu"
                 onClick={() => setExportOpen((prev) => !prev)}
-                className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+                className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
               >
                 <Download className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
                 <span className="hidden sm:inline">Exportar</span>
@@ -841,7 +819,7 @@ export function SheetPage() {
         )}
 
         {/* Duas Zonas Principais (60% Ficha Principal | 40% Painel de Abas) */}
-        <main className="relative flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 py-2.5 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-2.5 grid grid-cols-1 xl:grid-cols-[1.46fr_1fr] gap-3">
+        <main className="relative flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 pt-2 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-2.5 grid grid-cols-1 xl:grid-cols-[1.46fr_1fr] gap-3">
           {/* ZONA ESQUERDA (~60%): Identidade → Atributos → Tokens & Bike → Pontos Fortes */}
           {showLeftZone && (
           <div
@@ -908,7 +886,7 @@ export function SheetPage() {
 
                 {/* Campos de Identidade sem cara de formulário */}
                 <div className="flex-1 min-w-0 w-full space-y-3 tall:space-y-2">
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-2.5">
                     <div className="flex-1 min-w-0">
                       <label
                         htmlFor="identity-name"
@@ -929,12 +907,38 @@ export function SheetPage() {
                         className="kob-ink-field w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-[#17111F]"
                       />
                     </div>
-                    <span
-                      className="hidden sm:inline-block font-brush text-xl text-[#E5348B] -rotate-3 shrink-0 pt-1"
-                      aria-hidden="true"
-                    >
-                      2ª Edição
-                    </span>
+                    {selectedAgeGroup && (
+                      <div className="sm:max-w-[230px] sm:shrink-0 flex sm:justify-end">
+                        {ageBonusLocked ? (
+                          <span
+                            data-testid="age-bonus-status"
+                            title={ageBonusText}
+                            className="min-h-[24px] tall:min-h-[22px] max-w-full min-w-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold leading-tight text-[#0F4D46] sm:text-right"
+                          >
+                            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                              <path
+                                d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                              />
+                            </svg>
+                            <span className="min-w-0 break-words">{ageBonusText}</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="age-bonus-apply"
+                            title={ageBonusText}
+                            onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
+                            className="min-h-[32px] tall:min-h-[26px] max-w-full px-2.5 py-1 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold leading-tight text-[#17111F] sm:text-right cursor-pointer"
+                          >
+                            Aplicar bônus ({selectedAgeGroup.label})
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Linha com Tropo, Idade e Faixa: rótulos na mesma linha de base, Idade e Faixa em par de caixas */}
@@ -1076,52 +1080,16 @@ export function SheetPage() {
                         type="button"
                         data-testid="consent-open"
                         aria-label="Editar consentimento"
+                        title="Editar consentimento"
                         onClick={() => {
                           setConsentAdjusted(null)
                           setConsentOpen(true)
                         }}
-                        className={`min-h-[30px] tall:min-h-[28px] inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border-2 border-[#17111F] text-xs font-bold cursor-pointer shrink-0 shadow-[2px_2px_0_#17111F] ${
-                          consentHasAny
-                            ? 'bg-[#E5348B] text-[#FFFDF7]'
-                            : 'bg-[#FAF5EC] hover:bg-[#EAE0CE] text-[#17111F]'
-                        }`}
+                        className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                       >
-                        <span>Editar</span>
+                        <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-
-                    {selectedAgeGroup && (
-                      <div className="mt-1 tall:mt-0.5 flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-                        {ageBonusLocked ? (
-                          <span
-                            data-testid="age-bonus-status"
-                            title={ageBonusText}
-                            className="min-h-[24px] tall:min-h-[22px] max-w-full min-w-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold text-[#0F4D46]"
-                          >
-                            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
-                              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
-                              <path
-                                d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.6"
-                              />
-                            </svg>
-                            <span className="min-w-0 break-words">{ageBonusText}</span>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            data-testid="age-bonus-apply"
-                            title={ageBonusText}
-                            onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
-                            className="min-h-[32px] tall:min-h-[26px] px-2.5 py-0.5 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold text-[#17111F] cursor-pointer"
-                          >
-                            Aplicar bônus ({selectedAgeGroup.label})
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </div>
                   {consentAdjusted && (
                     <p
@@ -1148,8 +1116,9 @@ export function SheetPage() {
               <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2">
                 {ATTRIBUTE_ORDER.map((attrId) => {
                   const attr = state.data.attributes[attrId]
+                  const penalty = penalties[attrId]
+                  const effectiveBonus = attr.bonus - penalty
                   const isDup = duplicateDice.has(attrId)
-                  const bonusText = attr.bonus > 0 ? `+${attr.bonus}` : `${attr.bonus}`
                   return (
                     <div
                       key={attrId}
@@ -1184,8 +1153,8 @@ export function SheetPage() {
                         onOpen={() => setPickerAttr(attrId)}
                       />
 
-                      {/* Bônus com botões - / + e selo attr-{id}-bonus */}
-                      <div className="w-full mt-1 tall:mt-0.5 flex items-center justify-center gap-0.5 sm:gap-1.5">
+                      {/* Bônus com botões - / + (alteram a base) e total efetivo com ferimentos */}
+                      <div className="w-full mt-1 tall:mt-0.5 flex items-center justify-center gap-0.5 sm:gap-1">
                         <button
                           type="button"
                           aria-label={`Diminuir bônus de ${ATTRIBUTE_LABELS[attrId]}`}
@@ -1201,7 +1170,12 @@ export function SheetPage() {
                         >
                           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
-                        <AttrBonus attrId={attrId} bonus={attr.bonus} text={bonusText} />
+                        <AttrBonus
+                          attrId={attrId}
+                          baseBonus={attr.bonus}
+                          penalty={penalty}
+                          effective={effectiveBonus}
+                        />
                         <button
                           type="button"
                           aria-label={`Aumentar bônus de ${ATTRIBUTE_LABELS[attrId]}`}
@@ -1224,9 +1198,9 @@ export function SheetPage() {
               </div>
             </section>
 
-            {/* 3. TOKENS (FARÓIS >=60px em 1440) & BICICLETA BMX LADO A LADO */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(380px,0.92fr)_minmax(0,1.08fr)] gap-2.5 items-start">
-              {/* Bloco de Tokens: altura própria, não acompanha a bicicleta */}
+            {/* 3. TOKENS (FARÓIS >=60px em 1440) & FERIMENTOS LADO A LADO */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(380px,0.92fr)_minmax(0,1.08fr)] gap-2.5 items-start lg:items-stretch">
+              {/* Bloco de Tokens */}
               <section
                 title="Fichas de Adversidade (FA)"
                 aria-label="Fichas de Adversidade (FA)"
@@ -1238,7 +1212,10 @@ export function SheetPage() {
                     <span className="font-display text-xl uppercase tracking-wider text-[#17111F] leading-none shrink-0">
                       TOKEN
                     </span>
-                    <span data-testid="token-subtitle" className="text-xs font-semibold text-[#5E4E70] leading-none truncate">
+                    <span
+                      data-testid="token-subtitle"
+                      className="font-brush text-[19px] font-normal text-[#E5348B] leading-none truncate"
+                    >
                       Ficha de Adversidade
                     </span>
                   </div>
@@ -1264,130 +1241,13 @@ export function SheetPage() {
                 </div>
               </section>
 
-              {/* Bloco da Bicicleta BMX */}
-              <section
-                data-expanded={bikeExpanded ? 'true' : 'false'}
-                className={`rounded-xl px-3 py-2.5 border-[2.5px] transition-colors flex flex-col min-w-0 ${
-                  state.data.bike.damaged
-                    ? 'bg-[#FDECEB] text-[#17111F] border-[#B8282E] shadow-[4px_4px_0_#7A181D]'
-                    : 'kob-paper-sheet'
-                }`}
-              >
-                <div className="flex items-center gap-1.5 sm:gap-2 mb-1 shrink-0 min-w-0">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <BikeBlockIcon damaged={state.data.bike.damaged} className="w-9 h-7 shrink-0" />
-                    <span className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none truncate">
-                      Bicicleta
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-testid="bike-info"
-                    aria-haspopup="dialog"
-                    aria-label="Informações da bicicleta: efeito de cor e melhoria"
-                    title="Efeito mecânico da cor e da melhoria"
-                    onClick={() => {
-                      setBikeInfoFocus(null)
-                      setBikeInfoOpen(true)
-                    }}
-                    className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F] cursor-pointer shrink-0 shadow-[2px_2px_0_#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
-                  >
-                    <Info className="w-4 h-4" aria-hidden="true" />
-                  </button>
-
-                  <div className="ml-auto flex items-center gap-1.5 shrink-0">
-                    <label className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 text-xs font-bold cursor-pointer select-none">
-                      <input
-                        data-testid="bike-damaged"
-                        type="checkbox"
-                        checked={state.data.bike.damaged}
-                        onChange={(e) =>
-                          dispatch({
-                            type: 'UPDATE_BIKE',
-                            patch: { damaged: e.target.checked },
-                          })
-                        }
-                        className="w-4 h-4 accent-[#B8282E]"
-                      />
-                      <span className={state.data.bike.damaged ? 'text-[#B8282E]' : 'text-[#4A3B5C]'}>
-                        Danificada
-                      </span>
-                    </label>
-
-                    <button
-                      type="button"
-                      data-testid="bike-description-toggle"
-                      aria-expanded={bikeExpanded}
-                      aria-label={bikeExpanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
-                      title={bikeExpanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={handleToggleBikeCard}
-                      className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
-                    >
-                      <ChevronDown
-                        className={`w-4 h-4 kob-chevron ${bikeExpanded ? 'rotate-180' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 shrink-0 min-w-0">
-                  <BikePicker
-                    kind="color"
-                    label="Cor"
-                    emptyLabel="Escolher cor"
-                    value={state.data.bike.color}
-                    effect={state.data.bike.color_effect}
-                    offList={bikeColorOffList}
-                    accent="text-[#B51766]"
-                    expanded={bikeExpanded}
-                    onOpen={() => setBikeInfoFocus('color')}
-                    onClear={() => dispatch({ type: 'UPDATE_BIKE', patch: { color: '', color_effect: '' } })}
-                  />
-                  <BikePicker
-                    kind="upgrade"
-                    label="Melhoria"
-                    emptyLabel="Escolher melhoria"
-                    value={state.data.bike.upgrade}
-                    effect={state.data.bike.upgrade_effect}
-                    offList={bikeUpgradeOffList}
-                    accent="text-[#166960]"
-                    expanded={bikeExpanded}
-                    onOpen={() => setBikeInfoFocus('upgrade')}
-                    onClear={() => dispatch({ type: 'UPDATE_BIKE', patch: { upgrade: '', upgrade_effect: '' } })}
-                  />
-                </div>
-
-                <div className="mt-1.5 min-w-0">
-                  <BikeDescription
-                    value={state.data.bike.description}
-                    onValueChange={(v) => dispatch({ type: 'UPDATE_BIKE', patch: { description: v } })}
-                    expanded={bikeExpanded}
-                    focused={bikeDescFocused}
-                    onFocusedChange={setBikeDescFocused}
-                    fieldRef={bikeDescRef}
-                  />
-                </div>
-
-                {state.data.bike.damaged && (
-                  <AutoTextarea
-                    singleLine
-                    maxLength={300}
-                    aria-label="O que está quebrado na bicicleta"
-                    value={state.data.bike.damage_notes}
-                    onValueChange={(v) =>
-                      dispatch({
-                        type: 'UPDATE_BIKE',
-                        patch: { damage_notes: v },
-                      })
-                    }
-                    placeholder="O que quebrou? (ex: corrente solta, aro torto)"
-                    className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-[#FFFDF7] px-2 py-1 text-[15px] font-medium text-[#7A181D] placeholder:text-[#B86E72] focus:outline-none"
-                  />
-                )}
-              </section>
+              {/* Bloco de Ferimentos */}
+              <InjuriesCard
+                injuries={state.data.injuries}
+                onAdd={() => setInjuryModal({ open: true, editing: null })}
+                onEdit={(injury) => setInjuryModal({ open: true, editing: injury })}
+                onRemove={(injuryId) => dispatch({ type: 'REMOVE_INJURY', id: injuryId })}
+              />
             </div>
 
             {/* 4. PONTOS FORTES (Cartões de leitura editáveis no lugar, rolagem interna) */}
@@ -1529,9 +1389,15 @@ export function SheetPage() {
                   {panelTab === 'details' && (
                     <DetailsTab
                       details={state.data.details}
+                      bike={state.data.bike}
+                      bikeColors={presets?.bike_colors ?? []}
+                      bikeUpgrades={presets?.bike_upgrades ?? []}
+                      draftSections={presets?.draft_sections ?? []}
+                      presetsLoaded={Boolean(presets)}
                       questionPresets={presets?.questions ?? []}
                       archetypes={presets?.archetypes ?? []}
                       archetypeName={state.data.identity.archetype}
+                      onUpdateBike={(patch) => dispatch({ type: 'UPDATE_BIKE', patch })}
                       onChange={(patch) => dispatch({ type: 'UPDATE_DETAILS', patch })}
                       onAddQuestion={(question) => dispatch({ type: 'ADD_QUESTION', question })}
                       onUpdateQuestion={(qid, patch) =>
@@ -1721,18 +1587,28 @@ export function SheetPage() {
         />
       )}
 
-      {/* Informações da bicicleta (efeito mecânico) */}
-      {(bikeInfoOpen || bikeInfoFocus !== null) && (
-        <BikeInfoPanel
-          focus={bikeInfoFocus}
-          bike={state.data.bike}
-          colors={presets?.bike_colors ?? []}
-          upgrades={presets?.bike_upgrades ?? []}
-          draftSections={presets?.draft_sections ?? []}
-          onChange={(patch) => dispatch({ type: 'UPDATE_BIKE', patch })}
-          onClose={() => {
-            setBikeInfoOpen(false)
-            setBikeInfoFocus(null)
+      {/* Diálogo de ferimento (adicionar ou editar) */}
+      {injuryModal.open && (
+        <InjuryDialog
+          initial={injuryModal.editing}
+          onClose={() => setInjuryModal({ open: false, editing: null })}
+          onSave={(draft) => {
+            if (injuryModal.editing) {
+              dispatch({
+                type: 'UPDATE_INJURY',
+                id: injuryModal.editing.id,
+                patch: draft,
+              })
+            } else {
+              dispatch({
+                type: 'ADD_INJURY',
+                injury: {
+                  id: crypto.randomUUID(),
+                  ...draft,
+                },
+              })
+            }
+            setInjuryModal({ open: false, editing: null })
           }}
         />
       )}
@@ -1822,101 +1698,53 @@ function AttrDieButton({
   )
 }
 
-/** Seletor fixo da bicicleta: mostra a escolha (ou o convite) e abre o painel; o X remove. */
-function BikePicker({
-  kind,
-  label,
-  emptyLabel,
-  value,
-  effect,
-  offList,
-  accent,
-  expanded,
-  onOpen,
-  onClear,
+/** Selo do modificador efetivo do atributo: dá um pulso quando muda e mostra penalidade de ferimentos. */
+function AttrBonus({
+  attrId,
+  baseBonus,
+  penalty,
+  effective,
 }: {
-  kind: 'color' | 'upgrade'
-  label: string
-  emptyLabel: string
-  value: string
-  effect: string
-  offList: boolean
-  accent: string
-  expanded: boolean
-  onOpen: () => void
-  onClear: () => void
+  attrId: AttributeId
+  baseBonus: number
+  penalty: number
+  effective: number
 }) {
-  const has = value.trim().length > 0
-  // "{apelido}: {efeito}": o apelido fica em destaque; texto antigo sem apelido vira "Efeito:".
-  const sep = effect.indexOf(": ")
-  const effectHead = sep > 0 && sep <= 24 ? effect.slice(0, sep + 1) : "Efeito:"
-  const effectRest = sep > 0 && sep <= 24 ? effect.slice(sep + 2) : effect
-  return (
-    <div className="min-w-0">
-      <span className="block text-xs font-bold text-[#5E4E70]">{label}</span>
-      <div className="flex items-stretch gap-1">
-        <button
-          type="button"
-          data-testid={`bike-${kind}`}
-          data-empty={has ? 'false' : 'true'}
-          aria-haspopup="dialog"
-          aria-label={has ? `${label}: ${value.trim()}. Trocar` : emptyLabel}
-          title={has ? value.trim() : emptyLabel}
-          onClick={onOpen}
-          className={`kob-ink-field flex-1 min-w-0 min-h-[30px] inline-flex items-center justify-between gap-1 px-1.5 py-0.5 text-left text-[15px] leading-tight cursor-pointer ${
-            has ? 'font-semibold text-[#17111F]' : 'font-normal text-[#6E5D80]'
-          }`}
-        >
-          <span className={expanded ? 'min-w-0 break-words whitespace-normal' : 'min-w-0 truncate'}>
-            {has ? value.trim() : emptyLabel}
-          </span>
-          <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
-        </button>
-        {has && (
-          <button
-            type="button"
-            data-testid={`bike-${kind}-clear`}
-            aria-label={`Remover ${label.toLowerCase()}`}
-            title={`Remover ${label.toLowerCase()}`}
-            onClick={onClear}
-            className="h-[30px] w-[30px] shrink-0 self-start inline-flex items-center justify-center rounded-md border border-[#17111F]/40 bg-[#EAE0CE] hover:bg-[#F2C230] text-[#17111F] cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      {offList && has && (
-        <span className="mt-0.5 ml-1.5 inline-block rounded border border-dashed border-[#8A4F08] px-1 text-[12px] font-bold leading-4 text-[#8A4F08]">
-          fora da lista
-        </span>
-      )}
-      {effect.trim() && (
-        <p
-          data-testid={`bike-${kind}-effect-line`}
-          title={effect}
-          className={`mt-0.5 px-1.5 text-[13px] leading-snug text-[#322640] ${
-            expanded ? 'break-words' : 'line-clamp-2'
-          }`}
-        >
-          <strong className={accent}>{effectHead}</strong> {effectRest}
-        </p>
-      )}
-    </div>
-  )
-}
+  const bump = useBump(`${effective}:${penalty}`)
+  const effectiveText = effective > 0 ? `+${effective}` : `${effective}`
+  const baseText = baseBonus > 0 ? `+${baseBonus}` : `${baseBonus}`
+  const hasPenalty = penalty > 0
+  const injuryTitle = `Base ${baseText}, ferimentos −${penalty}`
 
-/** Selo do bônus do atributo: dá um pulso quando o valor muda. */
-function AttrBonus({ attrId, bonus, text }: { attrId: AttributeId; bonus: number; text: string }) {
-  const bump = useBump(bonus)
   return (
     <span
       key={bump}
       data-testid={`attr-${attrId}-bonus`}
-      className={`min-w-[28px] sm:min-w-[30px] text-center text-[15px] font-bold px-1 sm:px-1.5 py-0.5 rounded ${bump > 0 ? 'kob-bump' : ''} ${
-        bonus !== 0 ? 'bg-[#F2C230] text-[#17111F] border border-[#17111F]' : 'text-[#4A3B5C]'
+      title={hasPenalty ? injuryTitle : undefined}
+      className={`min-w-[28px] sm:min-w-[30px] inline-flex items-center justify-center gap-0.5 text-center text-[15px] font-bold px-1 sm:px-1.5 py-0.5 rounded ${
+        bump > 0 ? 'kob-bump' : ''
+      } ${
+        hasPenalty
+          ? 'bg-[#FDECEB] text-[#B8282E] border border-[#B8282E]'
+          : effective !== 0
+            ? 'bg-[#F2C230] text-[#17111F] border border-[#17111F]'
+            : 'text-[#4A3B5C]'
       }`}
     >
-      {text}
+      <span data-testid={`attr-total-${attrId}`} data-value={String(effective)}>
+        {effectiveText}
+      </span>
+      {hasPenalty && (
+        <span
+          data-testid={`attr-injury-${attrId}`}
+          data-value={String(-penalty)}
+          title={injuryTitle}
+          aria-label={injuryTitle}
+          className="inline-flex items-center text-[#B8282E] shrink-0"
+        >
+          <Bandage className="w-3.5 h-3.5" aria-hidden="true" />
+        </span>
+      )}
     </span>
   )
 }

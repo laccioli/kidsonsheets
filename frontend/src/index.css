@@ -347,6 +347,12 @@ input[list]::-webkit-calendar-picker-indicator {
   margin-inline: auto;
 }
 
+@media (min-width: 1024px) {
+  .kob-logo[data-size='hero'] .kob-logo-img {
+    width: min(94%, 440px);
+  }
+}
+
 .kob-logo[data-size='nav'] .kob-logo-img {
   width: auto;
   height: 36px;
@@ -953,10 +959,53 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
   height: 0;
 }
 
+/* Variante compacta para campos baixos de uma linha (Detalhes): mesmas cores e borda de 2px, sem ranhuras. */
+.kob-scroll-compact::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.kob-scroll-compact::-webkit-scrollbar-track {
+  border-radius: 5px;
+}
+
+.kob-scroll-compact::-webkit-scrollbar-thumb {
+  min-height: 14px;
+  min-width: 14px;
+  background-image: none;
+  border: 2px solid var(--kob-sb-ink);
+  border-radius: 5px;
+  box-shadow: none;
+}
+
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: auto;
     scrollbar-color: var(--kob-sb-thumb) var(--kob-sb-track);
+  }
+
+  .kob-scroll-compact {
+    scrollbar-width: thin;
+  }
+}
+
+/* ============================================================
+   Barra de topo em pilula de vidro fosco (ficha e anuario).
+   Mesma receita da barra do portfolio, com o roxo da casa no lugar do cinza.
+   ============================================================ */
+.kob-nav-pill {
+  background: rgba(38, 21, 63, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Sem suporte a desfoque de fundo: fundo quase opaco, para o texto nao perder contraste. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kob-nav-pill {
+    background: rgba(38, 21, 63, 0.94);
   }
 }
 
