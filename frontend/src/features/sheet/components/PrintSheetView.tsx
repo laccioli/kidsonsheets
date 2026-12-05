@@ -129,9 +129,8 @@ export function PrintSheetView({
           </h1>
           <p className="text-xs text-neutral-800">
             <strong>Tropo:</strong> {data.identity.archetype || '—'} ·{' '}
-            <strong>Idade:</strong> {data.identity.age ?? '—'}{' '}
-            {data.identity.age_group ? `(${AGE_GROUP_LABELS[data.identity.age_group]})` : ''} ·{' '}
-            <strong>Pronomes:</strong> {data.identity.pronouns || '—'}
+            <strong>Idade:</strong> {data.identity.age ?? '—'}
+            {data.identity.age_group ? ` (${AGE_GROUP_LABELS[data.identity.age_group]})` : ''}
           </p>
           <p className="text-xs text-neutral-800">
             <strong>Consentimento (Intimidade):</strong> {consentSummary}

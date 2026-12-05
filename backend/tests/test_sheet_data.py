@@ -255,8 +255,20 @@ def test_tokens_ida_e_volta(client):
     assert ok(client, set_path(blank_data(), "tokens", tokens))["data"]["tokens"] == tokens
 
 
-def test_ficha_em_branco_tem_cinco_tokens_apagados():
-    assert blank_data()["tokens"] == [False] * 5
+def test_ficha_em_branco_comeca_com_tres_tokens_acesos():
+    assert blank_data()["tokens"] == [True, True, True, False, False]
+
+
+def test_ficha_criada_sem_data_comeca_com_tres_tokens(client):
+    criada = client.post("/api/sheets", json={})
+    assert criada.status_code == 201
+    assert criada.json()["data"]["tokens"] == [True, True, True, False, False]
+
+
+def test_tokens_apagados_continuam_apagados_ao_salvar(client):
+    # A regra dos 3 tokens vale só para a ficha nova: quem apagou todos continua com todos apagados.
+    apagados = [False] * 5
+    assert ok(client, set_path(blank_data(), "tokens", apagados))["data"]["tokens"] == apagados
 
 
 @pytest.mark.parametrize("die", ["d4", "d6", "d8", "d10", "d12", "d20", None])

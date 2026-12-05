@@ -19,7 +19,7 @@ html,
 body {
   font-family: var(--font-sans);
   font-size: 16px;
-  background-color: #1b0f2e;
+  background-color: #120822;
   color: #f3eadb;
   margin: 0;
   padding: 0;
@@ -198,19 +198,7 @@ input[list]::-webkit-calendar-picker-indicator {
   --nb-below: 15px;
 }
 
-/* Titulos grandes (H1, H2) sobre a pauta: fundo solido da cor do papel, do tamanho do texto, com pequeno respiro lateral.
-   Cobre todas as linhas da pauta atras do bloco (o traco do meio e o de baixo), sem mexer na altura (multipla do passo)
-   e sem tocar na margem rosa (o respiro entra para dentro do recuo da folha, que tem 36px). */
-.kob-tiptap-prose h1,
-.kob-tiptap-prose h2 {
-  width: fit-content;
-  max-width: calc(100% + 6px);
-  margin-left: -6px;
-  padding-left: 6px;
-  padding-right: 6px;
-  background-color: var(--nb-paper);
-  border-radius: 3px;
-}
+/* Nenhum texto do caderno tem fundo, nem titulo: a pauta aparece atras de tudo. */
 
 /* Selecao do editor mantida visivel enquanto um campo da barra (tamanho, hex, fonte) tem o foco */
 .kob-tiptap-prose .kob-sel-keep {
@@ -315,124 +303,69 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 
 /* ============================================================
-   Fundo da noite em camadas (login, anuário e ficha): só CSS e SVG simples, sem imagem
+   Fundo da noite (login, anuário e ficha): exclusivamente CSS puro, sem SVG.
+   Para usar uma imagem de fundo personalizada, coloque o arquivo em
+   `frontend/public/assets/bg.jpg` e troque `--kob-bg-image: none;` por
+   `--kob-bg-image: url('/assets/bg.jpg');`.
    ============================================================ */
 .kob-bg-night {
+  --kob-bg-image: none;
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-  background-color: #0d061a;
-  /* Céu: índigo profundo no alto, brilho crepuscular magenta/violeta no horizonte. */
+  background-color: #120822;
   background-image:
-    radial-gradient(ellipse 90% 48% at 50% 88%, rgba(229, 52, 139, 0.14) 0%, rgba(122, 44, 160, 0.14) 36%, rgba(74, 25, 104, 0) 72%),
-    linear-gradient(180deg, #0d061a 0%, #150a29 28%, #220e3b 52%, #3a1558 68%, #4a1968 80%);
-}
-
-.kob-bg-stars {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 58%;
-  display: block;
-}
-
-/* Halo difuso no horizonte: luzes de uma cidade pequena ao longe, na neblina. */
-.kob-bg-haze {
-  position: absolute;
-  left: 50%;
-  bottom: 13vh;
-  width: min(1280px, 130vw);
-  height: 26vh;
-  translate: -50% 0;
-  background: radial-gradient(ellipse 50% 50% at 50% 72%, rgba(255, 142, 196, 0.22) 0%, rgba(193, 92, 214, 0.11) 40%, rgba(74, 25, 104, 0) 74%);
-}
-
-/* Colinas e copas de pinheiro: ocupam só a base da tela, atrás dos cartões. */
-.kob-bg-ridge {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 21vh;
-  min-height: 108px;
-  display: block;
-}
-
-/* Granulação de filme, quase imperceptível. */
-.kob-bg-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 240px 240px;
-}
-
-/* Na ficha os cartões cobrem quase tudo: o fundo fica um tom mais escuro para não competir. */
-.kob-bg-night[data-variant='sheet']::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(13, 6, 26, 0.38);
+    var(--kob-bg-image),
+    repeating-radial-gradient(circle at 18% 32%, rgba(255, 253, 247, 0.018) 0 1px, transparent 1px 4px),
+    repeating-radial-gradient(circle at 76% 68%, rgba(229, 52, 139, 0.016) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #120822 0%, #241042 55%, #160929 100%);
+  background-size: cover, 7px 7px, 11px 11px, 100% 100%;
+  background-position: center, 0 0, 3px 4px, center;
+  background-repeat: no-repeat, repeat, repeat, no-repeat;
 }
 
 /* ============================================================
-   Logo "Kids on Sheets": KIDS ON condensado, SHEETS com contorno e sombra retrô
+   Logo "Kids on Sheets": imagem SVG branca (letras do logotipo de Kids on Bikes).
+   hero = empilhada, no login; nav = em uma linha, na barra do anuário.
    ============================================================ */
 .kob-logo {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: var(--font-display);
-  font-weight: 900;
-  text-transform: uppercase;
-  line-height: 0.84;
-  rotate: -2deg;
+  display: block;
+  margin: 0;
+  line-height: 0;
 }
 
-.kob-logo-top {
-  font-size: clamp(1.9rem, 8.4vw, 2.75rem);
-  letter-spacing: 0.2em;
-  margin-right: -0.2em;
-  color: #fffdf7;
-  text-shadow: 2px 3px 0 #11081f;
+.kob-logo-img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  user-select: none;
 }
 
-.kob-logo-main {
-  font-size: clamp(4.4rem, 20vw, 6.5rem);
-  letter-spacing: 0.035em;
-  color: #f2c230;
-  -webkit-text-stroke: 0.05em #11081f;
-  paint-order: stroke fill;
+.kob-logo[data-size='hero'] .kob-logo-img {
+  width: min(88%, 372px);
+  margin-inline: auto;
+}
+
+.kob-logo[data-size='nav'] .kob-logo-img {
+  width: auto;
+  height: 36px;
+}
+
+@media (max-width: 420px) {
+  .kob-logo[data-size='nav'] .kob-logo-img {
+    height: 30px;
+  }
+}
+
+/* Subtítulo manuscrito rosa-magenta vibrante com brilho suave */
+.kob-logo-subtitle {
+  color: #ff47a3;
   text-shadow:
-    0.04em 0.04em 0 #e5348b,
-    0.08em 0.08em 0 #11081f;
-}
-
-.kob-logo[data-size='nav'] {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 0.4rem;
-  line-height: 1;
-  rotate: none;
-  white-space: nowrap;
-}
-
-.kob-logo[data-size='nav'] .kob-logo-top {
-  font-size: 1.05rem;
-  letter-spacing: 0.14em;
-  margin-right: 0;
-  text-shadow: 1px 2px 0 #11081f;
-}
-
-.kob-logo[data-size='nav'] .kob-logo-main {
-  font-size: 1.65rem;
-  letter-spacing: 0.04em;
-  -webkit-text-stroke: 3px #11081f;
-  text-shadow: 2px 2px 0 #e5348b;
+    0 1.5px 0 #120822,
+    0 2.5px 0 #120822,
+    0 0 14px rgba(229, 52, 139, 0.72),
+    0 0 28px rgba(229, 52, 139, 0.34);
 }
 
 /* ============================================================
@@ -835,7 +768,16 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
   }
 }
 
-/* Idade: botões de menos e mais ao lado do campo */
+/* Par de caixas da Identidade (Idade e Faixa): mesma altura, borda e fundo sobre o papel */
+.kob-identity-box {
+  height: 38px;
+  border-radius: 8px;
+  border: 2px solid #17111f;
+  background-color: #faf5ec;
+  box-shadow: 2px 2px 0 rgba(23, 17, 31, 0.22);
+}
+
+/* Idade: botões de menos e mais dentro da caixa da idade (>=32px desktop, >=44px mobile) */
 .kob-age-step {
   display: inline-flex;
   align-items: center;
@@ -843,8 +785,8 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: 6px;
-  border: 1px solid #17111f;
+  border-radius: 5px;
+  border: 1.5px solid #17111f;
   background: #eae0ce;
   color: #17111f;
   cursor: pointer;
@@ -861,20 +803,42 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
 }
 
 @media screen and (max-width: 1023px) {
+  .kob-identity-box {
+    height: 50px;
+  }
+
   .kob-age-step {
     width: 44px;
     height: 44px;
   }
 }
 
-/* Campo travado (faixa que segue a idade) */
-.kob-locked-field:disabled {
-  background-color: rgba(23, 17, 31, 0.07);
-  border-bottom-style: solid;
-  border-bottom-color: rgba(23, 17, 31, 0.2);
-  color: #3a2d4a;
-  opacity: 1;
-  cursor: not-allowed;
+/* Tremor horizontal curto (250 ms, 3px → 2px → 0) ao mudar de faixa pela idade */
+@keyframes kob-age-shake {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-age-shake {
+    animation: kob-age-shake 250ms ease-out;
+  }
 }
 
 /* Descrição da bike: altura recolhe e expande em até 200 ms */
@@ -895,13 +859,21 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
 
 
 /* ============================================================
-   Barras de rolagem no estilo da ficha (globais)
-   Fundo roxo escuro: polegar claro/violeta. Cartoes claros (papel): polegar violeta escuro.
+   Barras de rolagem com a cara dos botoes da ficha (globais: pagina, cartoes, abas, caderno, menus, dialogos)
+   Sobre papel: trilho creme com borda de tinta e polegar amarelo com borda de tinta e tres ranhuras;
+   roxo ao arrastar. Sobre o fundo escuro da pagina: polegar roxo, amarelo ao arrastar.
+   Chrome, Edge e Safari usam ::-webkit-scrollbar. scrollbar-color fica so para quem nao tem essas regras
+   (Firefox): no Chrome 121+ ela, quando definida, faz o navegador ignorar ::-webkit-scrollbar.
    ============================================================ */
 :root {
-  --kob-sb-thumb: rgba(196, 168, 240, 0.5);
-  --kob-sb-thumb-hover: rgba(221, 200, 252, 0.85);
-  --kob-sb-track: rgba(255, 255, 255, 0.06);
+  --kob-sb-size: 14px;
+  --kob-sb-ink: #11081f;
+  --kob-sb-track: rgba(255, 255, 255, 0.07);
+  --kob-sb-thumb: #6b3fa0;
+  --kob-sb-thumb-hover: #8a52cc;
+  --kob-sb-thumb-active: #f2c230;
+  --kob-sb-grip: rgba(243, 234, 219, 0.75);
+  --kob-sb-shine: rgba(255, 255, 255, 0.22);
 }
 
 .kob-paper-sheet,
@@ -912,40 +884,80 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
 [class*='bg-[#FAF5EC]'],
 [class*='bg-[#FFFDF7]'],
 [class*='bg-[#EAE0CE]'] {
-  --kob-sb-thumb: rgba(86, 52, 130, 0.5);
-  --kob-sb-thumb-hover: rgba(86, 52, 130, 0.82);
-  --kob-sb-track: rgba(23, 17, 31, 0.07);
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--kob-sb-thumb) var(--kob-sb-track);
+  --kob-sb-ink: #17111f;
+  --kob-sb-track: #eae0ce;
+  --kob-sb-thumb: #f2c230;
+  --kob-sb-thumb-hover: #f7cf52;
+  --kob-sb-thumb-active: #6b3fa0;
+  --kob-sb-grip: rgba(23, 17, 31, 0.7);
+  --kob-sb-shine: rgba(255, 255, 255, 0.5);
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: var(--kob-sb-size);
+  height: var(--kob-sb-size);
+  background: transparent;
 }
 
 *::-webkit-scrollbar-track {
-  background: var(--kob-sb-track);
-  border-radius: 999px;
+  background-color: var(--kob-sb-track);
+  border: 2px solid var(--kob-sb-ink);
+  border-radius: 8px;
 }
 
+/* Polegar: bloco chapado com borda de tinta, brilho no canto e tres ranhuras no meio, como um botao da ficha. */
 *::-webkit-scrollbar-thumb {
-  background: var(--kob-sb-thumb);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+  min-height: 40px;
+  min-width: 40px;
+  background-color: var(--kob-sb-thumb);
+  background-image:
+    linear-gradient(var(--kob-sb-grip), var(--kob-sb-grip)),
+    linear-gradient(var(--kob-sb-grip), var(--kob-sb-grip)),
+    linear-gradient(var(--kob-sb-grip), var(--kob-sb-grip));
+  background-repeat: no-repeat;
+  background-size: 6px 2px;
+  background-position:
+    center calc(50% - 5px),
+    center center,
+    center calc(50% + 5px);
+  border: 2px solid var(--kob-sb-ink);
+  border-radius: 7px;
+  box-shadow:
+    inset 2px 2px 0 var(--kob-sb-shine),
+    inset -2px -2px 0 rgba(17, 8, 31, 0.22);
+}
+
+*::-webkit-scrollbar-thumb:horizontal {
+  background-size: 2px 6px;
+  background-position:
+    calc(50% - 5px) center,
+    center center,
+    calc(50% + 5px) center;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--kob-sb-thumb-hover);
-  background-clip: content-box;
+  background-color: var(--kob-sb-thumb-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--kob-sb-thumb-active);
 }
 
 *::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: var(--kob-sb-thumb) var(--kob-sb-track);
+  }
 }
 
 /* ============================================================

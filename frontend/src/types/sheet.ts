@@ -187,7 +187,7 @@ export function createBlankSheetData(): SheetData {
       charm: { die: null, bonus: 0 },
       grit: { die: null, bonus: 0 },
     },
-    tokens: [false, false, false, false, false],
+    tokens: [true, true, true, false, false],
     strengths: [],
     bike: {
       color: '',

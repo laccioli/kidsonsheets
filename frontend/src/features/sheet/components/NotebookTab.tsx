@@ -109,19 +109,84 @@ const toolBtn = (active: boolean) =>
 const HEADING_SIZES: Record<number, number> = { 1: 44, 2: 32, 3: 22 }
 
 type PanelKind = 'text' | 'highlight' | 'size' | null
+type SavedRange = { from: number; to: number }
+type SavedRangeRef = { current: SavedRange | null }
 
-/** Campos de digitação mantêm o comportamento nativo do mouse; todo o resto da barra não pode tirar a seleção do editor. */
+/** Campos nativos (input, textarea, select) mantêm seu mousedown; todo o resto da barra impede perda de foco do editor. */
 function isTypingField(target: EventTarget | null): boolean {
   return target instanceof Element && !!target.closest('input, textarea, select')
+}
+
+/** Captura a seleção atual não vazia do ProseMirror antes que qualquer clique mude o foco. */
+function captureEditorSelection(editor: Editor, savedRef: SavedRangeRef) {
+  if (editor.isDestroyed) return
+  const { from, to, empty } = editor.state.selection
+  if (!empty) {
+    savedRef.current = { from, to }
+  }
+}
+
+/** Restaura foco + última seleção não vazia guardada se a atual estiver vazia ou o editor estiver sem foco. */
+function restoreEditorSelection(editor: Editor, savedRef: SavedRangeRef) {
+  if (editor.isDestroyed) return
+  const saved = savedRef.current
+  const docSize = editor.state.doc.content.size
+  let chain = editor.chain().focus()
+  if (saved && saved.from < saved.to && (editor.state.selection.empty || !editor.isFocused)) {
+    const from = Math.max(0, Math.min(saved.from, docSize))
+    const to = Math.max(from, Math.min(saved.to, docSize))
+    if (from < to) {
+      chain = chain.setTextSelection({ from, to })
+    }
+  }
+  chain.run()
+}
+
+/**
+ * Executa qualquer comando de formatação da barra restaurando antes a seleção guardada (`from`/`to`)
+ * caso o editor tenha perdido foco (ex: input de tamanho/hex, select de fonte) ou a seleção esteja vazia.
+ * Ao fim do comando, o trecho continua selecionado e atualizado em `savedRef`.
+ */
+function runToolbarCommand(
+  editor: Editor,
+  savedRef: SavedRangeRef,
+  apply: (chain: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>,
+  refocus = true,
+) {
+  if (editor.isDestroyed) return
+  const wasFocused = editor.isFocused
+  const selEmpty = editor.state.selection.empty
+  const saved = savedRef.current
+  const docSize = editor.state.doc.content.size
+
+  let chain = editor.chain()
+  if (refocus) {
+    chain = chain.focus()
+  }
+  if (saved && saved.from < saved.to && (selEmpty || !wasFocused)) {
+    const from = Math.max(0, Math.min(saved.from, docSize))
+    const to = Math.max(from, Math.min(saved.to, docSize))
+    if (from < to) {
+      chain = chain.setTextSelection({ from, to })
+    }
+  }
+  apply(chain).run()
+
+  const after = editor.state.selection
+  if (!after.empty) {
+    savedRef.current = { from: after.from, to: after.to }
+  }
 }
 
 /** Tamanho da fonte em px: campo numérico + lista de tamanhos prontos. Aplica à seleção (ou ao que for digitado em seguida). */
 function FontSizeControl({
   editor,
+  savedSelectionRef,
   open: menuOpen,
   onOpenChange,
 }: {
   editor: Editor
+  savedSelectionRef: SavedRangeRef
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -139,7 +204,10 @@ function FontSizeControl({
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMenuOpen(false)
     }
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
+      if (e.key === 'Escape') {
+        restoreEditorSelection(editor, savedSelectionRef)
+        setMenuOpen(false)
+      }
     }
     document.addEventListener('pointerdown', onDown, true)
     window.addEventListener('keydown', onKey)
@@ -147,12 +215,11 @@ function FontSizeControl({
       document.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('keydown', onKey)
     }
-  }, [menuOpen, setMenuOpen])
+  }, [editor, menuOpen, savedSelectionRef, setMenuOpen])
 
   const apply = (size: number, refocus: boolean) => {
     const clamped = clampFontSize(size)
-    const chain = refocus ? editor.chain().focus() : editor.chain()
-    chain.setNotebookFontSize(clamped).run()
+    runToolbarCommand(editor, savedSelectionRef, (chain) => chain.setNotebookFontSize(clamped), refocus)
     setDraft(null)
   }
 
@@ -185,6 +252,7 @@ function FontSizeControl({
             commitText(e.currentTarget.value, true)
           } else if (e.key === 'Escape') {
             setDraft(null)
+            restoreEditorSelection(editor, savedSelectionRef)
           }
         }}
         onBlur={(e) => {
@@ -199,6 +267,7 @@ function FontSizeControl({
         aria-expanded={menuOpen}
         aria-label="Tamanhos prontos (px)"
         title="Tamanhos prontos (px)"
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => setMenuOpen(!menuOpen)}
         className={`${toolBtn(menuOpen)} kob-nb-btn-narrow`}
       >
@@ -208,6 +277,7 @@ function FontSizeControl({
         <ul
           role="listbox"
           aria-label="Tamanhos prontos"
+          onMouseDown={(e) => e.preventDefault()}
           className="absolute left-0 top-full z-[45] mt-1 w-[7.5rem] max-h-[min(60vh,20rem)] overflow-y-auto rounded-lg border-[3px] border-[#17111F] bg-[#F3EADB] p-1 shadow-[4px_4px_0_#17111F] kob-pop-in"
         >
           {FONT_SIZE_PRESETS.map((size) => (
@@ -217,6 +287,7 @@ function FontSizeControl({
                 role="option"
                 aria-selected={current === size}
                 data-testid={`notebook-font-size-option-${size}`}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setMenuOpen(false)
                   apply(size, true)
@@ -237,6 +308,7 @@ function FontSizeControl({
 
 interface ColorPopoverProps {
   editor: Editor
+  savedSelectionRef: SavedRangeRef
   kind: 'text' | 'highlight'
   anchorRef: RefObject<HTMLElement | null>
   current: string
@@ -246,7 +318,16 @@ interface ColorPopoverProps {
 }
 
 /** Paleta compacta (estilo Word) presa ao botão, solta no body para nunca ser cortada pela área de rolagem. */
-function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClose }: ColorPopoverProps) {
+function ColorPopover({
+  editor,
+  savedSelectionRef,
+  kind,
+  anchorRef,
+  current,
+  onPick,
+  onNone,
+  onClose,
+}: ColorPopoverProps) {
   const popRef = useRef<HTMLDivElement | null>(null)
   const [more, setMore] = useState(false)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
@@ -294,12 +375,16 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
     const onDown = (e: Event) => {
       const t = e.target as Node
       if (popRef.current?.contains(t) || anchorRef.current?.contains(t)) return
+      // Se o clique foi fora do próprio editor (ex: fundo da ficha), restaura a seleção do editor ao fechar.
+      if (!editor.isDestroyed && !editor.view.dom.contains(t) && !isTypingField(e.target)) {
+        restoreEditorSelection(editor, savedSelectionRef)
+      }
       onClose()
     }
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
-      if (popRef.current?.contains(document.activeElement)) editor.chain().focus().run()
+      restoreEditorSelection(editor, savedSelectionRef)
       onClose()
     }
     document.addEventListener('pointerdown', onDown, true)
@@ -308,7 +393,14 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
       document.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [anchorRef, editor, onClose])
+  }, [anchorRef, editor, onClose, savedSelectionRef])
+
+  useEffect(
+    () => () => {
+      setKeepSelection(editor, false)
+    },
+    [editor],
+  )
 
   const currentUp = current.toUpperCase()
 
@@ -319,6 +411,16 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
       aria-label={title}
       data-testid="notebook-color-popover"
       data-target={kind}
+      onMouseDownCapture={() => captureEditorSelection(editor, savedSelectionRef)}
+      onMouseDown={(e) => {
+        if (!isTypingField(e.target)) e.preventDefault()
+      }}
+      onFocus={(e) => {
+        if (isTypingField(e.target)) setKeepSelection(editor, true, savedSelectionRef.current)
+      }}
+      onBlur={(e) => {
+        if (isTypingField(e.target)) setKeepSelection(editor, false)
+      }}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, maxHeight: maxH, visibility: pos ? 'visible' : 'hidden' }}
       className="fixed z-[60] w-max max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border-[3px] border-[#17111F] bg-[#F3EADB] p-2 shadow-[4px_4px_0_#17111F] kob-pop-in-soft"
     >
@@ -334,6 +436,7 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
               title={c.label}
               aria-label={c.label}
               aria-pressed={active}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => onPick(c.value)}
               className="kob-swatch-hit cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
             >
@@ -349,6 +452,7 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
         <button
           type="button"
           data-testid="notebook-color-none"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={onNone}
           className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
         >
@@ -358,6 +462,7 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
           type="button"
           data-testid="notebook-color-more"
           aria-expanded={more}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => setMore((v) => !v)}
           className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
         >
@@ -377,7 +482,7 @@ function ColorPopover({ editor, kind, anchorRef, current, onPick, onNone, onClos
   )
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({ editor, savedSelectionRef }: { editor: Editor; savedSelectionRef: SavedRangeRef }) {
   const [panel, setPanel] = useState<PanelKind>(null)
   const [lastText, setLastText] = useState(DEFAULT_TEXT_COLOR)
   const [lastHighlight, setLastHighlight] = useState(DEFAULT_HIGHLIGHT_COLOR)
@@ -392,20 +497,32 @@ function Toolbar({ editor }: { editor: Editor }) {
 
   const pickText = (hex: string) => {
     setLastText(hex)
-    editor.chain().focus().setColor(hex).run()
+    runToolbarCommand(editor, savedSelectionRef, (chain) => chain.setColor(hex))
     setPanel(null)
   }
   const pickHighlight = (hex: string) => {
     setLastHighlight(hex)
-    editor.chain().focus().setHighlight({ color: hex }).run()
+    runToolbarCommand(editor, savedSelectionRef, (chain) => chain.setHighlight({ color: hex }))
     setPanel(null)
+  }
+
+  const toggleColorPanel = (target: 'text' | 'highlight') => {
+    captureEditorSelection(editor, savedSelectionRef)
+    setPanel((prev) => {
+      const next = prev === target ? null : target
+      if (next === null) {
+        restoreEditorSelection(editor, savedSelectionRef)
+      }
+      return next
+    })
   }
 
   const headingBtn = (level: 1 | 2 | 3, Icon: typeof Heading1, title: string) => (
     <button
       type="button"
       data-testid={`notebook-h${level}`}
-      onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => runToolbarCommand(editor, savedSelectionRef, (chain) => chain.toggleHeading({ level }))}
       aria-pressed={editor.isActive('heading', { level })}
       title={`${title} (Ctrl+Alt+${level})`}
       aria-label={`${title} H${level}`}
@@ -419,13 +536,14 @@ function Toolbar({ editor }: { editor: Editor }) {
     label: string,
     Icon: typeof Bold,
     active: boolean,
-    run: () => void,
+    run: (chain: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>,
     testId?: string,
   ) => (
     <button
       type="button"
       data-testid={testId}
-      onClick={run}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => runToolbarCommand(editor, savedSelectionRef, run)}
       aria-pressed={active}
       title={label}
       aria-label={label}
@@ -435,18 +553,16 @@ function Toolbar({ editor }: { editor: Editor }) {
     </button>
   )
 
-  const keep = (on: boolean) => setKeepSelection(editor, on)
+  const keep = (on: boolean) => setKeepSelection(editor, on, savedSelectionRef.current)
 
   return (
     <div
       role="toolbar"
       aria-label="Formatação do caderno"
       data-testid="notebook-toolbar"
-      // Nada na barra (menos campos de digitação) pode tirar o foco nem a seleção do editor.
+      // Captura a seleção ativa antes de qualquer foco mudar; apenas mousedown (sem pointerdown, que falha no Firefox).
+      onMouseDownCapture={() => captureEditorSelection(editor, savedSelectionRef)}
       onMouseDown={(e) => {
-        if (!isTypingField(e.target)) e.preventDefault()
-      }}
-      onPointerDown={(e) => {
         if (!isTypingField(e.target)) e.preventDefault()
       }}
       onFocus={(e) => {
@@ -462,7 +578,10 @@ function Toolbar({ editor }: { editor: Editor }) {
           aria-label="Família de fonte"
           data-testid="notebook-font"
           value={FONT_OPTIONS.some((o) => o.value === currentFont) ? currentFont : FONT_OPTIONS[0].value}
-          onChange={(e) => editor.chain().focus().setFontFamily(e.target.value).run()}
+          onChange={(e) => {
+            const val = e.target.value
+            runToolbarCommand(editor, savedSelectionRef, (chain) => chain.setFontFamily(val))
+          }}
           className="kob-nb-select h-[30px] w-[84px] max-w-full rounded-md border border-[#17111F] bg-[#FFFDF7] px-0.5 text-[12px] font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
         >
           {FONT_OPTIONS.map((opt) => (
@@ -472,16 +591,21 @@ function Toolbar({ editor }: { editor: Editor }) {
           ))}
         </select>
 
-        <FontSizeControl editor={editor} open={panel === 'size'} onOpenChange={setSizeOpen} />
+        <FontSizeControl
+          editor={editor}
+          savedSelectionRef={savedSelectionRef}
+          open={panel === 'size'}
+          onOpenChange={setSizeOpen}
+        />
 
-        {fmtBtn('Negrito', Bold, editor.isActive('bold'), () => editor.chain().focus().toggleBold().run(), 'notebook-bold')}
-        {fmtBtn('Itálico', Italic, editor.isActive('italic'), () => editor.chain().focus().toggleItalic().run(), 'notebook-italic')}
-        {fmtBtn('Sublinhado', UnderlineIcon, editor.isActive('underline'), () => editor.chain().focus().toggleUnderline().run(), 'notebook-underline')}
+        {fmtBtn('Negrito', Bold, editor.isActive('bold'), (c) => c.toggleBold(), 'notebook-bold')}
+        {fmtBtn('Itálico', Italic, editor.isActive('italic'), (c) => c.toggleItalic(), 'notebook-italic')}
+        {fmtBtn('Sublinhado', UnderlineIcon, editor.isActive('underline'), (c) => c.toggleUnderline(), 'notebook-underline')}
         {headingBtn(1, Heading1, 'Título grande')}
         {headingBtn(2, Heading2, 'Título')}
         {headingBtn(3, Heading3, 'Subtítulo')}
-        {fmtBtn('Lista com marcadores', List, editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run(), 'notebook-bullet-list')}
-        {fmtBtn('Lista numerada', ListOrdered, editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run(), 'notebook-ordered-list')}
+        {fmtBtn('Lista com marcadores', List, editor.isActive('bulletList'), (c) => c.toggleBulletList(), 'notebook-bullet-list')}
+        {fmtBtn('Lista numerada', ListOrdered, editor.isActive('orderedList'), (c) => c.toggleOrderedList(), 'notebook-ordered-list')}
 
         <button
           ref={textAnchor}
@@ -491,7 +615,8 @@ function Toolbar({ editor }: { editor: Editor }) {
           aria-expanded={panel === 'text'}
           title="Cor do texto"
           aria-label="Cor do texto"
-          onClick={() => setPanel((v) => (v === 'text' ? null : 'text'))}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => toggleColorPanel('text')}
           className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'text' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
         >
           <span aria-hidden="true" className="kob-nb-a">A</span>
@@ -510,7 +635,8 @@ function Toolbar({ editor }: { editor: Editor }) {
           aria-expanded={panel === 'highlight'}
           title="Cor do marca-texto"
           aria-label="Cor do marca-texto"
-          onClick={() => setPanel((v) => (v === 'highlight' ? null : 'highlight'))}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => toggleColorPanel('highlight')}
           className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'highlight' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
         >
           <Highlighter className="w-4 h-4" aria-hidden="true" />
@@ -526,13 +652,14 @@ function Toolbar({ editor }: { editor: Editor }) {
       {panel === 'text' && (
         <ColorPopover
           editor={editor}
+          savedSelectionRef={savedSelectionRef}
           kind="text"
           anchorRef={textAnchor}
           current={textColor}
           onPick={pickText}
           onNone={() => {
             setLastText(DEFAULT_TEXT_COLOR)
-            editor.chain().focus().unsetColor().run()
+            runToolbarCommand(editor, savedSelectionRef, (chain) => chain.unsetColor())
             setPanel(null)
           }}
           onClose={closePanel}
@@ -541,12 +668,13 @@ function Toolbar({ editor }: { editor: Editor }) {
       {panel === 'highlight' && (
         <ColorPopover
           editor={editor}
+          savedSelectionRef={savedSelectionRef}
           kind="highlight"
           anchorRef={highlightAnchor}
           current={highlightColor}
           onPick={pickHighlight}
           onNone={() => {
-            editor.chain().focus().unsetHighlight().run()
+            runToolbarCommand(editor, savedSelectionRef, (chain) => chain.unsetHighlight())
             setPanel(null)
           }}
           onClose={closePanel}
@@ -568,6 +696,8 @@ function PageEditor({
   onContentRef.current = onContent
   // O que o próprio editor já emitiu: um eco atrasado do estado pai não pode desfazer o que foi feito depois.
   const emittedRef = useRef<string[]>([])
+  // Última seleção não vazia do ProseMirror (equivalente ao Range ativo), preservada mesmo se o editor perder foco.
+  const savedSelectionRef = useRef<SavedRange | null>(null)
 
   const editor = useEditor({
     extensions: [
@@ -588,7 +718,25 @@ function PageEditor({
         'aria-label': 'Editor do caderno de anotações',
       },
     },
+    onSelectionUpdate: ({ editor: instance }) => {
+      const { from, to, empty } = instance.state.selection
+      if (!empty) {
+        savedSelectionRef.current = { from, to }
+      } else if (instance.view.hasFocus()) {
+        savedSelectionRef.current = null
+      }
+    },
+    onBlur: ({ editor: instance }) => {
+      const { from, to, empty } = instance.state.selection
+      if (!empty) {
+        savedSelectionRef.current = { from, to }
+      }
+    },
     onUpdate: ({ editor: instance }) => {
+      const { from, to, empty } = instance.state.selection
+      if (!empty) {
+        savedSelectionRef.current = { from, to }
+      }
       const json = instance.getJSON()
       emittedRef.current = [...emittedRef.current.slice(-30), JSON.stringify(json)]
       onContentRef.current(instance.isEmpty ? null : (json as TiptapDocument))
@@ -608,7 +756,7 @@ function PageEditor({
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <Toolbar editor={editor} />
+      <Toolbar editor={editor} savedSelectionRef={savedSelectionRef} />
       <div
         data-testid="notebook-editor"
         className="flex-1 min-h-0 overflow-y-auto border-x-2 border-b-2 border-[#17111F] rounded-b-lg notebook-lined-paper"

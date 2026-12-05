@@ -170,6 +170,11 @@ export function ColorWheel({
       role={embedded ? 'group' : 'dialog'}
       data-testid="notebook-color-panel"
       aria-label={`Roda de cores ${label}`}
+      onMouseDown={(e) => {
+        if (!(e.target instanceof Element) || !e.target.closest('input')) {
+          e.preventDefault()
+        }
+      }}
       className={embedded ? 'space-y-2.5 pt-2.5' : "max-lg:fixed max-lg:inset-x-0 max-lg:mx-auto max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-0 lg:top-0 z-[45] w-[232px] max-w-[calc(100vw-1.5rem)] kob-pop-in rounded-xl bg-[#F3EADB] border-[3px] border-[#17111F] shadow-[5px_5px_0_#17111F] p-3 space-y-2.5"}
     >
       <div
@@ -183,6 +188,7 @@ export function ColorWheel({
         aria-valuenow={hue}
         aria-valuetext={hex}
         onKeyDown={onKey}
+        onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           draggingRef.current = true
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -282,6 +288,7 @@ export function ColorWheel({
         {!embedded && onReset ? (
         <button
           type="button"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             onReset()
             onClose()
@@ -296,6 +303,7 @@ export function ColorWheel({
         <button
           type="button"
           data-testid="notebook-color-apply"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={commit}
           className="min-h-[36px] px-3.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
         >
