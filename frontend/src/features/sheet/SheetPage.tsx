@@ -620,7 +620,7 @@ export function SheetPage() {
           onClick={() => navigate('/')}
           className="min-h-[44px] px-5 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] text-[#17111F] font-display text-lg uppercase cursor-pointer"
         >
-          Voltar para minhas fichas
+          Voltar para meu anuário
         </button>
       </div>
     )
@@ -637,11 +637,11 @@ export function SheetPage() {
             <button
               type="button"
               onClick={handleBackToList}
-              aria-label="Voltar para Minhas fichas"
+              aria-label="Voltar para Meu anuário"
               className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Minhas fichas</span>
+              <span className="hidden sm:inline">Meu anuário</span>
             </button>
 
             <div className="min-w-0 flex items-baseline gap-2">
