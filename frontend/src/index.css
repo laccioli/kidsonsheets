@@ -2,6 +2,9 @@
 
 /* Uma tela inteira só quando há largura e altura de sobra (1440x900); abaixo disso a página rola normalmente. */
 @custom-variant tall (@media (min-width: 1280px) and (min-height: 860px));
+/* Duas colunas em janela baixa (notebook, escala do Windows em 125% ou 150%): a página rola, mas o painel de abas
+   fica do tamanho da janela e rola por dentro, para não esticar a coluna da esquerda. */
+@custom-variant short (@media (min-width: 1280px) and (max-height: 859.98px));
 
 @theme {
   --font-display: "Londrina Solid", Impact, sans-serif;
