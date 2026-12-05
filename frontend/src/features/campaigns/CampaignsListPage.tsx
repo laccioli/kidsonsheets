@@ -6,6 +6,7 @@ import type { SheetSummary } from '../../types/api'
 import { formatInviteCode, type CampaignSummary } from '../../types/campaign'
 import { AppNav } from '../../components/AppNav'
 import { useAuth } from '../auth/AuthContext'
+import { usePageTitle } from '../../lib/title'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { BikeBlockIcon, SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
@@ -16,6 +17,7 @@ const JOIN_ERRORS: Record<string, string> = {
 }
 
 export function CampaignsListPage() {
+  usePageTitle('Mesas')
   const { clearSession } = useAuth()
   const navigate = useNavigate()
 

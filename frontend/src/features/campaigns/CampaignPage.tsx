@@ -21,6 +21,7 @@ import type { SheetSummary } from '../../types/api'
 import { formatInviteCode, type CampaignOut, type MemberOut } from '../../types/campaign'
 import { AppNav } from '../../components/AppNav'
 import { useAuth } from '../auth/AuthContext'
+import { usePageTitle } from '../../lib/title'
 import { ConfirmDialog } from '../sheet/components/ConfirmDialog'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
@@ -45,6 +46,7 @@ export function CampaignPage() {
   const navigate = useNavigate()
 
   const [campaign, setCampaign] = useState<CampaignOut | null>(null)
+  usePageTitle(campaign?.name || 'Mesa')
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(!validId)
   const [loadError, setLoadError] = useState<string | null>(null)

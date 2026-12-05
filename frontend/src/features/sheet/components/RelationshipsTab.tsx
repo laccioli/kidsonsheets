@@ -10,7 +10,7 @@ import { TabRelationshipsIcon } from '../icons/KobIcons'
 import { nextFill } from '../sheetReducer'
 import { MenuDialog } from './MenuDialog'
 import { RelationshipPickDialog } from './RelationshipPickDialog'
-import type { PublicSheetCard } from '../../../types/campaign'
+import type { CampaignSheetOption } from '../../../types/campaign'
 
 interface RelationshipsTabProps {
   relationships: Relationship[]
@@ -19,7 +19,7 @@ interface RelationshipsTabProps {
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
   /** Personagens da mesa (sem a própria ficha). Vazio ou ausente: sem escolha de personagem. */
-  campaignSheets?: PublicSheetCard[]
+  campaignSheets?: CampaignSheetOption[]
 }
 
 const KIND_LABEL: Record<RelationshipKind, string> = {
@@ -175,7 +175,7 @@ function RelationshipCard({
   usedByOthers: Set<string>
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
-  campaignSheets?: PublicSheetCard[]
+  campaignSheets?: CampaignSheetOption[]
 }) {
   const [tab, setTab] = useState<'about' | 'question'>('about')
   const [pickOpen, setPickOpen] = useState(false)
@@ -264,6 +264,7 @@ function RelationshipCard({
             <span
               data-testid="relationship-linked"
               data-target-id={linked.id}
+              title={`Ficha de ${linked.owner_username}`}
               className="inline-flex min-w-0 items-center gap-2 rounded-full border-2 border-[#17111F] bg-[#FFFDF7] py-0.5 pl-0.5 pr-3 text-sm font-bold text-[#17111F]"
             >
               <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#17111F] bg-[#EAE0CE] flex items-center justify-center text-[#6B3FA0]">
@@ -273,7 +274,8 @@ function RelationshipCard({
                   <UserRound className="h-4 w-4" aria-hidden="true" />
                 )}
               </span>
-              <span className="truncate">{linked.name.trim() || 'Personagem sem nome'}</span>
+              {/* Nome de usuário do dono: o nome do personagem já está no campo do cartão. */}
+              <span className="truncate">{linked.owner_username}</span>
             </span>
           )}
           {virtual && (
@@ -297,7 +299,8 @@ function RelationshipCard({
             <button
               type="button"
               data-testid="relationship-unlink"
-              onClick={() => onUpdate(rel.id, { target_sheet_id: null })}
+              // Apaga também o nome: o personagem volta como cartão da mesa e, com o nome mantido, apareceria duas vezes.
+              onClick={() => onUpdate(rel.id, { target_sheet_id: null, name: '' })}
               className="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-lg border-2 border-[#17111F]/50 bg-transparent hover:bg-[#EAE0CE] text-sm font-bold text-[#4A3B5C] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
             >
               <Link2Off className="w-4 h-4" aria-hidden="true" />
