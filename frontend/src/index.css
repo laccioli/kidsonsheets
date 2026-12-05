@@ -1258,3 +1258,22 @@ button.kob-die-btn:not(:disabled):active {
     animation: kob-btn-sheen 1000ms ease-out 1;
   }
 }
+
+/* ============================================================
+   Campanhas C2: barra compartilhada e telas das mesas.
+   ============================================================ */
+@media (max-width: 639px) {
+  .kob-nav-pill .kob-logo[data-size='nav'] .kob-logo-img {
+    height: 24px;
+  }
+}
+
+.kob-member-card {
+  min-width: 0;
+}
+
+.kob-invite-code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.18em;
+  user-select: all;
+}

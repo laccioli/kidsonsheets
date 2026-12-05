@@ -18,6 +18,7 @@ export interface SheetSummary {
   archetype: string
   age: number | null
   campaign_id: number | null
+  campaign_name: string | null
   portrait_url: string | null
   version: number
   updated_at: string
