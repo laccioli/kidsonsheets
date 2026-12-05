@@ -1,6 +1,13 @@
-# KoB Sheets
+# Kids on Sheets
 
-Fichas de personagem para o RPG *Kids on Bikes* (2ª edição): login, lista de fichas e a ficha completa (atributos com dados, tokens, forças, bicicleta, mochila, relações e caderno de anotações).
+Fichas de personagem online para o RPG *Kids on Bikes* (2ª edição). No código e nos documentos o projeto aparece como `kob-sheets`.
+
+O que já tem:
+
+- **Ficha completa:** atributos com dados, tokens, forças, bicicleta, mochila, relações, retrato e caderno de anotações.
+- **Mesas:** o mestre cria a mesa e passa um código; os jogadores entram e vinculam uma ficha. O mestre abre as fichas da mesa; os jogadores veem dos outros só o cartão público.
+- **Linhas e véus:** texto da mesa visível para todos os membros. As linhas e véus de cada ficha ficam só com o dono e com o mestre.
+- **Contas:** login por sessão, cadastro por código de convite (o site pode ser aberto ou fechado) e painel do administrador para redefinir senha e excluir conta.
 
 Projeto de fã, sem vínculo com a editora do jogo. Os presets de arquétipos, forças e faixas de idade em `backend/app/data/presets/` são um rascunho escrito com palavras próprias (`review_status: "draft"`) e precisam ser conferidos com o livro.
 
@@ -56,6 +63,8 @@ docs/       contrato técnico (contract.md)
 
 O contrato em `docs/contract.md` descreve o modelo da ficha (`SheetData`), as rotas da API e o comportamento do frontend.
 
-## Próximas etapas
+## O que ainda falta
 
-Campanhas, vínculo de personagens à campanha, área do mestre e integração de iniciativa com o bot Abaddon no Discord. O modelo de dados já reserva os campos para isso (`campaign_id`, `kind`, `discord_id`).
+- **Cenas e batalhas com NPCs:** o mestre monta a cena, põe NPCs e conduz o confronto pela mesa.
+- **Integração com o Abaddon:** ligar a mesa ao [bot de Discord](https://github.com/laccioli/abaddon-bot) (iniciativa e rolagens). O modelo de dados já reserva os campos para isso (`kind`, `discord_id`).
+- **Quadro de investigação da mesa** (o *criminal board*): pistas, fotos e ligações num quadro que todos da mesa editam ao mesmo tempo.
