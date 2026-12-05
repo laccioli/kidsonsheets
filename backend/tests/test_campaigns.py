@@ -230,7 +230,43 @@ def test_patch_renomeia_arquiva_e_desarquiva(client):
     assert client.patch(f"/api/campaigns/{cid}", json={"archived": False}).json()["archived"] is False
 
 
-@pytest.mark.parametrize("body", [{"name": "ab"}, {"name": None}, {"archived": "talvez"}, {"x": 1}])
+def test_linhas_e_veus_mestre_grava_e_jogador_le(client, tokens):
+    camp = new_campaign(client)
+    cid = camp["id"]
+    assert camp["lines_and_veils"] == ""
+    texto = "Sem violência com crianças.\nVéu: cenas de luto."
+    body = client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": texto}).json()
+    assert body["lines_and_veils"] == texto
+    assert client.get(f"/api/campaigns/{cid}").json()["lines_and_veils"] == texto
+    assert "lines_and_veils" not in client.get("/api/campaigns").json()[0]
+    as_(client, tokens, "bob")
+    join_campaign(client, camp["invite_code"])
+    assert client.get(f"/api/campaigns/{cid}").json()["lines_and_veils"] == texto
+    resp = client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": "trocado"})
+    assert resp.status_code == 403 and code_of(resp) == "gm_only"
+    assert client.get(f"/api/campaigns/{cid}").json()["lines_and_veils"] == texto
+
+
+def test_linhas_e_veus_nao_membro_404_sem_vazar(client, tokens):
+    cid = new_campaign(client)["id"]
+    client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": "SEGREDO-LV"})
+    as_(client, tokens, "carol")
+    for resp in (
+        client.get(f"/api/campaigns/{cid}"),
+        client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": "x"}),
+    ):
+        assert resp.status_code == 404
+        assert "SEGREDO-LV" not in resp.text
+
+
+def test_linhas_e_veus_limite_4000(client):
+    cid = new_campaign(client)["id"]
+    ok = client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": "x" * 4000})
+    assert ok.status_code == 200
+    assert client.patch(f"/api/campaigns/{cid}", json={"lines_and_veils": "x" * 4001}).status_code == 422
+
+
+@pytest.mark.parametrize("body", [{"name": "ab"}, {"name": None},{"archived": "talvez"}, {"x": 1}])
 def test_patch_invalido_422(client, body):
     camp = new_campaign(client)
     assert client.patch(f"/api/campaigns/{camp['id']}", json=body).status_code == 422

@@ -46,6 +46,7 @@ export interface CampaignOut {
   id: number
   name: string
   description: string
+  lines_and_veils: string
   role: CampaignRole
   archived: boolean
   invite_enabled: boolean
@@ -59,6 +60,7 @@ export interface CampaignOut {
 export interface CampaignPatch {
   name?: string
   description?: string
+  lines_and_veils?: string
   invite_enabled?: boolean
   archived?: boolean
 }
