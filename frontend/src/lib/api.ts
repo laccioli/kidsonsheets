@@ -1,6 +1,7 @@
 import type {
   AdminPasswordReset,
   AdminUserOut,
+  BugReportOut,
   AuthCredentials,
   PasswordChangeBody,
   RegistrationAdmin,
@@ -36,8 +37,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.10.0`; `1.1.x` não conta). */
-export const EXPECTED_API = '1.10'
+/** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.11.0`; `1.1.x` não conta). */
+export const EXPECTED_API = '1.11'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -46,7 +47,7 @@ const FIELD_LABELS: Record<string, string> = {
   notebook: 'caderno',
   pages: 'páginas do caderno',
   intimacy: 'intimidade',
-  injuries: 'ferimentos',
+  injuries: 'desvantagens',
 }
 
 type ValidationItem = { msg?: string; loc?: (string | number)[]; type?: string }
@@ -167,7 +168,23 @@ export const api = {
       }),
   },
 
+  bugs: {
+    send: (message: string, page: string) =>
+      request<{ id: number }>('/api/bug-reports', {
+        method: 'POST',
+        body: JSON.stringify({ message, page }),
+      }),
+  },
+
   admin: {
+    listBugReports: () => request<BugReportOut[]>('/api/admin/bug-reports'),
+    setBugResolved: (id: number, resolved: boolean) =>
+      request<BugReportOut>(`/api/admin/bug-reports/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ resolved }),
+      }),
+    deleteBugReport: (id: number) =>
+      request<void>(`/api/admin/bug-reports/${id}`, { method: 'DELETE' }),
     listUsers: () => request<AdminUserOut[]>('/api/admin/users'),
     getRegistration: () => request<RegistrationAdmin>('/api/admin/registration'),
     setRegistrationMode: (mode: 'invite' | 'open') =>

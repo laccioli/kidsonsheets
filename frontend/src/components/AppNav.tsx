@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { KeyRound, LogOut, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import { Bug, KeyRound, LogOut, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
+import { BugDialog } from './BugDialog'
 import { KidsOnSheetsLogo } from './KidsOnSheetsLogo'
 
 interface AppNavProps {
@@ -16,6 +18,7 @@ export function AppNav({ active }: AppNavProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const pending = Boolean(user?.must_change_password)
+  const [bugOpen, setBugOpen] = useState(false)
 
   const handleLogout = async () => {
     await logout()
@@ -30,6 +33,7 @@ export function AppNav({ active }: AppNavProps) {
     }`
 
   return (
+    <>
     <header className="kob-nav-pill sticky top-3 z-30 mt-3 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[1104px] h-16 pl-3.5 sm:pl-6 pr-2 sm:pr-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
         <div className="shrink-0 py-0.5">
@@ -85,6 +89,18 @@ export function AppNav({ active }: AppNavProps) {
             )}
           </>
         )}
+        {!pending && (
+          <button
+            type="button"
+            data-testid="nav-bug"
+            aria-label="Relatar um bug"
+            title="Relatar um bug"
+            onClick={() => setBugOpen(true)}
+            className={`${LINK_BASE} min-w-[44px] justify-center text-[#F3EADB] hover:bg-[#351D57] cursor-pointer`}
+          >
+            <Bug className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           data-testid="logout"
@@ -97,5 +113,7 @@ export function AppNav({ active }: AppNavProps) {
         </button>
       </nav>
     </header>
+    {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}
+    </>
   )
 }

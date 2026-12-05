@@ -64,6 +64,16 @@ export interface AdminUserOut {
   campaign_count: number
 }
 
+export interface BugReportOut {
+  id: number
+  username: string
+  message: string
+  page: string
+  user_agent: string
+  created_at: string
+  resolved_at: string | null
+}
+
 export interface AdminPasswordReset {
   user_id: number
   username: string

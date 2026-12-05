@@ -12,7 +12,8 @@ from app.core.errors import ApiError
 from app.core.security import hash_password
 from app.db.engine import get_db
 from app.core.clock import utcnow
-from app.db.models import Campaign, CampaignMember, Session, Sheet, User
+from app.db.models import BugReport, Campaign, CampaignMember, Session, Sheet, User
+from app.schemas.bug import BugReportOut, BugReportPatch
 from app.schemas.admin import (
     AdminPasswordReset,
     AdminUserOut,
@@ -193,3 +194,66 @@ async def rotate_registration_code(
     await access.rotate_code(db)
     log.info("administrador %s gerou novo código de convite", admin.username)
     return await _registration_out(request, response, db)
+
+
+# --- relatos de bug (contrato D1, seção 6) -----------------------------------------------
+
+
+def _bug_out(report: BugReport) -> BugReportOut:
+    return BugReportOut(
+        id=report.id,
+        username=report.username,
+        message=report.message,
+        page=report.page,
+        user_agent=report.user_agent,
+        created_at=iso_utc(report.created_at),
+        resolved_at=iso_utc(report.resolved_at) if report.resolved_at else None,
+    )
+
+
+def _bug_not_found() -> ApiError:
+    return ApiError(404, "bug_report_not_found", "Relato não encontrado.")
+
+
+@router.get("/bug-reports", response_model=list[BugReportOut])
+async def list_bug_reports(
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> list[BugReportOut]:
+    response.headers["Cache-Control"] = "no-store"
+    rows = await db.scalars(
+        select(BugReport).order_by(BugReport.created_at.desc(), BugReport.id.desc()).limit(200)
+    )
+    return [_bug_out(r) for r in rows]
+
+
+@router.patch("/bug-reports/{report_id}", response_model=BugReportOut)
+async def patch_bug_report(
+    report_id: int,
+    body: BugReportPatch,
+    response: Response,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> BugReportOut:
+    response.headers["Cache-Control"] = "no-store"
+    report = await db.get(BugReport, report_id)
+    if report is None:
+        raise _bug_not_found()
+    report.resolved_at = utcnow() if body.resolved else None
+    await db.commit()
+    return _bug_out(report)
+
+
+@router.delete("/bug-reports/{report_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_bug_report(
+    report_id: int,
+    admin: User = Depends(auth_service.require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    report = await db.get(BugReport, report_id)
+    if report is None:
+        raise _bug_not_found()
+    await db.delete(report)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

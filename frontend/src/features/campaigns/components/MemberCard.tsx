@@ -78,14 +78,14 @@ function QuickBlock({ quick }: { quick: QuickSheetCard }) {
       </div>
 
       <div data-testid="quick-injuries" className="mt-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">Ferimentos</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">Desvantagens</span>
         {injuries.length === 0 ? (
           <p className="text-sm text-[#4A3B5C]">Nenhum</p>
         ) : (
           <ul className="m-0 list-none p-0 text-sm text-[#17111F]">
             {injuries.map((inj) => (
               <li key={inj.id} className="break-words">
-                {inj.name.trim() || 'Ferimento'}
+                {inj.name.trim() || 'Desvantagem'}
                 {inj.stat ? (
                   <span className="font-bold text-[#B8282E]">
                     {' '}
@@ -128,6 +128,8 @@ interface MemberCardProps {
   openSheetTo?: string
   /** Rota da ficha completa (`/sheets/:id`); só o cartão do próprio dono recebe. */
   ownSheetTo?: string
+  /** Origem enviada ao editor para o botão de voltar levar de volta à mesa. */
+  ownSheetFrom?: string
 }
 
 export function MemberCard({
@@ -138,6 +140,7 @@ export function MemberCard({
   onRemove,
   openSheetTo,
   ownSheetTo,
+  ownSheetFrom,
 }: MemberCardProps) {
   const sheet = member.sheet
   const tilt =
@@ -242,6 +245,7 @@ export function MemberCard({
       {ownSheetTo && sheet && (
         <Link
           to={ownSheetTo}
+          state={ownSheetFrom ? { from: ownSheetFrom } : undefined}
           data-testid="member-open-own-sheet"
           className="mt-3 min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 py-2 text-[15px] font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
         >

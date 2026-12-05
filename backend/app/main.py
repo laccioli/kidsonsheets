@@ -15,7 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import ApiError, install_error_handlers
 from app.core.security import LoginRateLimiter
 from app.db.engine import build_engine, build_sessionmaker, migrate_to_head, prepare_directories
-from app.routers import admin, auth, campaigns, health, presets, sheets
+from app.routers import admin, auth, bugs, campaigns, health, presets, sheets
 from app.services.access import ensure_invite_code
 from app.services.auth import ensure_admin_account
 from app.services.presets import load_presets
@@ -111,10 +111,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.campaign_join_max_attempts, settings.campaign_join_window_seconds
     )
 
+    app.state.bug_limiter = LoginRateLimiter(10, 3600)  # 10 relatos por usuário por hora
+
     install_error_handlers(app)
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.cookie_secure)
 
-    for router in (health.router, auth.router, admin.router, sheets.router, campaigns.router, presets.router):
+    for router in (health.router, auth.router, admin.router, sheets.router, campaigns.router, bugs.router, presets.router):
         app.include_router(router, prefix="/api")
 
     # Rotas registradas até aqui (a API e as de documentação), antes dos "pega-tudo".

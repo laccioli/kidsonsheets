@@ -9,11 +9,25 @@ import {
 import { MenuDialog } from './MenuDialog'
 
 interface InjuryDialogProps {
-  /** Ferimento existente ao editar; `null` ao adicionar um novo. */
+  /** Desvantagem existente ao editar; `null` ao adicionar um novo. */
   initial: Injury | null
   onSave: (draft: Omit<Injury, 'id'>) => void
   onClose: () => void
 }
+
+/** Opções comuns (texto próprio) com o atributo sugerido. */
+const INJURY_PRESETS: { name: string; stat: AttributeId }[] = [
+  { name: 'Joelho ralado', stat: 'flight' },
+  { name: 'Tornozelo torcido', stat: 'flight' },
+  { name: 'Braço machucado', stat: 'brawn' },
+  { name: 'Mão cortada', stat: 'fight' },
+  { name: 'Olho roxo', stat: 'charm' },
+  { name: 'Dor de cabeça', stat: 'brains' },
+  { name: 'Exausto', stat: 'brawn' },
+  { name: 'Apavorado', stat: 'grit' },
+  { name: 'Resfriado', stat: 'brains' },
+  { name: 'Óculos quebrados', stat: 'brains' },
+]
 
 export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
   const [name, setName] = useState(initial?.name ?? '')
@@ -21,6 +35,7 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
   const [penalty, setPenalty] = useState(() =>
     initial ? Math.max(1, Math.min(5, Math.round(initial.penalty || 1))) : 1,
   )
+  const [picking, setPicking] = useState(initial === null)
   const groupLabelId = useId()
   const formId = useId()
 
@@ -43,8 +58,8 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
 
   return (
     <MenuDialog
-      kicker={initial ? 'Editar ferimento' : 'Novo ferimento'}
-      title="Ferimento"
+      kicker={initial ? 'Editar desvantagem' : 'Nova desvantagem'}
+      title="Desvantagem"
       testId="injury-dialog"
       widthClass="max-w-lg"
       onClose={onClose}
@@ -58,6 +73,7 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
           >
             Cancelar
           </button>
+          {!picking && (
           <button
             type="submit"
             form={formId}
@@ -67,16 +83,49 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
           >
             Salvar
           </button>
+          )}
         </div>
       }
     >
+      {picking ? (
+        <div className="p-4 space-y-3">
+          <p className="text-sm font-semibold text-[#4A3B5C]">Escolha uma opção comum ou crie a sua.</p>
+          <ul data-testid="injury-presets" className="m-0 p-0 list-none flex flex-wrap gap-1.5">
+            {INJURY_PRESETS.map((p) => (
+              <li key={p.name}>
+                <button
+                  type="button"
+                  data-testid="injury-preset"
+                  data-stat={p.stat}
+                  onClick={() => {
+                    setName(p.name)
+                    setStat(p.stat)
+                    setPicking(false)
+                  }}
+                  className="min-h-[40px] px-3 py-1 rounded-lg border-2 border-[#17111F]/40 bg-[#FAF5EC] hover:border-[#17111F] hover:bg-[#FFFDF7] text-sm font-bold text-[#322640] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                >
+                  {p.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            data-testid="injury-custom"
+            onClick={() => setPicking(false)}
+            className="min-h-[42px] px-4 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+          >
+            Criar a minha
+          </button>
+        </div>
+      ) : (
       <form id={formId} onSubmit={handleFormSubmit} className="p-4 space-y-4">
         <div>
           <label
             htmlFor="injury-name-input"
             className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
           >
-            Nome do ferimento
+            Nome da desvantagem
           </label>
           <input
             id="injury-name-input"
@@ -87,7 +136,7 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
             maxLength={60}
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, 60))}
-            placeholder="Ex: Tornozelo torcido, braço ralado..."
+            placeholder="Ex: Tornozelo torcido, óculos quebrados..."
             className="w-full min-h-[42px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-1.5 text-[15px] font-semibold text-[#17111F] placeholder:text-[#7D6E8F] placeholder:font-normal focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
           />
         </div>
@@ -178,6 +227,7 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
           </div>
         )}
       </form>
+      )}
     </MenuDialog>
   )
 }

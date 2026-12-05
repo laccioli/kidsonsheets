@@ -10,7 +10,7 @@ import {
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -100,6 +100,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const params = useParams<{ id: string }>()
   const id = source ? source.sheetId : params.id
   const gm = source?.gm ?? null
+  const location = useLocation()
+  const fromState = (location.state as { from?: unknown } | null)?.from
+  // Origem enviada pela página da mesa; só caminho interno de mesa vale, senão volta ao anuário.
+  const origin =
+    typeof fromState === 'string' && fromState.startsWith('/campaigns/') && !/[\s?#\\]/.test(fromState) ? fromState : null
+  const backTo = gm ? gm.backTo : (origin ?? '/')
+  const backLabel = gm ? 'Leitura' : origin ? 'Mesa' : 'Anuário'
   const navigate = useNavigate()
   const { clearSession } = useAuth()
 
@@ -637,7 +644,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     if (state.dirty) {
       setLeaveConfirmOpen(true)
     } else {
-      navigate(gm ? gm.backTo : '/')
+      navigate(backTo)
     }
   }
 
@@ -717,19 +724,18 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
             <button
               type="button"
               onClick={handleBackToList}
-              aria-label={gm ? 'Voltar para a leitura' : 'Voltar para Meu anuário'}
+              data-testid="sheet-back"
+              data-back-to={backTo}
+              aria-label={backLabel === 'Leitura' ? 'Voltar para a leitura' : backLabel === 'Mesa' ? 'Voltar para a mesa' : 'Voltar para o anuário'}
               className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{gm ? 'Leitura' : 'Meu anuário'}</span>
+              <span className="hidden sm:inline">{backLabel}</span>
             </button>
 
             <div className="min-w-0 flex items-baseline gap-2">
               <span className="font-display text-xl uppercase tracking-wide text-[#FFFDF7] truncate">
                 {state.data.identity.name.trim() || 'Nova Ficha'}
-              </span>
-              <span className="hidden md:inline font-brush text-base text-[#E5348B]">
-                Kids on Bikes · v{state.version}
               </span>
             </div>
             {sheetCampaign && (
@@ -742,6 +748,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               </Link>
             )}
           </div>
+
+          <span
+            data-testid="sheet-bar-title"
+            className="hidden xl:block absolute left-1/2 -translate-x-1/2 pointer-events-none font-brush text-base text-[#E5348B] whitespace-nowrap"
+          >
+            Kids on Bikes
+          </span>
 
           <div className="flex items-center gap-2 shrink-0">
             {!isMobileView && saveStatusPill}
@@ -922,7 +935,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     disabled={uploadingPortrait || gm !== null}
                     onClick={() => portraitInputRef.current?.click()}
                     aria-label="Enviar retrato do personagem"
-                    className="group w-[100px] h-[120px] max-[399px]:w-[120px] max-[399px]:h-[140px] sm:w-[136px] sm:h-[160px] xl:w-[146px] xl:h-[170px] tall:w-[130px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="group w-[104px] h-[120px] max-[399px]:w-[124px] max-[399px]:h-[140px] sm:w-[144px] sm:h-[160px] xl:w-[154px] xl:h-[170px] tall:w-[136px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     {portraitUrl ? (
                       <img
@@ -1226,7 +1239,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         onOpen={() => setPickerAttr(attrId)}
                       />
 
-                      {/* Bônus com botões - / + (alteram a base) e total efetivo com ferimentos */}
+                      {/* Bônus com botões - / + (alteram a base) e total efetivo com desvantagens */}
                       <div className="w-full mt-1 tall:mt-0.5 flex items-center justify-center gap-0.5 sm:gap-1">
                         <button
                           type="button"
@@ -1721,7 +1734,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           testId="unsaved-dialog"
           actions={[
             { label: "Continuar editando", tone: "neutral", onClick: () => setLeaveConfirmOpen(false) },
-            { label: "Sair sem salvar", tone: "danger", onClick: () => navigate(gm ? gm.backTo : "/") },
+            { label: "Sair sem salvar", tone: "danger", onClick: () => navigate(backTo) },
           ]}
         >
           Você tem alterações ainda não salvas no servidor. Deseja sair mesmo assim?
@@ -1782,7 +1795,7 @@ function AttrDieButton({
   )
 }
 
-/** Selo do modificador efetivo do atributo: dá um pulso quando muda e mostra penalidade de ferimentos. */
+/** Selo do modificador efetivo do atributo: dá um pulso quando muda e mostra penalidade de desvantagens. */
 function AttrBonus({
   attrId,
   baseBonus,
@@ -1798,7 +1811,7 @@ function AttrBonus({
   const effectiveText = effective > 0 ? `+${effective}` : `${effective}`
   const baseText = baseBonus > 0 ? `+${baseBonus}` : `${baseBonus}`
   const hasPenalty = penalty > 0
-  const injuryTitle = `Base ${baseText}, ferimentos −${penalty}`
+  const injuryTitle = `Base ${baseText}, desvantagens −${penalty}`
 
   return (
     <span

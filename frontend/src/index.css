@@ -367,14 +367,9 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* Subtítulo manuscrito rosa-magenta vibrante com brilho suave */
+/* Subtítulo manuscrito rosa-magenta, liso (sem brilho) */
 .kob-logo-subtitle {
   color: #ff47a3;
-  text-shadow:
-    0 1.5px 0 #120822,
-    0 2.5px 0 #120822,
-    0 0 14px rgba(229, 52, 139, 0.72),
-    0 0 28px rgba(229, 52, 139, 0.34);
 }
 
 /* ============================================================
@@ -1196,14 +1191,14 @@ button.kob-die-btn:not(:disabled):active {
 }
 
 /* ============================================================
-   Rodada 11: janela de recorte do retrato (10:11) e brilho nos botoes largos.
+   Rodada 11: janela de recorte do retrato (1:1) e brilho nos botoes largos.
    O `position: relative` dos botoes largos fica em @layer components para nao vencer
    utilitarios `fixed`, `absolute` e `sticky` (ex.: Salvar flutuante no celular).
    ============================================================ */
 .kob-crop-stage {
   position: relative;
   width: min(78vw, 320px);
-  aspect-ratio: 10 / 11;
+  aspect-ratio: 1 / 1;
   box-sizing: content-box;
   overflow: hidden;
   touch-action: none;

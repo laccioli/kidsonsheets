@@ -92,7 +92,7 @@ export function PrintSheetView({
       {data.injuries.length > 0 && (
         <section className="space-y-1 border-t border-neutral-400 pt-3">
           <h2 className="font-display text-lg uppercase tracking-wide">
-            Ferimentos ({data.injuries.length})
+            Desvantagens ({data.injuries.length})
           </h2>
           <ul className="list-disc pl-5 text-xs space-y-0.5">
             {data.injuries.map((inj) => (
