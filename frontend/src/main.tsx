@@ -12,9 +12,12 @@ import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/patrick-hand/400.css'
 import './index.css'
 import App from './App.tsx'
+import { upgradeToHttps } from './lib/https'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+if (!upgradeToHttps()) {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}

@@ -28,10 +28,15 @@ ALL_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 
 
 class SecurityHeadersMiddleware:
-    """Cabeçalhos de segurança em toda resposta; CSP só nas respostas HTML."""
+    """Cabeçalhos de segurança em toda resposta; CSP só nas respostas HTML.
 
-    def __init__(self, app: ASGIApp) -> None:
+    Com `hsts=True` (produção, cookie seguro) manda também Strict-Transport-Security: depois da primeira
+    visita por https o navegador não volta a usar http neste endereço.
+    """
+
+    def __init__(self, app: ASGIApp, hsts: bool = False) -> None:
         self.app = app
+        self.hsts = hsts
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -44,6 +49,8 @@ class SecurityHeadersMiddleware:
                 headers["X-Content-Type-Options"] = "nosniff"
                 headers["Referrer-Policy"] = "same-origin"
                 headers["X-Frame-Options"] = "DENY"
+                if self.hsts:
+                    headers["Strict-Transport-Security"] = "max-age=31536000"
                 if headers.get("content-type", "").lower().startswith("text/html"):
                     headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
             await send(message)
@@ -105,7 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     install_error_handlers(app)
-    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.cookie_secure)
 
     for router in (health.router, auth.router, admin.router, sheets.router, campaigns.router, presets.router):
         app.include_router(router, prefix="/api")

@@ -92,6 +92,30 @@ def test_cabecalhos_em_erro_401_e_no_asset(spa):
     assert "content-security-policy" not in asset.headers
 
 
+def test_hsts_so_com_cookie_seguro(make_client, dist):
+    local = make_client(frontend_dist=dist)
+    for url in ("/", "/api/health"):
+        assert "strict-transport-security" not in local.get(url).headers, url
+
+
+def test_hsts_em_producao(tmp_path, media_dir, dist):
+    from fastapi.testclient import TestClient
+
+    from app.core.config import Settings
+    from app.main import create_app
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite+aiosqlite:///" + (tmp_path / "hsts.sqlite3").as_posix(),
+        media_dir=media_dir,
+        frontend_dist=dist,
+        cookie_secure=True,
+    )
+    with TestClient(create_app(settings)) as prod:
+        for url in ("/", "/api/health", "/assets/app.js", "/api/sheets"):
+            assert prod.get(url).headers["strict-transport-security"] == "max-age=31536000", url
+
+
 def test_sem_frontend_a_api_funciona_sozinha(client):
     assert client.get("/api/health").status_code == 200
     assert client.post("/api/sheets", json={}).status_code == 201
