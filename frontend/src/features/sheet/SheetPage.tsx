@@ -1411,7 +1411,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           {showPanel && (
             <section
               id="sheet-tabs"
-              className={`kob-paper-sheet rounded-xl flex flex-col min-h-[480px] xl:min-h-0 overflow-hidden ${
+              className={`kob-paper-sheet rounded-xl flex flex-col min-h-[480px] xl:min-h-0 overflow-hidden short:sticky short:top-2.5 short:self-start short:w-full short:h-[calc(100vh-1.25rem)] ${
                 isMobileView ? 'kob-view-in min-h-[60vh]' : ''
               }`}
             >
