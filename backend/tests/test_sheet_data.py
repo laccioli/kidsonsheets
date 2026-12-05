@@ -10,7 +10,7 @@ from helpers import blank_data, create_sheet, new_sheet, set_path
 ITEMS = {
     "strengths": lambda i=0: {"id": f"s{i}", "name": "Força", "description": "Faz algo"},
     "backpack": lambda i=0: {"id": f"b{i}", "name": "Lanterna", "quantity": 1, "notes": ""},
-    "relationships": lambda i=0: {"id": f"r{i}", "target_sheet_id": None, "name": "Ana", "description": "", "hearts": 0,
+    "relationships": lambda i=0: {"id": f"r{i}", "target_sheet_id": None, "name": "Ana", "description": "", "hearts": 0, "icon": "heart",
                                  "kind": None, "question": "", "answer": ""},
     "details.questions": lambda i=0: {"id": f"q{i}", "question": "Por quê?", "answer": "Porque sim"},
 }
@@ -467,9 +467,23 @@ def test_pergunta_de_relacionamento(client):
         rejected(client, with_rel(kind=kind))
     rel = ok(client, with_rel())["data"]["relationships"][0]
     assert (rel["kind"], rel["question"], rel["answer"]) == (None, "", "")
-    for kind in ("positive", "negative", None):
+    for kind in ("positive", "negative", "unknown", None):
         rel = ok(client, with_rel(kind=kind, question="Por quê?", answer="Porque sim."))["data"]["relationships"][0]
         assert (rel["kind"], rel["question"], rel["answer"]) == (kind, "Por quê?", "Porque sim.")
+
+
+def test_icone_da_relacao(client):
+    """Contrato v1.4: o medidor da relação é de corações ou de caveiras; a contagem continua em `hearts`."""
+    def with_rel(**fields):
+        rel = {"id": "r1", "target_sheet_id": None, "name": "Ana", "description": "", **fields}
+        return set_path(blank_data(), "relationships", [rel])
+
+    for icon in ("star", "", "Skull", None, 1):
+        rejected(client, with_rel(icon=icon))
+    assert ok(client, with_rel())["data"]["relationships"][0]["icon"] == "heart"
+    for icon in ("heart", "skull"):
+        rel = ok(client, with_rel(icon=icon, hearts=4))["data"]["relationships"][0]
+        assert (rel["icon"], rel["hearts"]) == (icon, 4)
 
 
 def test_faixa_do_bonus_aplicado(client):

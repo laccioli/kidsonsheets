@@ -114,7 +114,9 @@ export interface BackpackItem {
   notes: string
 }
 
-export type RelationshipKind = 'positive' | 'negative'
+export type RelationshipKind = 'positive' | 'negative' | 'unknown'
+
+export type RelationshipIcon = 'heart' | 'skull'
 
 export interface Relationship {
   id: string
@@ -122,6 +124,7 @@ export interface Relationship {
   name: string
   description: string
   hearts: number
+  icon: RelationshipIcon
   kind: RelationshipKind | null
   question: string
   answer: string

@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent as ReactClipboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -49,6 +51,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ArchetypeMenu } from './components/ArchetypeMenu'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { BackpackTab } from './components/BackpackTab'
+import { BikeDescription } from './components/BikeDescription'
 import { BikeInfoPanel } from './components/BikeInfoPanel'
 import { ConsentModal } from './components/ConsentModal'
 import { DetailsTab } from './components/DetailsTab'
@@ -109,6 +112,9 @@ export function SheetPage() {
   const [bikeInfoFocus, setBikeInfoFocus] = useState<'color' | 'upgrade' | null>(null)
   const [consentAdjusted, setConsentAdjusted] = useState<string | null>(null)
   const [ageEditing, setAgeEditing] = useState(false)
+  const [ageNotice, setAgeNotice] = useState<string | null>(null)
+  const ageDebounce = useRef<number | null>(null)
+  const ageNoticeTimer = useRef<number | null>(null)
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false,
@@ -391,16 +397,84 @@ export function SheetPage() {
     }
   }
 
-  // Digitar a idade só muda a idade. A faixa (e com ela o bônus) troca quando o campo perde o foco.
+  // Idade: só inteiro de 0 a 120. A faixa acompanha a idade pela ação CHANGE_AGE_GROUP (bônus troca num passo).
+  // Botões e setas: imediato. Digitando: ao sair do campo, com Enter ou 800 ms depois da última tecla.
+  const ageGroupFor = (age: number) =>
+    presets?.age_groups.find((g) => age >= g.min_age && age <= g.max_age) ?? null
+
+  const showAgeNotice = (age: number, label: string, min: number, max: number) => {
+    if (ageNoticeTimer.current) window.clearTimeout(ageNoticeTimer.current)
+    setAgeNotice(`${age} ${age === 1 ? 'ano' : 'anos'}: agora ${label} (${min} a ${max})`)
+    ageNoticeTimer.current = window.setTimeout(() => setAgeNotice(null), 4000)
+  }
+
+  const clearAgeDebounce = () => {
+    if (ageDebounce.current) window.clearTimeout(ageDebounce.current)
+    ageDebounce.current = null
+  }
+
+  /** Aplica a faixa da idade atual; `patch` leva a idade junto quando a troca é imediata. */
+  const syncAgeGroup = (age: number | null, patch?: Partial<Identity>) => {
+    clearAgeDebounce()
+    if (age === null) return
+    const match = ageGroupFor(age)
+    if (match && match.id !== stateRef.current.data.identity.age_group) {
+      changeAgeGroup(match.id, patch)
+      showAgeNotice(age, match.label, match.min_age, match.max_age)
+    } else if (patch) {
+      dispatch({ type: 'UPDATE_IDENTITY', patch })
+    }
+  }
+
   const handleAgeChange = (raw: string) => {
-    if (raw.trim() === '') {
+    const digits = raw.replace(/\D/g, '').slice(0, 3)
+    if (digits === '') {
+      clearAgeDebounce()
       dispatch({ type: 'UPDATE_IDENTITY', patch: { age: null } })
       return
     }
-    const parsed = Number.parseInt(raw, 10)
-    if (Number.isNaN(parsed)) return
-    dispatch({ type: 'UPDATE_IDENTITY', patch: { age: Math.max(0, Math.min(120, parsed)) } })
+    const age = Math.min(120, Number.parseInt(digits, 10))
+    dispatch({ type: 'UPDATE_IDENTITY', patch: { age } })
+    clearAgeDebounce()
+    ageDebounce.current = window.setTimeout(() => syncAgeGroup(stateRef.current.data.identity.age), 800)
   }
+
+  const stepAge = (delta: number) => {
+    const current = stateRef.current.data.identity.age ?? 0
+    const age = Math.max(0, Math.min(120, current + delta))
+    if (age === stateRef.current.data.identity.age) return
+    syncAgeGroup(age, { age })
+  }
+
+  const handleAgeKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      stepAge(1)
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      stepAge(-1)
+    } else if (e.key === 'Enter') {
+      syncAgeGroup(stateRef.current.data.identity.age)
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/\d/.test(e.key)) {
+      e.preventDefault()
+    }
+  }
+
+  const handleAgePaste = (e: ReactClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData('text')
+    e.preventDefault()
+    const digits = text.replace(/\D/g, '')
+    if (!/^\d{1,3}$/.test(text.trim()) || digits === '') return
+    handleAgeChange(digits)
+  }
+
+  useEffect(
+    () => () => {
+      if (ageDebounce.current) window.clearTimeout(ageDebounce.current)
+      if (ageNoticeTimer.current) window.clearTimeout(ageNoticeTimer.current)
+    },
+    [],
+  )
 
   const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
   const bikeColorOffList =
@@ -414,10 +488,7 @@ export function SheetPage() {
 
   const handleAgeBlur = () => {
     setAgeEditing(false)
-    const age = stateRef.current.data.identity.age
-    if (!presets || age === null) return
-    const match = presets.age_groups.find((g) => age >= g.min_age && age <= g.max_age)
-    if (match && match.id !== stateRef.current.data.identity.age_group) changeAgeGroup(match.id)
+    syncAgeGroup(stateRef.current.data.identity.age)
   }
 
   const matchedArchetype = useMemo(() => {
@@ -491,19 +562,14 @@ export function SheetPage() {
   }
 
   const handleToggleToken = (idx: number) => {
-    // Contador em sequência: só as moedas que mudam de estado giram (atraso de até 40 ms entre elas).
+    // Contador em sequência: só os tokens que mudam de estado fazem a entrada curta.
     const before = countFilled(stateRef.current.data.tokens)
     const after = nextFill(before, idx + 1)
     const lo = Math.min(before, after)
     const hi = Math.max(before, after)
-    const changed: number[] = []
-    for (let i = lo; i < hi; i++) changed.push(i)
-    if (after < before) changed.reverse()
     setTokenFx((prev) => {
       const next = { ...prev }
-      changed.forEach((i, rank) => {
-        next[i] = { n: (prev[i]?.n ?? 0) + 1, delay: Math.min(40, rank * 10) }
-      })
+      for (let i = lo; i < hi; i++) next[i] = { n: (prev[i]?.n ?? 0) + 1 }
       return next
     })
     dispatch({ type: 'TOGGLE_TOKEN', index: idx })
@@ -785,7 +851,7 @@ export function SheetPage() {
                 </div>
 
                 {/* Campos de Identidade sem cara de formulário */}
-                <div className="flex-1 min-w-0 w-full space-y-2 tall:space-y-1.5">
+                <div className="flex-1 min-w-0 w-full space-y-2 tall:space-y-0.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <label
@@ -816,7 +882,7 @@ export function SheetPage() {
                   </div>
 
                   {/* Linha única com Tropo, Idade, Faixa e Pronomes */}
-                  <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1.35fr)_68px_128px_minmax(0,104px)] gap-2 items-end">
+                  <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1.35fr)_104px_120px_minmax(0,76px)] gap-2 items-end">
                     <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="archetype-input"
@@ -854,26 +920,61 @@ export function SheetPage() {
                       </div>
                     </div>
 
-                    <div>
+                    <div className="relative">
                       <label
                         htmlFor="identity-age"
                         className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
                       >
                         Idade
                       </label>
-                      <input
-                        id="identity-age"
-                        data-testid="identity-age"
-                        type="number"
-                        min={0}
-                        max={120}
-                        value={state.data.identity.age ?? ''}
-                        onChange={(e) => handleAgeChange(e.target.value)}
-                        onFocus={() => setAgeEditing(true)}
-                        onBlur={handleAgeBlur}
-                        placeholder="13"
-                        className="kob-ink-field w-full px-1.5 py-1 text-[15px] font-bold text-[#17111F]"
-                      />
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          data-testid="identity-age-minus"
+                          aria-label="Diminuir idade"
+                          disabled={(state.data.identity.age ?? 0) <= 0}
+                          onClick={() => stepAge(-1)}
+                          className="kob-age-step"
+                        >
+                          <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <input
+                          id="identity-age"
+                          data-testid="identity-age"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          maxLength={3}
+                          value={state.data.identity.age ?? ''}
+                          onChange={(e) => handleAgeChange(e.target.value)}
+                          onKeyDown={handleAgeKeyDown}
+                          onFocus={() => setAgeEditing(true)}
+                          onPaste={handleAgePaste}
+                          onBlur={handleAgeBlur}
+                          placeholder="13"
+                          className="kob-ink-field w-full min-w-0 px-0.5 py-1 text-[15px] font-bold text-[#17111F] text-center"
+                        />
+                        <button
+                          type="button"
+                          data-testid="identity-age-plus"
+                          aria-label="Aumentar idade"
+                          disabled={(state.data.identity.age ?? 0) >= 120}
+                          onClick={() => stepAge(1)}
+                          className="kob-age-step"
+                        >
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div aria-live="polite" className="absolute left-0 bottom-full z-20 mb-0.5 pointer-events-none">
+                        {ageNotice && (
+                          <span
+                            data-testid="age-group-notice"
+                            className="kob-q-in inline-block whitespace-nowrap max-w-[calc(100vw-4rem)] rounded-md border border-[#3A8F86] bg-[#E3F3EF] px-2 py-0.5 text-xs font-bold text-[#0F4D46] shadow-[1px_1px_0_#3A8F86]"
+                          >
+                            {ageNotice}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div>
@@ -882,13 +983,21 @@ export function SheetPage() {
                         className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
                       >
                         Faixa
+                        {state.data.identity.age !== null && (
+                          <svg viewBox="0 0 16 16" className="inline-block w-3 h-3 ml-1 -mt-0.5" aria-hidden="true">
+                            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                          </svg>
+                        )}
                       </label>
                       <select
                         id="identity-age-group"
                         data-testid="identity-age-group"
                         value={state.data.identity.age_group ?? ''}
                         onChange={(e) => changeAgeGroup((e.target.value || null) as AgeGroupId | null)}
-                        className="kob-ink-field w-full px-1 py-1 text-[15px] font-bold text-[#17111F] cursor-pointer"
+                        disabled={state.data.identity.age !== null}
+                        title={state.data.identity.age !== null ? 'A faixa segue a idade. Apague a idade para escolher à mão.' : undefined}
+                        className="kob-ink-field kob-locked-field w-full pl-0.5 pr-0 py-1 text-[14px] font-bold text-[#17111F] cursor-pointer"
                       >
                         <option value="">Sem faixa</option>
                         {(presets?.age_groups ?? [
@@ -927,52 +1036,22 @@ export function SheetPage() {
                     </div>
                   </div>
 
-                  {/* Faixa de bônus etário + Resumo visível de Consentimento */}
-                  <div className="pt-1 border-t border-dashed border-[#C7B9A1] flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                      <ConsentBlockIcon className="w-5 h-5 shrink-0" />
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#5E4E70] shrink-0">
-                        Consentimento:
-                      </span>
+                  {/* Consentimento: rótulo e resumo à esquerda, botão à direita na mesma linha; selo do bônus embaixo */}
+                  <div className="pt-0.5 tall:pt-0 border-t border-dashed border-[#C7B9A1]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <div className="flex items-center gap-2 shrink-0">
+                        <ConsentBlockIcon className="w-5 h-5 shrink-0" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#5E4E70] shrink-0">
+                          Consentimento:
+                        </span>
+                      </div>
                       <span
                         data-testid="consent-summary"
-                        className="text-[15px] font-bold text-[#17111F] break-words"
+                        className="order-3 basis-full sm:order-none sm:basis-auto sm:flex-1 min-w-0 text-[15px] font-bold text-[#17111F] break-words"
                         title={consentSummaryText}
                       >
                         {consentSummaryText}
                       </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {selectedAgeGroup && ageBonusLocked && (
-                        <span
-                          data-testid="age-bonus-status"
-                          title={ageBonusText}
-                          className="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold text-[#0F4D46]"
-                        >
-                          <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
-                            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
-                            <path
-                              d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.6"
-                            />
-                          </svg>
-                          <span>{ageBonusText}</span>
-                        </span>
-                      )}
-                      {selectedAgeGroup && !ageBonusLocked && (
-                        <button
-                          type="button"
-                          data-testid="age-bonus-apply"
-                          title={ageBonusText}
-                          onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
-                          className="min-h-[32px] px-2.5 py-1 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold text-[#17111F] cursor-pointer"
-                        >
-                          Aplicar bônus ({selectedAgeGroup.label})
-                        </button>
-                      )}
 
                       <button
                         type="button"
@@ -982,7 +1061,7 @@ export function SheetPage() {
                           setConsentAdjusted(null)
                           setConsentOpen(true)
                         }}
-                        className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border-2 border-[#17111F] text-xs font-bold cursor-pointer ${
+                        className={`order-2 ml-auto sm:order-none min-h-[32px] tall:min-h-[28px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border-2 border-[#17111F] text-xs font-bold cursor-pointer shrink-0 ${
                           consentHasAny
                             ? 'bg-[#E5348B] text-[#FFFDF7]'
                             : 'bg-[#FAF5EC] hover:bg-[#EAE0CE] text-[#17111F]'
@@ -991,6 +1070,39 @@ export function SheetPage() {
                         <span>Editar</span>
                       </button>
                     </div>
+
+                    {selectedAgeGroup && (
+                      <div className="mt-0.5 tall:mt-0 flex flex-wrap items-center gap-2 max-w-full">
+                        {ageBonusLocked ? (
+                          <span
+                            data-testid="age-bonus-status"
+                            title={ageBonusText}
+                            className="min-h-[24px] tall:min-h-[22px] inline-flex items-center gap-1.5 px-2.5 py-0 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold text-[#0F4D46]"
+                          >
+                            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                              <path
+                                d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                              />
+                            </svg>
+                            <span>{ageBonusText}</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="age-bonus-apply"
+                            title={ageBonusText}
+                            onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
+                            className="min-h-[32px] tall:min-h-[26px] px-2.5 py-0.5 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold text-[#17111F] cursor-pointer"
+                          >
+                            Aplicar bônus ({selectedAgeGroup.label})
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                   {consentAdjusted && (
                     <p
@@ -1099,19 +1211,22 @@ export function SheetPage() {
               <section
                 title="Fichas de Adversidade (FA)"
                 aria-label="Fichas de Adversidade (FA)"
-                className="rounded-xl bg-[#221238] border-[2.5px] border-[#11081F] shadow-[4px_4px_0_#11081F] px-3 py-2.5 flex flex-col min-h-0"
+                className="kob-paper-sheet rounded-xl px-3 py-2.5 flex flex-col min-h-0"
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <TokenBlockIcon className="w-6 h-6 shrink-0" />
-                    <span className="font-display text-xl uppercase tracking-wider text-[#D9E04A] leading-none">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <TokenBlockIcon className="w-6 h-6 shrink-0 self-center" />
+                    <span className="font-display text-xl uppercase tracking-wider text-[#17111F] leading-none">
                       TOKEN
+                    </span>
+                    <span data-testid="token-subtitle" className="text-xs font-semibold text-[#5E4E70] leading-none whitespace-nowrap">
+                      Ficha de Adversidade
                     </span>
                   </div>
                   <span
                     data-testid="tokens-count"
                     aria-label={`${litTokensCount} de 5 tokens acesos`}
-                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1B0F2E] border border-[#6B3FA0] text-[#F3EADB]"
+                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] border border-[#17111F]/50 text-[#17111F]"
                   >
                     {litTokensCount}/5
                   </span>
@@ -1208,18 +1323,9 @@ export function SheetPage() {
                 <div>
 
                 <div className="mt-1.5">
-                  <label htmlFor="bike-description-input" className="sr-only">
-                    Descrição
-                  </label>
-                  <AutoTextarea
-                    id="bike-description-input"
-                    data-testid="bike-description"
-                    minRows={1}
-                    maxLength={1000}
+                  <BikeDescription
                     value={state.data.bike.description}
                     onValueChange={(v) => dispatch({ type: 'UPDATE_BIKE', patch: { description: v } })}
-                    placeholder="Descrição: adesivos, marcas de uso, de quem era..."
-                    className="kob-ink-field w-full px-1.5 py-0.5 text-[15px] leading-snug text-[#17111F]"
                   />
                 </div>
 

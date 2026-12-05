@@ -24,7 +24,8 @@ Die = Literal["d4", "d6", "d8", "d10", "d12", "d20"]
 AgeGroup = Literal["child", "teen", "adult"]
 ItemId = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 ConsentEntry = Annotated[str, StringConstraints(max_length=200)]
-RelationshipKind = Literal["positive", "negative"]
+RelationshipKind = Literal["positive", "negative", "unknown"]
+RelationshipIcon = Literal["heart", "skull"]
 IntimacyOption = Literal["on-screen", "off-screen", "crush", "dating", "spouse"]
 
 # --- regra de intimidade (contrato v1.2, seção 4.1) ---------------------------------
@@ -184,6 +185,8 @@ class Relationship(_Strict):
     description: str = Field(default="", max_length=1000)
     # Força do laço, de 0 a 5 corações (v1.3).
     hearts: int = Field(default=0, ge=0, le=5)
+    # Desenho do medidor (v1.4): coração (laço) ou caveira (quem o personagem odeia). A contagem é a de `hearts`.
+    icon: RelationshipIcon = "heart"
     # Pergunta de relacionamento do livro (v1.3): tipo, a pergunta sorteada e a resposta.
     kind: RelationshipKind | None = None
     question: str = Field(default="", max_length=300)

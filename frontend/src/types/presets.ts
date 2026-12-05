@@ -68,6 +68,7 @@ export interface PresetRelationshipQuestion {
   kind: RelationshipKind
   number: number
   text: string
+  draft?: boolean
 }
 
 export interface IntimacyRules {

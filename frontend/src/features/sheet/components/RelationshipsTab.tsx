@@ -3,9 +3,9 @@ import { Plus, Trash2 } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import { nameKey } from '../../../lib/text'
 import type { PresetRelationshipQuestion } from '../../../types/presets'
-import type { Relationship, RelationshipKind } from '../../../types/sheet'
+import type { Relationship, RelationshipIcon, RelationshipKind } from '../../../types/sheet'
 import { PolyhedralDie } from '../dice/PolyhedralDie'
-import { ArcadeHeart } from '../icons/ArcadeCoin'
+import { ArcadeHeart, ArcadeSkull } from '../icons/ArcadeMeter'
 import { TabRelationshipsIcon } from '../icons/KobIcons'
 import { nextFill } from '../sheetReducer'
 import { MenuDialog } from './MenuDialog'
@@ -18,7 +18,18 @@ interface RelationshipsTabProps {
   onRemove: (id: string) => void
 }
 
-const KIND_LABEL: Record<RelationshipKind, string> = { positive: 'Positivo', negative: 'Negativo' }
+const KIND_LABEL: Record<RelationshipKind, string> = {
+  positive: 'Positivo',
+  negative: 'Negativo',
+  unknown: 'Desconhecido',
+}
+const KIND_PLURAL: Record<RelationshipKind, string> = {
+  positive: 'positivas',
+  negative: 'negativas',
+  unknown: 'desconhecidas',
+}
+const KIND_ORDER: RelationshipKind[] = ['positive', 'negative', 'unknown']
+const DRAFT_NOTE = 'Rascunho: confira com o livro'
 
 /** Sorteia uma pergunta do tipo que nenhuma outra relação usa; se todas estão em uso, qualquer uma. */
 export function drawQuestion(
@@ -61,6 +72,7 @@ export function RelationshipsTab({
               name: '',
               description: '',
               hearts: 0,
+              icon: 'heart',
               kind: null,
               question: '',
               answer: '',
@@ -122,6 +134,7 @@ function RelationshipCard({
   const [pending, setPending] = useState<PresetRelationshipQuestion | null>(null)
   const [qKey, setQKey] = useState(0)
   const current = presets.find((p) => nameKey(p.text) === nameKey(rel.question))
+  const kindIsDraft = !!rel.kind && presets.some((p) => p.kind === rel.kind && p.draft)
 
   const setKind = (kind: RelationshipKind) => {
     if (rel.kind === kind) return
@@ -178,7 +191,7 @@ function RelationshipCard({
           placeholder="Nome do colega ou morador..."
           className="order-1 kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-[#17111F]"
         />
-        <Hearts value={rel.hearts ?? 0} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
+        <Hearts value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
         <button
           type="button"
           aria-label={`Remover relação ${rel.name || idx + 1}`}
@@ -206,6 +219,29 @@ function RelationshipCard({
             )}
           </>,
         )}
+        <div role="group" aria-label="Ícone do medidor" className="ml-auto mb-1 inline-flex gap-1">
+          {(['heart', 'skull'] as RelationshipIcon[]).map((ic) => {
+            const on = (rel.icon ?? 'heart') === ic
+            return (
+              <button
+                key={ic}
+                type="button"
+                data-testid={`relationship-icon-${ic}`}
+                aria-pressed={on}
+                aria-label={ic === 'heart' ? 'Medidor com corações' : 'Medidor com caveiras'}
+                title={ic === 'heart' ? 'Corações' : 'Caveiras'}
+                onClick={() => onUpdate(rel.id, { icon: ic })}
+                className={`h-[28px] w-[30px] inline-flex items-center justify-center rounded-md border-2 p-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
+                  on
+                    ? 'bg-[#FFFDF7] border-[#17111F] shadow-[2px_2px_0_#17111F] ring-2 ring-[#F2C230]'
+                    : 'bg-[#FFFDF7]/60 border-[#17111F]/55 hover:bg-[#FFFDF7] hover:border-[#17111F]'
+                }`}
+              >
+                <span className="block h-5 w-5">{ic === 'heart' ? <ArcadeHeart filled={on} /> : <ArcadeSkull filled={on} />}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {tab === 'about' ? (
@@ -221,8 +257,8 @@ function RelationshipCard({
       ) : (
         <div role="tabpanel" className="space-y-2 pt-1">
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Tipo da relação" className="inline-flex gap-1.5">
-              {(['positive', 'negative'] as RelationshipKind[]).map((k) => (
+            <div role="group" aria-label="Tipo da relação" className="flex flex-wrap gap-1.5">
+              {KIND_ORDER.map((k) => (
                 <button
                   key={k}
                   type="button"
@@ -233,7 +269,9 @@ function RelationshipCard({
                     rel.kind === k
                       ? k === 'positive'
                         ? 'bg-[#3FB5A8] border-[#17111F] text-[#17111F]'
-                        : 'bg-[#E5348B] border-[#17111F] text-[#17111F]'
+                        : k === 'negative'
+                          ? 'bg-[#E5348B] border-[#17111F] text-[#17111F]'
+                          : 'bg-[#A77BD9] border-[#17111F] text-[#17111F]'
                       : 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
                   }`}
                 >
@@ -246,7 +284,7 @@ function RelationshipCard({
               data-testid="relationship-question-roll"
               disabled={!rel.kind}
               onClick={roll}
-              title={rel.kind ? 'Sortear uma pergunta do livro' : 'Escolha Positivo ou Negativo primeiro'}
+              title={rel.kind ? 'Sortear uma pergunta do livro' : 'Escolha o tipo primeiro'}
               className="min-h-[36px] inline-flex items-center gap-1.5 pl-2 pr-3 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
             >
               <PolyhedralDie die="d6" className="w-6 h-6" />
@@ -263,6 +301,12 @@ function RelationshipCard({
               Escolher da lista
             </button>
           </div>
+
+          {kindIsDraft && (
+            <p data-testid="relationship-question-draft" className="text-xs font-semibold text-[#7A4B06]">
+              {DRAFT_NOTE}
+            </p>
+          )}
 
           {pending && (
             <div
@@ -304,7 +348,7 @@ function RelationshipCard({
             </p>
           ) : (
             <p className="text-[14px] italic text-[#5E4E70]">
-              {rel.kind ? 'Sorteie uma pergunta ou escolha da lista.' : 'Escolha Positivo ou Negativo para sortear uma pergunta.'}
+              {rel.kind ? 'Sorteie uma pergunta ou escolha da lista.' : 'Escolha o tipo para sortear uma pergunta.'}
             </p>
           )}
 
@@ -323,12 +367,17 @@ function RelationshipCard({
 
       {listOpen && rel.kind && (
         <MenuDialog
-          kicker={`Perguntas ${rel.kind === 'positive' ? 'positivas' : 'negativas'}`}
+          kicker={`Perguntas ${KIND_PLURAL[rel.kind]}`}
           title="Escolher pergunta"
           testId="relationship-question-menu"
           widthClass="max-w-2xl"
           onClose={() => setListOpen(false)}
         >
+          {kindIsDraft && (
+            <p data-testid="relationship-question-draft-list" className="px-4 pt-3 text-xs font-semibold text-[#7A4B06]">
+              {DRAFT_NOTE}
+            </p>
+          )}
           <ul className="p-4 space-y-2">
             {presets
               .filter((p) => p.kind === rel.kind)
@@ -376,7 +425,7 @@ function RelationshipCard({
 }
 
 /** Cinco corações em sequência: clicar no n enche do 1 ao n; clicar no n com exatamente n cheios deixa n - 1. */
-function Hearts({ value, onChange }: { value: number; onChange: (slot: number) => void }) {
+function Hearts({ value, icon, onChange }: { value: number; icon: RelationshipIcon; onChange: (slot: number) => void }) {
   const [pop, setPop] = useState<{ n: number; from: number; to: number } | null>(null)
   const click = (slot: number) => {
     const to = nextFill(value, slot)
@@ -384,7 +433,7 @@ function Hearts({ value, onChange }: { value: number; onChange: (slot: number) =
     onChange(slot)
   }
   return (
-    <div data-testid="relationship-hearts" data-hearts={value} role="group" aria-label={`Afeto: ${value} de 5 corações`} className="order-3 max-lg:basis-full lg:order-2 flex items-center shrink-0">
+    <div data-testid="relationship-hearts" data-hearts={value} role="group" data-icon={icon} aria-label={`${icon === 'skull' ? 'Ódio' : 'Afeto'}: ${value} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`} className="order-3 max-lg:basis-full lg:order-2 flex items-center shrink-0">
       {[1, 2, 3, 4, 5].map((slot) => {
         const filled = slot <= value
         const popping = pop !== null && slot > pop.from && slot <= pop.to
@@ -394,12 +443,12 @@ function Hearts({ value, onChange }: { value: number; onChange: (slot: number) =
             type="button"
             data-testid={`relationship-heart-${slot}`}
             aria-pressed={filled}
-            aria-label={`${slot} de 5 corações`}
+            aria-label={`${slot} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`}
             onClick={() => click(slot)}
             className="h-8 w-8 max-lg:h-11 max-lg:w-10 inline-flex items-center justify-center rounded-md p-0 bg-transparent border-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
           >
             <span className={`block h-7 w-7 ${popping ? 'kob-heart-pop' : ''}`}>
-              <ArcadeHeart filled={filled} />
+              {icon === 'skull' ? <ArcadeSkull filled={filled} /> : <ArcadeHeart filled={filled} />}
             </span>
           </button>
         )

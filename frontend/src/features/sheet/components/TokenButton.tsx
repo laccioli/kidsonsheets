@@ -1,10 +1,8 @@
-import { ArcadeCoin } from '../icons/ArcadeCoin'
+import { HeadlightTokenGraphic } from '../icons/KobIcons'
 
 export interface TokenFx {
-  /** Sobe a cada mudança: reinicia a animação mesmo com cliques seguidos. */
+  /** Sobe a cada mudança: reinicia a entrada curta mesmo com cliques seguidos. */
   n: number
-  /** Atraso (0 a 40 ms) para as moedas que mudam juntas não girarem no mesmo quadro. */
-  delay: number
 }
 
 interface TokenButtonProps {
@@ -15,8 +13,8 @@ interface TokenButtonProps {
 }
 
 /**
- * Moeda de fliperama. Parada o resto do tempo; ao mudar de estado dá um giro curto no eixo Y
- * e um brilho diagonal passa pela face. Só CSS (index.css); sem movimento com prefers-reduced-motion.
+ * Token (farol). Aceso tem brilho fixo (halo de pontos do desenho + sombra estática);
+ * ao mudar de estado só faz uma entrada curta (opacidade e escala, 160 ms). Sem animação contínua.
  */
 export function TokenButton({ index, lit, fx, onToggle }: TokenButtonProps) {
   return (
@@ -26,23 +24,15 @@ export function TokenButton({ index, lit, fx, onToggle }: TokenButtonProps) {
       aria-pressed={lit}
       aria-label={`Token ${index + 1} (${lit ? 'aceso' : 'apagado'})`}
       onClick={onToggle}
-      className="relative flex-1 min-w-[50px] max-w-[76px] aspect-square rounded-full p-0 bg-transparent border-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#F2C230]"
+      className="relative flex-1 min-w-[50px] max-w-[76px] aspect-square rounded-full p-0 bg-transparent border-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
     >
       <span
-        key={`coin-${fx?.n ?? 0}`}
-        className={`block w-full h-full ${fx ? 'kob-coin-flip' : ''} ${lit ? '' : 'opacity-80'}`}
-        style={fx ? { animationDelay: `${fx.delay}ms` } : undefined}
+        key={`token-${fx?.n ?? 0}`}
+        className={`block w-full h-full ${fx ? 'kob-token-in' : ''}`}
+        style={lit ? { filter: 'drop-shadow(0 0 5px rgba(217, 224, 74, 0.7))' } : undefined}
       >
-        <ArcadeCoin lit={lit} />
+        <HeadlightTokenGraphic lit={lit} index={index} />
       </span>
-      {fx && (
-        <span
-          key={`shine-${fx.n}`}
-          className="kob-coin-shine kob-coin-shine-run"
-          style={{ ['--d' as string]: `${fx.delay}ms` }}
-          aria-hidden="true"
-        />
-      )}
     </button>
   )
 }

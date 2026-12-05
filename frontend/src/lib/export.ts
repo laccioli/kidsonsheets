@@ -167,9 +167,10 @@ export function normalizeSheetData(
       ? obj.relationships.map((rel) => {
           const raw = rel as unknown as Record<string, unknown>
           const h = typeof raw.hearts === 'number' && Number.isFinite(raw.hearts) ? Math.round(raw.hearts) : 0
-          const kind = raw.kind === 'positive' || raw.kind === 'negative' ? raw.kind : null
+          const kind = raw.kind === 'positive' || raw.kind === 'negative' || raw.kind === 'unknown' ? raw.kind : null
           return {
             ...rel,
+            icon: raw.icon === 'skull' ? ('skull' as const) : ('heart' as const),
             hearts: Math.max(0, Math.min(5, h)),
             kind,
             question: asString(raw.question, 300),

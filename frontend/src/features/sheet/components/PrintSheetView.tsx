@@ -283,20 +283,25 @@ export function PrintSheetView({
             {data.relationships.map((rel) => (
               <li key={rel.id}>
                 <strong>{rel.name || 'Sem nome'}</strong>{' '}
-                <span
-                  data-testid="print-hearts"
-                  aria-label={`${rel.hearts ?? 0} de 5 corações`}
-                  className="tracking-wider"
-                >
-                  {'♥'.repeat(Math.max(0, Math.min(5, rel.hearts ?? 0)))}
-                  <span className="text-neutral-400">
-                    {'♥'.repeat(5 - Math.max(0, Math.min(5, rel.hearts ?? 0)))}
-                  </span>
-                </span>
+                {(() => {
+                  const glyph = rel.icon === 'skull' ? '☠︎' : '♥︎'
+                  const n = Math.max(0, Math.min(5, rel.hearts ?? 0))
+                  return (
+                    <span
+                      data-testid="print-hearts"
+                      data-icon={rel.icon === 'skull' ? 'skull' : 'heart'}
+                      aria-label={`${n} de 5 ${rel.icon === 'skull' ? 'caveiras' : 'corações'}`}
+                      className="tracking-wider"
+                    >
+                      {glyph.repeat(n)}
+                      <span className="text-neutral-400">{glyph.repeat(5 - n)}</span>
+                    </span>
+                  )
+                })()}
                 : {rel.description || '—'}
                 {(rel.kind || rel.question || rel.answer) && (
                   <span data-testid="print-relationship-question" className="block mt-0.5 pl-3">
-                    {rel.kind && <strong>{rel.kind === 'positive' ? 'Positivo' : 'Negativo'}</strong>}
+                    {rel.kind && <strong>{rel.kind === 'positive' ? 'Positivo' : rel.kind === 'negative' ? 'Negativo' : 'Desconhecido'}</strong>}
                     {rel.question && <> · {rel.question}</>}
                     {rel.answer && <span className="block italic">R: {rel.answer}</span>}
                   </span>

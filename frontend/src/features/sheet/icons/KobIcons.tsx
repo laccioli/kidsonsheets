@@ -374,3 +374,79 @@ export function TabSheetIcon({ className = 'w-6 h-6' }: IconProps) {
     </svg>
   )
 }
+
+/** Gráfico da Ficha de Fliperama / Farol de Bicicleta (58px+) */
+export function HeadlightTokenGraphic({ lit, index }: { lit: boolean; index: number }) {
+  const rayAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+  return (
+    <svg viewBox="0 0 68 68" className="w-full h-full overflow-visible" aria-hidden="true">
+      {lit ? (
+        <g>
+          {/* Halo de retícula estilo farol da capa da 2ª edição */}
+          {rayAngles.map((deg) => {
+            const rad = (deg * Math.PI) / 180
+            const r1 = 27
+            const r2 = 32.5
+            return (
+              <g key={`${index}-${deg}`}>
+                <circle
+                  cx={34 + Math.cos(rad) * r1}
+                  cy={34 + Math.sin(rad) * r1}
+                  r="1.9"
+                  fill="#D9E04A"
+                  opacity="0.9"
+                />
+                <circle
+                  cx={34 + Math.cos(rad + 0.26) * r2}
+                  cy={34 + Math.sin(rad + 0.26) * r2}
+                  r="1.2"
+                  fill="#FAFFAD"
+                  opacity="0.72"
+                />
+              </g>
+            )
+          })}
+          <circle cx="35.5" cy="36" r="22" fill={INK} />
+          <circle cx="34" cy="34" r="22" fill="#D9E04A" stroke={INK} strokeWidth="2.8" />
+          <circle
+            cx="34"
+            cy="34"
+            r="16.5"
+            fill="#FAFFAD"
+            stroke={INK}
+            strokeWidth="1.8"
+            strokeDasharray="4 2.5"
+          />
+          <polygon
+            points="34,21 37.3,29.2 46,29.9 39.3,35.6 41.4,44.2 34,39.5 26.6,44.2 28.7,35.6 22,29.9 30.7,29.2"
+            fill="#F2C230"
+            stroke={INK}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+        </g>
+      ) : (
+        <g>
+          <circle cx="35.5" cy="36" r="21" fill="#0E071A" />
+          <circle cx="34" cy="34" r="21" fill="#32204D" stroke="#5E3FA3" strokeWidth="2.4" />
+          <circle
+            cx="34"
+            cy="34"
+            r="15.5"
+            fill="#241539"
+            stroke="#5E3FA3"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+          />
+          <polygon
+            points="34,23 36.8,29.8 44,30.4 38.4,35.1 40.2,42.2 34,38.3 27.8,42.2 29.6,35.1 24,30.4 31.2,29.8"
+            fill="#4B3273"
+            stroke="#17111F"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+    </svg>
+  )
+}

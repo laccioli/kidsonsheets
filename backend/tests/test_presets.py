@@ -122,7 +122,7 @@ def test_atributos_com_os_nomes_do_livro(presets):
 
 def test_perguntas_de_relacionamento(presets):
     perguntas = presets["relationship_questions"]
-    assert len(perguntas) == 40
+    assert len(perguntas) == 60
     for kind in ("positive", "negative"):
         do_tipo = [q for q in perguntas if q["kind"] == kind]
         assert [q["number"] for q in do_tipo] == list(range(1, 21))
@@ -221,3 +221,15 @@ def test_perguntas_prontas(presets):
         assert set(q) == {"id", "text", "archetype_id"} and q["archetype_id"] in tropos
         assert q["text"].strip().endswith("?") and len(q["text"]) <= 200, q["id"]
 
+
+
+def test_perguntas_de_desconhecido(client):
+    """Contrato v1.4: terceiro tipo de relacionamento, com as 20 perguntas da página H do livro (nada em rascunho)."""
+    presets = client.get("/api/presets").json()
+    desconhecido = [q for q in presets["relationship_questions"] if q["kind"] == "unknown"]
+    assert [q["number"] for q in desconhecido] == list(range(1, 21))
+    assert all(q["id"] == f"unknown-{q['number']:02d}" for q in desconhecido)
+    assert desconhecido[0]["text"] == "Que coisa boa você ouviu sobre esse personagem mas não consegue acreditar?"
+    assert desconhecido[19]["text"].startswith("Você sabe que esse personagem está interessado em conhecê-lo.")
+    assert all(q["draft"] is False for q in presets["relationship_questions"])
+    assert "relationship_questions" not in presets["draft_sections"]
