@@ -1323,3 +1323,43 @@ button.kob-die-btn:not(:disabled):active {
     z-index: 1;
   }
 }
+
+/* ==========================================================================
+   Login: onda nas letras da logo, uma letra depois da outra, sem pausa entre as passadas.
+   Cada letra e um <path>; o atraso (negativo) vem do style de cada uma. A duracao (1800 ms) e
+   12 letras x 150 ms (WAVE_STEP_MS em KidsOnSheetsLogo.tsx): a onda sai do ultimo S e ja entra no K.
+   As unidades sao as do viewBox (2601 de largura): 46 equivale a uns 7 px na tela.
+   ========================================================================== */
+.kob-logo-wave {
+  overflow: visible;
+}
+
+@keyframes kob-logo-wave {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0 -46px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-logo-letter {
+    animation: kob-logo-wave 1800ms ease-in-out infinite;
+  }
+}
+
+/* Subtitulo do login: mesma largura da logo, encostado a direita (sob o ultimo S de SHEETS). */
+.kob-logo-subtitle-row {
+  width: min(88%, 372px);
+  margin-inline: auto;
+  text-align: right;
+}
+
+@media (min-width: 1024px) {
+  .kob-logo-subtitle-row {
+    width: min(94%, 440px);
+  }
+}
