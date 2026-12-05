@@ -332,45 +332,45 @@ export function CampaignPage() {
           </Link>
 
           <div className="mb-6 flex flex-col gap-3 min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1
-                data-testid="campaign-title"
-                className="font-display text-4xl sm:text-6xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow kob-title-in leading-none break-words min-w-0"
-              >
-                {campaign.name}
-              </h1>
-              <span
-                data-testid="campaign-role"
-                data-role={campaign.role}
-                className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
-              >
-                {isGm ? 'Mestre' : 'Jogador'}
-              </span>
-              {campaign.archived && (
-                <span
-                  data-testid="campaign-archived"
-                  className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#C7B9A1] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 min-w-0">
+                <h1
+                  data-testid="campaign-title"
+                  className="font-display text-4xl sm:text-6xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow kob-title-in leading-none break-words min-w-0"
                 >
-                  Arquivada
+                  {campaign.name}
+                </h1>
+                <span
+                  data-testid="campaign-role"
+                  data-role={campaign.role}
+                  className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
+                >
+                  {isGm ? 'Mestre' : 'Jogador'}
                 </span>
-              )}
+                {campaign.archived && (
+                  <span
+                    data-testid="campaign-archived"
+                    className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#C7B9A1] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
+                  >
+                    Arquivada
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                data-testid="campaign-safety-open"
+                onClick={() => setSafetyOpen(true)}
+                className={`${BTN_SECONDARY} shrink-0`}
+              >
+                <ShieldCheck className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
+                <span>Linhas e véus</span>
+              </button>
             </div>
             {campaign.description.trim() && (
               <p className="max-w-3xl text-[15px] leading-relaxed text-[#C7AFE8] whitespace-pre-line break-words">
                 {campaign.description}
               </p>
             )}
-            <div>
-              <button
-                type="button"
-                data-testid="campaign-safety-open"
-                onClick={() => setSafetyOpen(true)}
-                className={BTN_SECONDARY}
-              >
-                <ShieldCheck className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
-                <span>Linhas e véus</span>
-              </button>
-            </div>
           </div>
 
           {campaign.archived && (
@@ -507,7 +507,16 @@ export function CampaignPage() {
                   <MemberCard
                     member={member}
                     index={index}
-                    openSheetTo={isGm ? `/campaigns/${campaign.id}/sheets` : undefined}
+                    openSheetTo={
+                      isGm && member.sheet?.id !== campaign.my_sheet_id
+                        ? `/campaigns/${campaign.id}/sheets`
+                        : undefined
+                    }
+                    ownSheetTo={
+                      member.sheet && member.sheet.id === campaign.my_sheet_id
+                        ? `/sheets/${encodeURIComponent(member.sheet.id)}`
+                        : undefined
+                    }
                     canRemove={isGm === true}
                     removeDisabled={busy}
                     onRemove={(m) => {
