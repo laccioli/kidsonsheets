@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     login_window_seconds: int = 300
     max_portrait_bytes: int = 2_097_152
     max_sheets_per_user: int = 50
+    max_campaigns_per_user: int = 10
+    max_campaign_members: int = 12
+    campaign_join_max_attempts: int = 10
+    campaign_join_window_seconds: int = 300
 
 
 @lru_cache

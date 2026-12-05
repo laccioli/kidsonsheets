@@ -78,3 +78,39 @@ def code_of(resp) -> str | None:
         return resp.json()["detail"]["code"]
     except (KeyError, TypeError, ValueError):
         return None
+
+
+# --- mesas (campanhas) ---------------------------------------------------------------------
+
+
+def add_user(client, username: str) -> str:
+    """Cadastra outro usuário e devolve a sessão dele; o cliente fica com a sessão que tinha."""
+    previous = token_of(client)
+    client.cookies.clear()
+    resp = register(client, username)
+    assert resp.status_code == 201, resp.text
+    token = token_of(client)
+    use_token(client, previous)
+    return token
+
+
+def create_campaign(client, name: str = "Mesa Teste", **extra):
+    return client.post("/api/campaigns", json={"name": name, **extra})
+
+
+def new_campaign(client, name: str = "Mesa Teste", **extra) -> dict:
+    resp = create_campaign(client, name, **extra)
+    assert resp.status_code == 201, resp.text
+    return resp.json()
+
+
+def join_campaign(client, code: str):
+    return client.post("/api/campaigns/join", json={"code": code})
+
+
+def link_sheet(client, campaign_id: int, sheet_id: str | None):
+    return client.put(f"/api/campaigns/{campaign_id}/my-sheet", json={"sheet_id": sheet_id})
+
+
+def put_sheet(client, sheet: dict, data: dict):
+    return client.put(f"/api/sheets/{sheet['id']}", json={"version": sheet["version"], "data": data})

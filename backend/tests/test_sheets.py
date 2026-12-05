@@ -10,7 +10,7 @@ from helpers import (
 )
 
 SUMMARY_KEYS = {
-    "id", "kind", "name", "archetype", "age", "campaign_id", "portrait_url", "version", "updated_at",
+    "id", "kind", "name", "archetype", "age", "campaign_id", "campaign_name", "portrait_url", "version", "updated_at",
 }
 OUT_KEYS = SUMMARY_KEYS | {"owner_id", "created_at", "data"}
 

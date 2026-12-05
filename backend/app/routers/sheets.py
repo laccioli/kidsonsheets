@@ -12,7 +12,7 @@ from starlette.datastructures import UploadFile
 from app.core.clock import utcnow
 from app.core.errors import ApiError
 from app.db.engine import get_db
-from app.db.models import Sheet, User
+from app.db.models import Campaign, Sheet, User
 from app.schemas.sheet import PortraitOut, SheetCreate, SheetOut, SheetSummary, SheetUpdate
 from app.services import portraits
 from app.services import sheets as sheets_service
@@ -29,7 +29,9 @@ def _media_dir(request: Request) -> Path:
 async def list_sheets(
     user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ) -> list[SheetSummary]:
-    return [sheets_service.to_summary(s) for s in await sheets_service.list_sheets(db, user)]
+    sheets = await sheets_service.list_sheets(db, user)
+    names = await sheets_service.campaign_names(db, sheets)
+    return [sheets_service.to_summary(s, names.get(s.campaign_id)) for s in sheets]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=SheetOut)
@@ -49,7 +51,8 @@ async def create_sheet(
 async def get_sheet(
     sheet_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ) -> SheetOut:
-    return sheets_service.to_out(await sheets_service.get_owned_sheet(db, user, sheet_id))
+    sheet = await sheets_service.get_owned_sheet(db, user, sheet_id)
+    return sheets_service.to_out(sheet, await sheets_service.campaign_name_of(db, sheet))
 
 
 @router.put("/{sheet_id}", response_model=SheetOut)
@@ -61,7 +64,7 @@ async def update_sheet(
 ) -> SheetOut:
     sheet = await sheets_service.update_sheet(db, user, sheet_id, body.version, body.data)
     await db.commit()
-    return sheets_service.to_out(sheet)
+    return sheets_service.to_out(sheet, await sheets_service.campaign_name_of(db, sheet))
 
 
 @router.delete("/{sheet_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -73,6 +76,11 @@ async def delete_sheet(
 ) -> Response:
     sheet = await sheets_service.get_owned_sheet(db, user, sheet_id)
     portrait_file = sheet.portrait_file
+    if sheet.campaign_id is not None:
+        await sheets_service.detach_sheets(db, sheet.campaign_id, [sheet.id])
+        await db.execute(
+            update(Campaign).where(Campaign.id == sheet.campaign_id).values(updated_at=utcnow())
+        )
     await db.execute(delete(Sheet).where(Sheet.id == sheet.id))
     await db.commit()
     portraits.remove_portrait_file(_media_dir(request), portrait_file)
@@ -141,7 +149,7 @@ async def get_portrait(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> FileResponse:
-    sheet = await sheets_service.get_owned_sheet(db, user, sheet_id)
+    sheet = await sheets_service.get_owned_sheet_or_member_view(db, user, sheet_id)
     path = portraits.portrait_path(_media_dir(request), sheet.portrait_file) if sheet.portrait_file else None
     if path is None or not path.is_file():
         raise ApiError(404, "portrait_not_found", "Esta ficha não tem retrato.")
