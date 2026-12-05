@@ -259,6 +259,9 @@ export function CampaignPage() {
 
   const isGm = campaign?.role === 'gm'
   const mine = campaign?.members.find((m) => m.user_id === user?.id)
+  // O mestre só ganha cartão se tiver ficha vinculada (nem todo mestre joga). Jogador sem ficha continua aparecendo.
+  const gmMember = campaign?.members.find((m) => m.role === 'gm')
+  const visibleMembers = (campaign?.members ?? []).filter((m) => m.role !== 'gm' || m.sheet !== null)
   const mySheetName = mine?.sheet?.name.trim() || (campaign?.my_sheet_id ? 'Personagem sem nome' : '')
 
   const shell = (children: ReactNode) => (
@@ -349,6 +352,14 @@ export function CampaignPage() {
                 >
                   {isGm ? 'Mestre' : 'Jogador'}
                 </span>
+                {!isGm && gmMember && !gmMember.sheet && (
+                  <span
+                    data-testid="campaign-gm-name"
+                    className="inline-flex items-center rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] px-2.5 py-0.5 text-sm font-semibold text-[#F3EADB] max-w-full"
+                  >
+                    <span className="truncate">Mestre: {gmMember.username}</span>
+                  </span>
+                )}
                 {campaign.archived && (
                   <span
                     data-testid="campaign-archived"
@@ -503,8 +514,13 @@ export function CampaignPage() {
           )}
 
           <section aria-label="Membros">
+            {visibleMembers.length === 0 && (
+              <p data-testid="campaign-members-empty" className="text-base font-medium text-[#C7AFE8]">
+                Ainda não há jogadores nesta mesa. Passe o código de convite para a turma.
+              </p>
+            )}
             <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0 m-0">
-              {campaign.members.map((member, index) => (
+              {visibleMembers.map((member, index) => (
                 <li key={member.user_id} className="min-w-0">
                   <MemberCard
                     member={member}
