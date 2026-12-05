@@ -1010,7 +1010,7 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
 }
 
 /* ============================================================
-   Microinteracoes (160 ms): realce sutil ao passar, leve reducao ao clicar. Sem quique, giro ou brilho correndo.
+   Microinteracoes (160 ms): realce sutil ao passar, leve reducao ao clicar. Sem quique nem giro; brilho correndo so nos cartoes do anuario (.kob-sheen).
    Usa as propriedades independentes `translate` e `scale`, que nao brigam com o `transform` de popovers e tokens.
    ============================================================ */
 button,
@@ -1120,5 +1120,74 @@ button.kob-die-btn:not(:disabled):active {
   .kob-lift:hover,
   .kob-lift:not([hidden]):active {
     translate: none !important;
+  }
+}
+
+/* ============================================================
+   Rodada 10: titulo do anuario entra subindo; brilho (sheen) passa nos cartoes de ficha.
+   A camada .kob-sheen e filha do cartao (sem overflow hidden nele, para nao cortar a fita).
+   ============================================================ */
+.kob-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.kob-sheen::before,
+.kob-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 70%,
+    transparent 100%
+  );
+  translate: -130% 0;
+}
+
+@keyframes kob-title-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes kob-sheen-sweep {
+  from {
+    translate: -130% 0;
+  }
+  to {
+    translate: 330% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-title-in {
+    animation: kob-title-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .kob-sheen::before {
+    animation: kob-sheen-sweep 900ms ease-out 1 both;
+    animation-delay: inherit;
+  }
+
+  /* A passada do hover fica no ::after: assim a animacao de entrada (::before) nunca troca de nome
+     e nao recomeca quando o mouse sai do cartao. */
+  [data-testid='sheet-card']:hover .kob-sheen::after,
+  [data-testid='sheet-card']:focus-within .kob-sheen::after {
+    animation: kob-sheen-sweep 900ms ease-out 1 both;
   }
 }

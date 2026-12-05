@@ -184,14 +184,14 @@ export function SheetsListPage() {
       </header>
 
       <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 kob-rise-in">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-none">
+            <h1 className="font-display text-5xl sm:text-6xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow kob-title-in leading-none">
               Meu Anuário
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 kob-rise-in">
             <input
               ref={importInputRef}
               type="file"
@@ -344,6 +344,12 @@ export function SheetsListPage() {
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
+
+                  <span
+                    className="kob-sheen"
+                    aria-hidden="true"
+                    style={{ animationDelay: `${Math.min(index, 8) * 60 + 80 + 450}ms` }}
+                  />
                 </article>
               )
             })}
