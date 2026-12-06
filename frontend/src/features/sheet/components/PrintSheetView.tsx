@@ -10,6 +10,7 @@ import {
   type SheetData,
 } from '../../../types/sheet'
 import { PolyhedralDie } from '../dice/PolyhedralDie'
+import { ArcadeHeart, ArcadeSkull } from '../icons/ArcadeMeter'
 import { renderTiptapNode } from './richText'
 
 interface PrintSheetViewProps {
@@ -108,7 +109,7 @@ export function PrintSheetView({
       <div className="grid grid-cols-2 gap-4">
         <section>
           <h2 className="font-display text-lg uppercase tracking-wide border-b border-neutral-400 pb-1 mb-2">
-            Pontos Fortes ({data.strengths.length})
+            Pontos Fortes ({data.strengths.filter((s) => !s.age_group).length}/2)
           </h2>
           {data.strengths.length === 0 ? (
             <p className="text-xs text-neutral-600">Nenhuma força registrada.</p>
@@ -116,7 +117,11 @@ export function PrintSheetView({
             <ul className="space-y-1.5 text-xs">
               {data.strengths.map((s) => (
                 <li key={s.id}>
-                  <strong>{s.name || 'Sem título'}:</strong> {s.description || '—'}
+                  <strong>
+                    {s.name || 'Sem título'}
+                    {s.age_group ? ` (${AGE_GROUP_LABELS[s.age_group]})` : ''}:
+                  </strong>{' '}
+                  {s.description || '—'}
                 </li>
               ))}
             </ul>
@@ -221,17 +226,22 @@ export function PrintSheetView({
                 <strong>{rel.name || 'Sem nome'}</strong>{' '}
                 {rel.tag && <span data-testid="print-relationship-tag">({rel.tag}) </span>}
                 {(() => {
-                  const glyph = rel.icon === 'skull' ? '☠︎' : '♥︎'
+                  const skull = rel.icon === 'skull'
                   const n = Math.max(0, Math.min(5, rel.hearts ?? 0))
                   return (
                     <span
                       data-testid="print-hearts"
-                      data-icon={rel.icon === 'skull' ? 'skull' : 'heart'}
-                      aria-label={`${n} de 5 ${rel.icon === 'skull' ? 'caveiras' : 'corações'}`}
-                      className="tracking-wider"
+                      data-icon={skull ? 'skull' : 'heart'}
+                      data-hearts={n}
+                      aria-label={`${n} de 5 ${skull ? 'caveiras' : 'corações'}`}
+                      className="inline-flex items-center gap-px align-middle"
                     >
-                      {glyph.repeat(n)}
-                      <span className="text-neutral-400">{glyph.repeat(5 - n)}</span>
+                      {/* Ícones desenhados, como na tela (o caractere de caveira saía ilegível no PDF). */}
+                      {[1, 2, 3, 4, 5].map((slot) => (
+                        <span key={slot} className="block h-[14px] w-[14px]">
+                          {skull ? <ArcadeSkull filled={slot <= n} /> : <ArcadeHeart filled={slot <= n} />}
+                        </span>
+                      ))}
                     </span>
                   )
                 })()}

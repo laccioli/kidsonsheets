@@ -48,6 +48,7 @@ export type SheetAction =
   | { type: 'SET_ATTRIBUTE_BONUS'; id: AttributeId; bonus: number }
   | { type: 'TOGGLE_TOKEN'; index: number }
   | { type: 'ADD_STRENGTH'; strength: Strength }
+  | { type: 'TAG_AGE_STRENGTH'; id: string; group: AgeGroupId }
   | { type: 'UPDATE_STRENGTH'; id: string; patch: Partial<Omit<Strength, 'id'>> }
   | { type: 'REMOVE_STRENGTH'; id: string }
   | { type: 'ADD_INJURY'; injury: Injury }
@@ -99,13 +100,40 @@ export function countFilled(flags: readonly boolean[]): number {
   return flags.filter(Boolean).length
 }
 
-function withAgeStrength(strengths: Strength[], strengthId: string | null, presets: Presets): Strength[] {
-  if (!strengthId || strengths.length >= 12) return strengths
+/** "Habilidoso em..." (preset com reticências) casa com "Habilidoso em eletrônica"; os outros, só com o nome igual. */
+function ageNameMatches(strengthName: string, presetName: string): boolean {
+  const key = nameKey(strengthName)
+  const preset = nameKey(presetName)
+  if (key === preset) return true
+  let base = preset
+  while (base.endsWith('.') || base.endsWith('…') || base.endsWith(' ')) base = base.slice(0, -1)
+  return base.length > 0 && base.length < preset.length && key.startsWith(base)
+}
+
+/**
+ * Ponto forte que veio da faixa de idade: o marcado com `age_group`; em ficha anterior à marca,
+ * o primeiro sem marca que tem o nome do preset da faixa.
+ */
+export function findAgeStrength(strengths: Strength[], groupId: AgeGroupId | null, presets: Presets): Strength | null {
+  if (!groupId) return null
+  const marked = strengths.find((s) => s.age_group === groupId)
+  if (marked) return marked
+  const group = presets.age_groups.find((g) => g.id === groupId)
+  const preset = group?.strength_id ? presets.strengths.find((s) => s.id === group.strength_id) : null
+  if (!preset) return null
+  return strengths.find((s) => !s.age_group && ageNameMatches(s.name, preset.name)) ?? null
+}
+
+function withAgeStrength(strengths: Strength[], groupId: AgeGroupId, strengthId: string | null, presets: Presets): Strength[] {
+  if (!strengthId) return strengths
   const preset = presets.strengths.find((s) => s.id === strengthId)
   if (!preset) return strengths
   const key = nameKey(preset.name)
-  if (strengths.some((s) => nameKey(s.name) === key)) return strengths
-  return [...strengths, { id: crypto.randomUUID(), name: preset.name, description: preset.description }]
+  // Já estava na ficha, escolhido à mão: passa a ser o da idade (deixa de contar nos 2), em vez de entrar duas vezes.
+  const same = strengths.find((s) => nameKey(s.name) === key)
+  if (same) return strengths.map((s) => (s === same ? { ...s, age_group: groupId } : s))
+  if (strengths.length >= 12) return strengths
+  return [...strengths, { id: crypto.randomUUID(), name: preset.name, description: preset.description, age_group: groupId }]
 }
 
 /**
@@ -123,12 +151,8 @@ export function swapAgeBonus(data: SheetData, target: AgeGroupId | null, presets
       const delta = old.bonuses[attrId] ?? 0
       if (delta !== 0) attrs[attrId] = { ...attrs[attrId], bonus: clamp(attrs[attrId].bonus - delta, -5, 5) }
     }
-    const oldStr = old.strength_id ? presets.strengths.find((s) => s.id === old.strength_id) : null
-    if (oldStr) {
-      const key = nameKey(oldStr.name)
-      const idx = strengths.findIndex((s) => nameKey(s.name) === key)
-      if (idx >= 0) strengths = strengths.filter((_, i) => i !== idx)
-    }
+    const oldStr = findAgeStrength(strengths, old.id, presets)
+    if (oldStr) strengths = strengths.filter((s) => s !== oldStr)
   }
 
   const next = groupOf(target)
@@ -137,7 +161,7 @@ export function swapAgeBonus(data: SheetData, target: AgeGroupId | null, presets
       const delta = next.bonuses[attrId] ?? 0
       if (delta !== 0) attrs[attrId] = { ...attrs[attrId], bonus: clamp(attrs[attrId].bonus + delta, -5, 5) }
     }
-    strengths = withAgeStrength(strengths, next.strength_id, presets)
+    strengths = withAgeStrength(strengths, next.id, next.strength_id, presets)
   }
 
   return {
@@ -297,6 +321,16 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
         data: {
           ...state.data,
           strengths: [...state.data.strengths, action.strength],
+        },
+      }
+
+    // Ficha anterior à marca: só anota qual ponto forte veio da idade; não suja a ficha.
+    case 'TAG_AGE_STRENGTH':
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          strengths: state.data.strengths.map((s) => (s.id === action.id ? { ...s, age_group: action.group } : s)),
         },
       }
 

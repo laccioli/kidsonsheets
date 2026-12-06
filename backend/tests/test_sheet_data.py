@@ -8,7 +8,7 @@ from helpers import blank_data, create_sheet, new_sheet, set_path
 # --- fábricas de itens de lista (válidos) --------------------------------
 
 ITEMS = {
-    "strengths": lambda i=0: {"id": f"s{i}", "name": "Força", "description": "Faz algo"},
+    "strengths": lambda i=0: {"id": f"s{i}", "name": "Força", "description": "Faz algo", "age_group": None},
     "backpack": lambda i=0: {"id": f"b{i}", "name": "Lanterna", "quantity": 1, "notes": "", "favorite": False},
     "relationships": lambda i=0: {"id": f"r{i}", "target_sheet_id": None, "name": "Ana", "description": "", "hearts": 0, "icon": "heart",
                                  "kind": None, "question": "", "answer": "", "tag": ""},
@@ -552,7 +552,7 @@ def test_texto_com_acentos_emoji_e_espacos_volta_byte_a_byte(client):
     data = blank_data()
     set_path(data, "identity.name", nome)
     set_path(data, "details.fears", medo)
-    set_path(data, "strengths", [{"id": "s1", "name": " Ágil  ", "description": "çãõ 😀 "}])
+    set_path(data, "strengths", [{"id": "s1", "name": " Ágil  ", "description": "çãõ 😀 ", "age_group": None}])
     sheet = ok(client, data)
     assert sheet["name"] == nome
     lida = client.get(f"/api/sheets/{sheet['id']}").json()
