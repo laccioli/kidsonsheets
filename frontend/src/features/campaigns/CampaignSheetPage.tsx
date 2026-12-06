@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, Eye, Loader2, Pencil, Star, UserRound } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
+import { ArcadeHeart, ArcadeSkull } from '../sheet/icons/ArcadeMeter'
 import type { SheetOut } from '../../types/api'
 import {
   AGE_GROUP_LABELS,
@@ -322,7 +323,21 @@ export function CampaignSheetPage() {
             <ul className="m-0 list-none p-0 space-y-2">
               {strengths.map((s) => (
                 <li key={s.id} className="min-w-0">
-                  <p className="font-bold text-[#17111F] break-words">{s.name.trim() || 'Sem título'}</p>
+                  <p className="font-bold text-[#17111F] break-words">
+                    {s.name.trim() || 'Sem título'}
+                    {s.age_group && (
+                      <span
+                        data-testid="sheet-read-strength-age"
+                        className="ml-2 h-6 align-middle inline-flex items-center gap-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] px-2 text-xs font-bold leading-none text-[#0F4D46] whitespace-nowrap"
+                      >
+                        <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" aria-hidden="true">
+                          <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                          <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                        </svg>
+                        {AGE_GROUP_LABELS[s.age_group]}
+                      </span>
+                    )}
+                  </p>
                   {s.description.trim() && (
                     <Txt className="text-[15px] text-[#322640]">{s.description}</Txt>
                   )}
@@ -441,7 +456,7 @@ export function CampaignSheetPage() {
             <ul className="m-0 list-none p-0 space-y-3">
               {data.relationships.map((rel) => {
                 const n = Math.max(0, Math.min(5, rel.hearts ?? 0))
-                const glyph = rel.icon === 'skull' ? '☠︎' : '♥︎'
+                const skull = rel.icon === 'skull'
                 return (
                   <li
                     key={rel.id}
@@ -465,10 +480,14 @@ export function CampaignSheetPage() {
                         data-icon={rel.icon === 'skull' ? 'skull' : 'heart'}
                         data-hearts={n}
                         aria-label={`${n} de 5 ${rel.icon === 'skull' ? 'caveiras' : 'corações'}`}
-                        className="tracking-wider text-[#B51766]"
+                        className="inline-flex items-center gap-0.5 self-center"
                       >
-                        {glyph.repeat(n)}
-                        <span className="text-[#B8A990]">{glyph.repeat(5 - n)}</span>
+                        {/* Os mesmos ícones da tela de edição (o caractere de caveira ficava ilegível nesse tamanho). */}
+                        {[1, 2, 3, 4, 5].map((slot) => (
+                          <span key={slot} className="block h-[18px] w-[18px]">
+                            {skull ? <ArcadeSkull filled={slot <= n} /> : <ArcadeHeart filled={slot <= n} />}
+                          </span>
+                        ))}
                       </span>
                       {rel.kind && (
                         <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">
@@ -504,9 +523,13 @@ export function CampaignSheetPage() {
                       data-icon="heart"
                       data-hearts={0}
                       aria-label="0 de 5 corações"
-                      className="tracking-wider text-[#B8A990]"
+                      className="inline-flex items-center gap-0.5 self-center"
                     >
-                      {'♥︎'.repeat(5)}
+                      {[1, 2, 3, 4, 5].map((slot) => (
+                        <span key={slot} className="block h-[18px] w-[18px]">
+                          <ArcadeHeart filled={false} />
+                        </span>
+                      ))}
                     </span>
                     <span className="text-xs font-bold text-[#5E4E70]">{username}</span>
                   </div>

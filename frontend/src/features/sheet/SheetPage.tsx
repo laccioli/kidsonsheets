@@ -81,7 +81,8 @@ import {
   TabSheetIcon,
   TokenBlockIcon,
 } from './icons/KobIcons'
-import { countFilled, createInitialEditorState, nextFill, sheetReducer } from './sheetReducer'
+import { countFilled, createInitialEditorState, findAgeStrength, nextFill, sheetReducer } from './sheetReducer'
+import { properName } from '../../lib/text'
 
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
 type ActiveTab = 'details' | 'backpack' | 'relationships' | 'notebook'
@@ -313,6 +314,12 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           toSave = { ...toSave, consent: { ...toSave.consent, intimacy: fixedIntimacy } }
           dispatch({ type: 'UPDATE_CONSENT', patch: { intimacy: fixedIntimacy } })
         }
+        // Salvar sem sair do campo do nome (Ctrl+S): o nome próprio é acertado aqui também.
+        const fixedName = properName(toSave.identity.name)
+        if (fixedName !== toSave.identity.name) {
+          toSave = { ...toSave, identity: { ...toSave.identity, name: fixedName } }
+          dispatch({ type: 'UPDATE_IDENTITY', patch: { name: fixedName } })
+        }
         const updated = source
           ? await source.update(targetVersion, toSave)
           : await api.sheets.update(id, targetVersion, toSave)
@@ -438,6 +445,27 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const selectedAgeGroupLabel =
     selectedAgeGroup?.label ??
     (state.data.identity.age_group ? AGE_GROUP_LABELS[state.data.identity.age_group] : null)
+
+  // Ficha anterior à marca `age_group`: reconhece pelo nome o ponto forte que veio da idade e marca.
+  const ageBonusGroup = state.data.identity.age_bonus_group
+  useEffect(() => {
+    if (!presets || !ageBonusGroup) return
+    const found = findAgeStrength(state.data.strengths, ageBonusGroup, presets)
+    if (found && found.age_group !== ageBonusGroup) dispatch({ type: 'TAG_AGE_STRENGTH', id: found.id, group: ageBonusGroup })
+  }, [presets, ageBonusGroup, state.data.strengths])
+  const chosenStrengths = state.data.strengths.filter((s) => !s.age_group).length
+  // Passou de 2 escolhidos: o contador estremece uma vez (mesmo tremor da caixa da faixa de idade).
+  const strengthCountRef = useRef<HTMLSpanElement | null>(null)
+  const prevChosenStrengths = useRef(chosenStrengths)
+  useEffect(() => {
+    const el = strengthCountRef.current
+    if (el && chosenStrengths > 2 && chosenStrengths > prevChosenStrengths.current) {
+      el.classList.remove('kob-age-shake')
+      void el.offsetWidth
+      el.classList.add('kob-age-shake')
+    }
+    prevChosenStrengths.current = chosenStrengths
+  }, [chosenStrengths])
 
   const ageBonusLocked =
     state.data.identity.age_group !== null &&
@@ -1025,6 +1053,11 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       onChange={(e) =>
                         dispatch({ type: 'UPDATE_IDENTITY', patch: { name: e.target.value } })
                       }
+                      onBlur={(e) => {
+                        // Nome próprio: "eTHAN" vira "Ethan" (o campo mostra tudo em maiúsculas; o que muda é o valor guardado).
+                        const fixed = properName(e.target.value)
+                        if (fixed !== e.target.value) dispatch({ type: 'UPDATE_IDENTITY', patch: { name: fixed } })
+                      }}
                       placeholder="Ex: Michael Wheeler"
                       className="kob-ink-field mt-0.5 w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-[#17111F]"
                     />
@@ -1343,7 +1376,24 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
             <section className="flex-1 min-h-[155px] tall:min-h-[150px] kob-paper-sheet rounded-xl px-3.5 py-2.5 tall:py-2 flex flex-col overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2 tall:mb-1.5 shrink-0">
                 <h2 className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none">
-                  Pontos Fortes ({state.data.strengths.length}/12)
+                  Pontos Fortes{' '}
+                  <span
+                    ref={strengthCountRef}
+                    onAnimationEnd={() => strengthCountRef.current?.classList.remove('kob-age-shake')}
+                    className="inline-flex items-center gap-1 align-bottom"
+                  >
+                    <span data-testid="strength-count">({chosenStrengths}/2)</span>
+                    {chosenStrengths > 2 && (
+                      <span
+                        data-testid="strength-over-warning"
+                        title="Mais de 2 pontos fortes escolhidos (o da idade não conta)"
+                        className="inline-flex items-center shrink-0"
+                      >
+                        <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-[#17111F]" aria-hidden="true" />
+                        <span className="sr-only">Mais de 2 pontos fortes escolhidos (o da idade não conta)</span>
+                      </span>
+                    )}
+                  </span>
                 </h2>
 
                 <div className="flex items-center gap-1.5">
@@ -1389,16 +1439,33 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           placeholder="Nome do ponto forte..."
                           className="kob-ink-field flex-1 min-w-0 px-1 py-0.5 font-display text-lg tracking-wide text-[#17111F]"
                         />
-                        <button
-                          type="button"
-                          aria-label={`Remover ponto forte ${strength.name || idx + 1}`}
-                          onClick={() =>
-                            dispatch({ type: 'REMOVE_STRENGTH', id: strength.id })
-                          }
-                          className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                        {strength.age_group && (
+                          <span
+                            data-testid="strength-age-tag"
+                            title="Veio com a idade: não conta nos 2 pontos fortes"
+                            className="shrink-0 h-6 inline-flex items-center gap-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] px-2 text-xs font-bold leading-none text-[#0F4D46] whitespace-nowrap"
+                          >
+                            <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" aria-hidden="true">
+                              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                              <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                            </svg>
+                            {AGE_GROUP_LABELS[strength.age_group]}
+                          </span>
+                        )}
+                        {/* O ponto forte da idade não se apaga: ele sai sozinho quando a faixa muda. */}
+                        {!strength.age_group && (
+                          <button
+                            type="button"
+                            data-testid="strength-remove"
+                            aria-label={`Remover ponto forte ${strength.name || idx + 1}`}
+                            onClick={() =>
+                              dispatch({ type: 'REMOVE_STRENGTH', id: strength.id })
+                            }
+                            className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                       <AutoTextarea
                         minRows={2}

@@ -86,6 +86,8 @@ export interface Strength {
   id: string
   name: string
   description: string
+  /** Faixa de idade que deu este ponto forte; ausente ou null = escolhido pelo jogador (só esses contam nos 2). */
+  age_group?: AgeGroupId | null
 }
 
 export const MAX_INJURIES = 12

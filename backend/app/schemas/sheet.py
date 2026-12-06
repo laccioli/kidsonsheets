@@ -144,6 +144,8 @@ class Strength(_Strict):
     id: ItemId
     name: str = Field(default="", max_length=60)
     description: str = Field(default="", max_length=500)
+    # Faixa de idade que deu este ponto forte (D7). None = escolhido pelo jogador; só esses contam nos 2 da ficha.
+    age_group: AgeGroup | None = None
 
 
 class Bike(_Strict):
