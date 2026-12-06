@@ -1,15 +1,16 @@
-import { useState, type ReactNode } from 'react'
-import { Link2, Link2Off, Plus, Trash2, UserRound } from 'lucide-react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { ArrowDown, ArrowDownAZ, ArrowDownZA, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import { nameKey } from '../../../lib/text'
 import type { PresetRelationshipQuestion } from '../../../types/presets'
+import type { RelationshipSort } from '../sheetReducer'
 import type { Relationship, RelationshipIcon, RelationshipKind } from '../../../types/sheet'
 import { PolyhedralDie } from '../dice/PolyhedralDie'
 import { ArcadeHeart, ArcadeSkull } from '../icons/ArcadeMeter'
 import { TabRelationshipsIcon } from '../icons/KobIcons'
 import { nextFill } from '../sheetReducer'
+import { usePointerReorder } from '../usePointerReorder'
 import { MenuDialog } from './MenuDialog'
-import { RelationshipPickDialog } from './RelationshipPickDialog'
 import type { CampaignSheetOption } from '../../../types/campaign'
 
 interface RelationshipsTabProps {
@@ -18,8 +19,31 @@ interface RelationshipsTabProps {
   onAdd: (rel: Relationship) => void
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
+  /** Move a relação gravada para a posição `toIndex` do vetor. */
+  onMove: (id: string, toIndex: number) => void
+  /** Ordena as relações gravadas de A a Z pelo nome. */
+  onSort: (by: RelationshipSort) => void
   /** Personagens da mesa (sem a própria ficha). Vazio ou ausente: sem escolha de personagem. */
   campaignSheets?: CampaignSheetOption[]
+  /** Id da ficha: chave do `localStorage` onde fica quais relações estão recolhidas. */
+  sheetId?: string
+}
+
+const TAG_PRESETS = ['Mãe', 'Pai', 'Irmão', 'Irmã']
+
+/** Preferência de tela (não vai para o servidor): ids das relações recolhidas, por ficha. */
+function collapsedKey(sheetId: string): string {
+  return `kob-sheets:relationships-collapsed:${sheetId}`
+}
+
+function loadCollapsed(sheetId?: string): Set<string> {
+  if (!sheetId) return new Set()
+  try {
+    const raw = JSON.parse(localStorage.getItem(collapsedKey(sheetId)) ?? '[]') as unknown
+    return new Set(Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [])
+  } catch {
+    return new Set()
+  }
 }
 
 const KIND_LABEL: Record<RelationshipKind, string> = {
@@ -58,13 +82,47 @@ export function RelationshipsTab({
   onAdd,
   onUpdate,
   onRemove,
+  onMove,
+  onSort,
   campaignSheets,
+  sheetId,
 }: RelationshipsTabProps) {
+  // Busca: só filtro de tela (não vai para a ficha nem é guardada).
+  const [query, setQuery] = useState('')
+  const q = nameKey(query)
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const barRef = useRef<HTMLDivElement | null>(null)
+  const { dragId, dragTo, registerCard, startDrag, moveDrag, endDrag } = usePointerReorder({
+    ids: relationships.map((r) => r.id),
+    listRef,
+    barRef,
+    onMove,
+  })
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => loadCollapsed(sheetId))
+  const updateCollapsed = (next: Set<string>) => {
+    setCollapsed(next)
+    if (!sheetId) return
+    try {
+      // Só as relações gravadas entram no armazenamento; o cartão da mesa vale só nesta sessão da aba.
+      const saved = new Set(relationships.map((r) => r.id))
+      const ids = [...next].filter((id) => saved.has(id))
+      if (ids.length === 0) localStorage.removeItem(collapsedKey(sheetId))
+      else localStorage.setItem(collapsedKey(sheetId), JSON.stringify(ids))
+    } catch {
+      // Sem armazenamento: a preferência vale só até recarregar.
+    }
+  }
+  const toggleOne = (id: string) => {
+    const next = new Set(collapsed)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    updateCollapsed(next)
+  }
   // Personagens da mesa que nenhuma relação aponta: aparecem como cartões "da mesa" (em memória).
   const linkedIds = new Set(relationships.map((r) => r.target_sheet_id).filter((v): v is string => !!v))
   const pendingSheets = (campaignSheets ?? [])
     .filter((s) => !linkedIds.has(s.id))
-    .slice(0, Math.max(0, 30 - relationships.length))
+    .slice(0, Math.max(0, 50 - relationships.length))
   const savedIds = new Set(relationships.map((r) => r.id))
   // Id estável por personagem pendente (o mesmo com que a relação é gravada na primeira edição, para o
   // cartão não remontar). Um id que virou relação gravada é descartado: se o vínculo for desfeito, o
@@ -77,35 +135,154 @@ export function RelationshipsTab({
     setPendingIds((prev) => ({ ...prev, ...fresh }))
   }
   const pendingCards = stale.length > 0 ? [] : pendingSheets
+  const baseEntries = [
+    ...relationships.map((rel, savedIndex) => ({ rel, virtual: false, savedIndex })),
+    ...pendingCards.map((s) => ({
+      rel: {
+        id: pendingIds[s.id],
+        target_sheet_id: s.id,
+        name: s.name.trim().slice(0, 80),
+        description: '',
+        hearts: 0,
+        icon: 'heart',
+        kind: null,
+        question: '',
+        answer: '',
+        tag: '',
+      } as Relationship,
+      virtual: true,
+      savedIndex: -1,
+    })),
+  ]
+  const ownerOf = (r: Relationship) =>
+    (campaignSheets ?? []).find((c) => c.id === r.target_sheet_id)?.owner_username ?? ''
+  const entries = baseEntries.filter(({ rel: r }) => {
+    if (!q) return true
+    return [r.name, r.tag, r.description, r.question, r.answer, ownerOf(r)].some((t) => nameKey(t ?? '').includes(q))
+  })
+  const reorderOff = !!q
+  // Última ordenação pedida: o mesmo botão passa a oferecer o sentido contrário (A–Z vira Z–A, mais vira menos).
+  const [lastSort, setLastSort] = useState<RelationshipSort | null>(null)
+  const applySort = (by: RelationshipSort) => {
+    setLastSort(by)
+    onSort(by)
+  }
+  const nameNext: RelationshipSort = lastSort === 'name' ? 'name-desc' : 'name'
+  const allIds = [...relationships.map((r) => r.id), ...pendingCards.map((s) => pendingIds[s.id])]
+  const allCollapsed = allIds.length > 0 && allIds.every((id) => collapsed.has(id))
 
   return (
     <div className="space-y-3.5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[15px] text-[#4A3B5C] font-medium">
-          Amigos de bicicleta, irmãos, vizinhos ou rivais ({relationships.length}/30).
-        </p>
-        <button
-          type="button"
-          data-testid="relationship-add"
-          disabled={relationships.length >= 30}
-          onClick={() =>
-            onAdd({
-              id: crypto.randomUUID(),
-              target_sheet_id: null,
-              name: '',
-              description: '',
-              hearts: 0,
-              icon: 'heart',
-              kind: null,
-              question: '',
-              answer: '',
-            })
-          }
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Nova relação</span>
-        </button>
+      {/* Preso no alto da rolagem da aba (painel com rolagem interna no desktop; página no celular, abaixo da barra da ficha). */}
+      <div
+        ref={barRef}
+        data-testid="relationships-bar"
+        className="sticky -top-4 max-lg:top-[62px] z-10 -mx-3.5 sm:-mx-4 -mt-3.5 sm:-mt-4 px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-2 bg-[#F3EADB] border-b-2 border-[#17111F]/15 flex flex-col gap-2"
+      >
+        {/* Linha 1: contador (encolhe e quebra) e o botão de adicionar, sempre na ponta direita. */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 flex-1 text-sm tracking-[-0.01em] text-[#4A3B5C] font-medium">
+            Amigos de bicicleta, irmãos, vizinhos ou rivais ({relationships.length}/50).
+          </p>
+          <button
+            type="button"
+            data-testid="relationship-add"
+            disabled={relationships.length >= 50}
+            onClick={() =>
+              onAdd({
+                id: crypto.randomUUID(),
+                target_sheet_id: null,
+                name: '',
+                description: '',
+                hearts: 0,
+                icon: 'heart',
+                kind: null,
+                question: '',
+                answer: '',
+                tag: '',
+              })
+            }
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Nova relação</span>
+          </button>
+        </div>
+        {/* Linha 2: recolher/abrir (largura fixa) à esquerda; filtros e A–Z juntos à direita. */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-testid="relationships-collapse-all"
+            disabled={allIds.length === 0}
+            onClick={() => updateCollapsed(allCollapsed ? new Set() : new Set(allIds))}
+            className="w-[40px] sm:w-[10.5rem] min-h-[40px] inline-flex items-center justify-center gap-1.5 px-0 sm:px-2 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+          >
+            {allCollapsed ? <ChevronsUpDown className="w-4 h-4" aria-hidden="true" /> : <ChevronsDownUp className="w-4 h-4" aria-hidden="true" />}
+            <span className="max-sm:sr-only">{allCollapsed ? 'Abrir todas' : 'Recolher todas'}</span>
+          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Ordenar de uma vez pelo medidor. A seta diz o que o clique faz: para baixo, os mais cheios primeiro;
+                para cima, os menos. Depois de um clique o botão passa a oferecer o sentido contrário. */}
+            {(['loved', 'hated'] as const).map((kind) => {
+              const next: RelationshipSort = lastSort === kind ? `${kind}-asc` : kind
+              const most = next === kind
+              const label = `${most ? 'Mais' : 'Menos'} ${kind === 'loved' ? 'amados' : 'odiados'} primeiro`
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  data-testid={`relationships-sort-${kind}`}
+                  data-next={next}
+                  aria-label={label}
+                  title={label}
+                  disabled={relationships.length < 2}
+                  onClick={() => applySort(next)}
+                  className="h-[40px] inline-flex items-center justify-center gap-0.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 pl-1.5 pr-1 cursor-pointer text-[#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                >
+                  <span className="block h-6 w-6">{kind === 'loved' ? <ArcadeHeart filled /> : <ArcadeSkull filled />}</span>
+                  {most ? <ArrowDown className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" /> : <ArrowUp className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />}
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              data-testid="relationships-sort"
+              data-next={nameNext}
+              title={nameNext === 'name' ? 'Organizar de A a Z' : 'Organizar de Z a A'}
+              aria-label={nameNext === 'name' ? 'Organizar de A a Z' : 'Organizar de Z a A'}
+              disabled={relationships.length < 2}
+              onClick={() => applySort(nameNext)}
+              className="min-h-[40px] min-w-[4.6rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+            >
+              {nameNext === 'name' ? <ArrowDownAZ className="w-4 h-4" aria-hidden="true" /> : <ArrowDownZA className="w-4 h-4" aria-hidden="true" />}
+              <span>{nameNext === 'name' ? 'A–Z' : 'Z–A'}</span>
+            </button>
+          </div>
+        </div>
+        {/* Linha 3: busca na largura toda. */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E4E70]" aria-hidden="true" />
+          <input
+            type="text"
+            data-testid="relationships-search"
+            aria-label="Buscar relações"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar por nome, parentesco ou texto..."
+            className="w-full min-h-[38px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 py-1 text-[15px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
+          />
+          {query && (
+            <button
+              type="button"
+              data-testid="relationships-search-clear"
+              aria-label="Limpar busca"
+              onClick={() => setQuery('')}
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       {relationships.length === 0 && pendingCards.length === 0 ? (
@@ -116,26 +293,19 @@ export function RelationshipsTab({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div
+          ref={listRef}
+          data-drag-to={dragTo ?? undefined}
+          className="space-y-2.5"
+        >
           {/* Um array só: a key (id da relação) só é preservada dentro do mesmo array, e é ela que
               impede o cartão da mesa de remontar (e perder o foco) quando a primeira edição o grava. */}
-          {[
-            ...relationships.map((rel) => ({ rel, virtual: false })),
-            ...pendingCards.map((s) => ({
-              rel: {
-                id: pendingIds[s.id],
-                target_sheet_id: s.id,
-                name: s.name.trim().slice(0, 80),
-                description: '',
-                hearts: 0,
-                icon: 'heart',
-                kind: null,
-                question: '',
-                answer: '',
-              } as Relationship,
-              virtual: true,
-            })),
-          ].map(({ rel, virtual }, idx) => (
+          {entries.length === 0 && (
+            <p data-testid="relationships-search-empty" className="text-[15px] italic text-[#5E4E70] py-2">
+              Nenhuma relação encontrada.
+            </p>
+          )}
+          {entries.map(({ rel, virtual, savedIndex }, idx) => (
             <RelationshipCard
               key={rel.id}
               rel={rel}
@@ -149,6 +319,23 @@ export function RelationshipsTab({
               onRemove={onRemove}
               campaignSheets={campaignSheets}
               virtual={virtual}
+              collapsed={collapsed.has(rel.id)}
+              onToggle={() => toggleOne(rel.id)}
+              dragging={dragId === rel.id}
+              registerEl={registerCard}
+              order={
+                virtual || reorderOff
+                  ? undefined
+                  : {
+                      index: savedIndex,
+                      last: relationships.length - 1,
+                      onMoveTo: (id, to) => onMove(id, to),
+                      onDragStart: (e) => startDrag(rel.id, e),
+                      onDragMove: moveDrag,
+                      onDragEnd: (e) => endDrag(e, true),
+                      onDragCancel: (e) => endDrag(e, false),
+                    }
+              }
             />
           ))}
         </div>
@@ -167,8 +354,27 @@ function RelationshipCard({
   onRemove,
   campaignSheets,
   virtual,
+  collapsed,
+  onToggle,
+  order,
+  dragging,
+  registerEl,
 }: {
   virtual: boolean
+  collapsed: boolean
+  onToggle: () => void
+  /** Controles de ordem (só relação gravada e sem busca ativa). */
+  order?: {
+    index: number
+    last: number
+    onMoveTo: (id: string, toIndex: number) => void
+    onDragStart: (e: ReactPointerEvent<HTMLElement>) => void
+    onDragMove: (e: ReactPointerEvent<HTMLElement>) => void
+    onDragEnd: (e: ReactPointerEvent<HTMLElement>) => void
+    onDragCancel: (e: ReactPointerEvent<HTMLElement>) => void
+  }
+  dragging: boolean
+  registerEl: (id: string, el: HTMLElement | null) => void
   rel: Relationship
   idx: number
   presets: PresetRelationshipQuestion[]
@@ -178,8 +384,6 @@ function RelationshipCard({
   campaignSheets?: CampaignSheetOption[]
 }) {
   const [tab, setTab] = useState<'about' | 'question'>('about')
-  const [pickOpen, setPickOpen] = useState(false)
-  const canPick = !!campaignSheets && campaignSheets.length > 0
   const linked = rel.target_sheet_id
     ? (campaignSheets ?? []).find((s) => s.id === rel.target_sheet_id) ?? null
     : null
@@ -210,6 +414,100 @@ function RelationshipCard({
     if (p) request(p)
   }
 
+  const tag = rel.tag ?? ''
+  const isCustomTag = tag !== '' && !TAG_PRESETS.includes(tag)
+  const [editingTag, setEditingTag] = useState(false)
+  const [tagDraft, setTagDraft] = useState('')
+  const cancelTagRef = useRef(false)
+  const startTagEdit = () => {
+    cancelTagRef.current = false
+    setTagDraft(isCustomTag ? tag : '')
+    setEditingTag(true)
+  }
+  // Confirma (Enter ou sair do campo): uma etiqueta só por relação, então só troca o valor de `tag`.
+  const commitTag = () => {
+    if (cancelTagRef.current) return
+    const v = tagDraft.trim().slice(0, 30)
+    setEditingTag(false)
+    if (!v) return
+    const preset = TAG_PRESETS.find((p) => nameKey(p) === nameKey(v))
+    onUpdate(rel.id, { tag: preset ?? v })
+  }
+  const collapseBtn = (
+    <button
+      type="button"
+      data-testid="relationship-collapse"
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? 'Abrir relação' : 'Recolher relação'}
+      title={collapsed ? 'Abrir' : 'Recolher'}
+      onClick={onToggle}
+      className="order-0 min-h-[34px] min-w-[34px] max-lg:min-w-[40px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+    >
+      <ChevronDown className={`w-5 h-5 kob-chevron ${collapsed ? '-rotate-90' : ''}`} aria-hidden="true" />
+    </button>
+  )
+  const orderCtl = order ? (
+    <span className="inline-flex items-center shrink-0">
+      <span className="inline-flex lg:flex-col">
+      <button
+        type="button"
+        data-testid="relationship-move-up"
+        aria-label="Mover para cima"
+        title="Mover para cima"
+        disabled={order.index <= 0}
+        onClick={() => order.onMoveTo(rel.id, order.index - 1)}
+        className="min-h-[34px] min-w-[36px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <ArrowUp className="w-4 h-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        data-testid="relationship-move-down"
+        aria-label="Mover para baixo"
+        title="Mover para baixo"
+        disabled={order.index >= order.last}
+        onClick={() => order.onMoveTo(rel.id, order.index + 1)}
+        className="min-h-[34px] min-w-[36px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <ArrowDown className="w-4 h-4" aria-hidden="true" />
+      </button>
+      </span>
+      <span
+        data-testid="relationship-drag"
+        title="Arrastar para mudar a ordem"
+        aria-hidden="true"
+        onPointerDown={order.onDragStart}
+        onPointerMove={order.onDragMove}
+        onPointerUp={order.onDragEnd}
+        onPointerCancel={order.onDragCancel}
+        onLostPointerCapture={order.onDragCancel}
+        style={{ touchAction: 'none' }}
+        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[36px] lg:min-w-[22px] items-center justify-center rounded text-[#5E4E70] hover:bg-[#EAE0CE] cursor-grab active:cursor-grabbing"
+      >
+        <GripVertical className="w-4 h-4" aria-hidden="true" />
+      </span>
+    </span>
+  ) : null
+  const nameInput = (extra: string) => (
+    <input
+      type="text"
+      data-testid="relationship-name"
+      maxLength={80}
+      aria-label={`Nome da relação ${idx + 1}`}
+      value={rel.name}
+      onChange={(e) => onUpdate(rel.id, { name: e.target.value })}
+      placeholder="Nome da pessoa..."
+      className={`kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-[#17111F] ${extra}`}
+    />
+  )
+  const tagChip = tag ? (
+    <span
+      data-testid="relationship-tag"
+      className="block min-w-0 max-w-[min(9rem,calc(100%_-_13.5rem))] lg:max-w-[9rem] truncate rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0 text-xs leading-5 font-bold text-[#17111F] max-lg:order-4 max-lg:ml-auto"
+    >
+      {tag}
+    </span>
+  ) : null
   const tabBtn = (id: 'about' | 'question', label: string, testId: string, extra?: ReactNode) => (
     <button
       type="button"
@@ -231,34 +529,47 @@ function RelationshipCard({
 
   return (
     <div
+      ref={(el) => registerEl(rel.id, el)}
       data-testid="relationship-card"
       data-virtual={virtual ? 'true' : 'false'}
-      className="kob-slide-in rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 shadow-[2px_2px_0_#17111F] space-y-1"
+      data-collapsed={collapsed ? 'true' : 'false'}
+      data-dragging={dragging ? 'true' : 'false'}
+      className={`relative kob-slide-in rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 space-y-1 ${
+        dragging ? 'shadow-[6px_8px_0_#17111F]' : 'shadow-[2px_2px_0_#17111F]'
+      }`}
     >
+      {collapsed ? (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {orderCtl}
+          {collapseBtn}
+          {nameInput('')}
+          {tagChip}
+          {/* Celular: o nome fica com a primeira linha inteira; o medidor e a etiqueta dividem a segunda. */}
+          <span aria-hidden="true" className="order-2 basis-full h-0 lg:hidden" />
+          <Hearts inline value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
+        </div>
+      ) : (
+      <>
       <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-2 gap-y-0.5">
-        <input
-          type="text"
-          maxLength={80}
-          aria-label={`Nome da relação ${idx + 1}`}
-          value={rel.name}
-          onChange={(e) => onUpdate(rel.id, { name: e.target.value })}
-          placeholder="Nome do colega ou morador..."
-          className="order-1 kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-[#17111F]"
-        />
+        {orderCtl}
+        {collapseBtn}
+        {nameInput('max-lg:order-2 max-lg:basis-full lg:order-1')}
         <Hearts value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
-        {!virtual && (
+        {/* Relação ligada a personagem da mesa não se apaga: a mesa traria o cartão de volta. */}
+        {!virtual && !linked && (
           <button
             type="button"
+            data-testid="relationship-remove"
             aria-label={`Remover relação ${rel.name || idx + 1}`}
             onClick={() => onRemove(rel.id)}
-            className="order-2 lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+            className="max-lg:order-1 max-lg:ml-auto max-lg:min-w-[40px] lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {(canPick || linked) && (
+      {(linked || virtual) && (
         <div className="flex flex-wrap items-center gap-2 pb-1">
           {linked && (
             <span
@@ -283,32 +594,76 @@ function RelationshipCard({
               Da sua mesa. Preencha para guardar na ficha.
             </p>
           )}
-          {canPick && !virtual && (
-            <button
-              type="button"
-              data-testid="relationship-pick"
-              aria-haspopup="dialog"
-              onClick={() => setPickOpen(true)}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-sm font-bold text-[#17111F] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
-            >
-              <Link2 className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
-              <span>Escolher da mesa</span>
-            </button>
-          )}
-          {linked && !virtual && (
-            <button
-              type="button"
-              data-testid="relationship-unlink"
-              // Apaga também o nome: o personagem volta como cartão da mesa e, com o nome mantido, apareceria duas vezes.
-              onClick={() => onUpdate(rel.id, { target_sheet_id: null, name: '' })}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-lg border-2 border-[#17111F]/50 bg-transparent hover:bg-[#EAE0CE] text-sm font-bold text-[#4A3B5C] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
-            >
-              <Link2Off className="w-4 h-4" aria-hidden="true" />
-              <span>Desfazer vínculo</span>
-            </button>
-          )}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Parentesco">
+        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70] mr-1">Parentesco</span>
+        {TAG_PRESETS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            data-testid="relationship-tag-preset"
+            aria-pressed={rel.tag === p}
+            onClick={() => onUpdate(rel.id, { tag: rel.tag === p ? '' : p })}
+            className={`min-h-[34px] px-3 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
+              rel.tag === p
+                ? 'bg-[#F2C230] border-[#17111F] text-[#17111F]'
+                : 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
+            }`}
+          >
+            {p}
+          </button>
+        ))}
+        {isCustomTag && !editingTag && (
+          <button
+            type="button"
+            data-testid="relationship-tag-custom-chip"
+            aria-pressed="true"
+            title="Clique para remover"
+            onClick={() => onUpdate(rel.id, { tag: '' })}
+            className="min-h-[34px] max-w-full truncate px-3 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#F2C230] border-[#17111F] text-[#17111F]"
+          >
+            {tag}
+          </button>
+        )}
+        {editingTag ? (
+          <input
+            type="text"
+            data-testid="relationship-tag-input"
+            maxLength={30}
+            autoFocus
+            aria-label="Parentesco personalizado"
+            value={tagDraft}
+            onChange={(e) => setTagDraft(e.target.value)}
+            onBlur={commitTag}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                commitTag()
+              } else if (e.key === 'Escape') {
+                e.preventDefault()
+                e.stopPropagation()
+                cancelTagRef.current = true
+                setEditingTag(false)
+              }
+            }}
+            placeholder="Amigo, tio, vizinha..."
+            className="kob-ink-field min-w-0 w-40 px-1.5 py-0.5 text-[15px] text-[#322640]"
+          />
+        ) : (
+          <button
+            type="button"
+            data-testid="relationship-tag-custom"
+            aria-label="Personalizar parentesco"
+            title="Escrever outro parentesco"
+            onClick={startTagEdit}
+            className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]"
+          >
+            <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       <div role="tablist" aria-label={`Relação ${idx + 1}`} className="flex items-end gap-1 pt-1 border-b-2 border-[#17111F]/25">
         {tabBtn('about', 'Laço', 'relationship-tab-about')}
@@ -473,16 +828,7 @@ function RelationshipCard({
         </div>
       )}
 
-      {pickOpen && campaignSheets && (
-        <RelationshipPickDialog
-          options={campaignSheets}
-          currentTargetId={rel.target_sheet_id}
-          onClose={() => setPickOpen(false)}
-          onPick={(s) => {
-            setPickOpen(false)
-            onUpdate(rel.id, { target_sheet_id: s.id, name: s.name.trim().slice(0, 80) })
-          }}
-        />
+      </>
       )}
 
       {listOpen && rel.kind && (
@@ -545,7 +891,7 @@ function RelationshipCard({
 }
 
 /** Cinco corações em sequência: clicar no n enche do 1 ao n; clicar no n com exatamente n cheios deixa n - 1. */
-function Hearts({ value, icon, onChange }: { value: number; icon: RelationshipIcon; onChange: (slot: number) => void }) {
+function Hearts({ value, icon, onChange, inline = false }: { value: number; icon: RelationshipIcon; onChange: (slot: number) => void; inline?: boolean }) {
   const [pop, setPop] = useState<{ n: number; from: number; to: number } | null>(null)
   const click = (slot: number) => {
     const to = nextFill(value, slot)
@@ -553,7 +899,7 @@ function Hearts({ value, icon, onChange }: { value: number; icon: RelationshipIc
     onChange(slot)
   }
   return (
-    <div data-testid="relationship-hearts" data-hearts={value} role="group" data-icon={icon} aria-label={`${icon === 'skull' ? 'Ódio' : 'Afeto'}: ${value} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`} className="order-3 max-lg:basis-full lg:order-2 flex items-center shrink-0">
+    <div data-testid="relationship-hearts" data-hearts={value} role="group" data-icon={icon} aria-label={`${icon === 'skull' ? 'Ódio' : 'Afeto'}: ${value} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`} className={`order-3 ${inline ? '' : 'max-lg:basis-full'} lg:order-2 flex items-center shrink-0`}>
       {[1, 2, 3, 4, 5].map((slot) => {
         const filled = slot <= value
         const popping = pop !== null && slot > pop.from && slot <= pop.to

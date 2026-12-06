@@ -11,7 +11,7 @@ interface AppNavProps {
 }
 
 const LINK_BASE =
-  'min-h-[44px] inline-flex items-center px-2.5 sm:px-4 rounded-full text-[13px] sm:text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#F2C230]'
+  'min-h-[44px] inline-flex items-center px-2 sm:px-4 rounded-full text-[13px] sm:text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#F2C230]'
 
 /** Pílula de topo compartilhada: logo, Anuário, Mesas, nome do jogador e sair. */
 export function AppNav({ active }: AppNavProps) {
@@ -44,7 +44,7 @@ export function AppNav({ active }: AppNavProps) {
         </span>
       </div>
 
-      <nav aria-label="Principal" className="flex items-center gap-1 shrink-0">
+      <nav aria-label="Principal" className="flex items-center gap-0.5 min-[380px]:gap-1 shrink-0">
         {!pending && (
           <>
             <Link
@@ -69,7 +69,7 @@ export function AppNav({ active }: AppNavProps) {
                 data-testid="nav-admin"
                 aria-label="Admin"
                 aria-current={active === 'admin' ? 'page' : undefined}
-                className={`${linkClass(active === 'admin')} gap-1.5 max-sm:min-w-[44px] max-sm:justify-center`}
+                className={`${linkClass(active === 'admin')} gap-1.5 max-sm:min-w-[44px] max-[379px]:min-w-[38px] max-sm:justify-center`}
               >
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Admin</span>
@@ -82,7 +82,7 @@ export function AppNav({ active }: AppNavProps) {
               aria-label="Trocar senha"
               title="Trocar senha"
               aria-current={active === 'password' ? 'page' : undefined}
-              className={`${linkClass(active === 'password')} min-w-[44px] justify-center`}
+              className={`${linkClass(active === 'password')} min-w-[44px] max-[379px]:min-w-[38px] justify-center`}
             >
               <KeyRound className="w-4 h-4" aria-hidden="true" />
             </Link>
@@ -96,7 +96,7 @@ export function AppNav({ active }: AppNavProps) {
             aria-label="Relatar um bug"
             title="Relatar um bug"
             onClick={() => setBugOpen(true)}
-            className={`${LINK_BASE} min-w-[44px] justify-center text-[#F3EADB] hover:bg-[#351D57] cursor-pointer`}
+            className={`${LINK_BASE} min-w-[44px] max-[379px]:min-w-[38px] justify-center text-[#F3EADB] hover:bg-[#351D57] cursor-pointer`}
           >
             <Bug className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -106,7 +106,7 @@ export function AppNav({ active }: AppNavProps) {
           data-testid="logout"
           onClick={handleLogout}
           aria-label="Sair"
-          className="ml-1 min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-2 sm:px-4 py-2 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[15px] font-semibold text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+          className="ml-1 min-h-[44px] min-w-[44px] max-[379px]:min-w-[38px] inline-flex items-center justify-center gap-2 sm:px-4 py-2 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[15px] font-semibold text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
         >
           <LogOut className="w-4 h-4 text-[#C7AFE8]" aria-hidden="true" />
           <span className="hidden sm:inline">Sair</span>

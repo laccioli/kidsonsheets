@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 export interface ConfirmAction {
   label: string
   onClick: () => void
-  tone: 'neutral' | 'danger'
+  tone: 'neutral' | 'danger' | 'primary'
   icon?: ReactNode
   disabled?: boolean
   testId?: string
@@ -63,7 +63,11 @@ export function ConfirmDialog({ titleId, title, testId, alert, children, actions
                 disabled={a.disabled}
                 onClick={a.onClick}
                 className={`min-h-[44px] grow basis-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border-2 border-[#17111F] text-center text-[15px] font-bold leading-tight text-[#17111F] cursor-pointer disabled:opacity-60 ${
-                  a.tone === 'danger' ? 'bg-[#EF5B5B] hover:bg-[#D94343]' : 'bg-[#FFFDF7] hover:bg-[#EAE0CE]'
+                  a.tone === 'danger'
+                    ? 'bg-[#EF5B5B] hover:bg-[#D94343]'
+                    : a.tone === 'primary'
+                      ? 'bg-[#F2C230] hover:bg-[#E5B320]'
+                      : 'bg-[#FFFDF7] hover:bg-[#EAE0CE]'
                 }`}
               >
                 {a.icon}

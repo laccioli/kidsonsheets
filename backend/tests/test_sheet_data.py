@@ -9,9 +9,9 @@ from helpers import blank_data, create_sheet, new_sheet, set_path
 
 ITEMS = {
     "strengths": lambda i=0: {"id": f"s{i}", "name": "Força", "description": "Faz algo"},
-    "backpack": lambda i=0: {"id": f"b{i}", "name": "Lanterna", "quantity": 1, "notes": ""},
+    "backpack": lambda i=0: {"id": f"b{i}", "name": "Lanterna", "quantity": 1, "notes": "", "favorite": False},
     "relationships": lambda i=0: {"id": f"r{i}", "target_sheet_id": None, "name": "Ana", "description": "", "hearts": 0, "icon": "heart",
-                                 "kind": None, "question": "", "answer": ""},
+                                 "kind": None, "question": "", "answer": "", "tag": ""},
     "details.questions": lambda i=0: {"id": f"q{i}", "question": "Por quê?", "answer": "Porque sim"},
 }
 
@@ -76,7 +76,7 @@ ITEM_FIELD_LIMITS = [
     ("backpack", "notes", 200), ("backpack", "name", 60),
     ("relationships", "name", 80), ("relationships", "description", 1000),
     ("relationships", "target_sheet_id", 40),
-    ("relationships", "question", 300), ("relationships", "answer", 1000),
+    ("relationships", "question", 300), ("relationships", "answer", 1000), ("relationships", "tag", 30),
     ("details.questions", "question", 200), ("details.questions", "answer", 1000),
     ("strengths", "id", 40), ("backpack", "id", 40), ("relationships", "id", 40),
     ("details.questions", "id", 40),
@@ -115,7 +115,7 @@ def test_quantidade_da_mochila(client, quantity, valid):
 
 # --- limites de lista ----------------------------------------------------
 
-LIST_LIMITS = [("strengths", 12), ("backpack", 60), ("relationships", 30), ("details.questions", 12)]
+LIST_LIMITS = [("strengths", 12), ("backpack", 60), ("relationships", 50), ("details.questions", 12)]
 
 
 @pytest.mark.parametrize("path,limit", LIST_LIMITS)

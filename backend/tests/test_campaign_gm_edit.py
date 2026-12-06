@@ -173,3 +173,25 @@ def test_ficha_sem_faixa_nem_idade_aceita_o_mesmo_que_crianca(client, alice_toke
     data["consent"]["intimacy"] = ["dating"]
     sheet = client.get(f"/api/sheets/{sheet['id']}").json()
     assert put_sheet(client, sheet, data).status_code == 422
+
+
+def test_mestre_grava_tag_de_relacao_e_o_dono_le(mesa):
+    bob = mesa.sheets["bob"]
+    data = deep(bob["data"])
+    data["relationships"] = [{"id": "r1", "name": "Ana", "tag": "  Tia  "}]
+    resp = gm_put(mesa, "bob", data)
+    assert resp.status_code == 200
+    assert resp.json()["data"]["relationships"][0]["tag"] == "Tia"
+    mesa.as_("bob")
+    assert mesa.client.get(f"/api/sheets/{bob['id']}").json()["data"]["relationships"][0]["tag"] == "Tia"
+
+
+def test_mestre_grava_favorito_e_dinheiro(mesa):
+    bob = mesa.sheets["bob"]
+    data = deep(bob["data"])
+    data["backpack"] = [{"id": "i1", "name": "Lanterna", "favorite": True}]
+    data["money"] = 42.5
+    assert gm_put(mesa, "bob", data).status_code == 200
+    mesa.as_("bob")
+    got = mesa.client.get(f"/api/sheets/{bob['id']}").json()["data"]
+    assert got["money"] == 42.5 and got["backpack"][0]["favorite"] is True

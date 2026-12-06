@@ -37,8 +37,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.11.0`; `1.1.x` não conta). */
-export const EXPECTED_API = '1.11'
+/** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.13.0`; `1.1.x` não conta). */
+export const EXPECTED_API = '1.13'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',

@@ -1260,9 +1260,26 @@ button.kob-die-btn:not(:disabled):active {
 /* ============================================================
    Campanhas C2: barra compartilhada e telas das mesas.
    ============================================================ */
+/* No celular a arte em uma linha passava por cima de "Anuário": entra a arte empilhada. */
+.kob-logo-stacked-nav {
+  display: none;
+}
+
 @media (max-width: 639px) {
   .kob-nav-pill .kob-logo[data-size='nav'] .kob-logo-img {
-    height: 24px;
+    display: none;
+  }
+
+  .kob-nav-pill .kob-logo[data-size='nav'] .kob-logo-stacked-nav {
+    display: block;
+    height: 38px;
+    width: auto;
+  }
+}
+
+@media (max-width: 379px) {
+  .kob-nav-pill .kob-logo[data-size='nav'] .kob-logo-stacked-nav {
+    height: 34px;
   }
 }
 
@@ -1360,4 +1377,10 @@ button.kob-die-btn:not(:disabled):active {
   .kob-logo-subtitle-row {
     width: min(94%, 440px);
   }
+}
+
+/* Durante o arrastar de relações: sem seleção de texto na página. */
+body.kob-no-select,
+body.kob-no-select * {
+  user-select: none !important;
 }

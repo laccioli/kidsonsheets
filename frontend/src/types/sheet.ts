@@ -144,6 +144,7 @@ export interface BackpackItem {
   name: string
   quantity: number
   notes: string
+  favorite?: boolean
 }
 
 export type RelationshipKind = 'positive' | 'negative' | 'unknown'
@@ -160,6 +161,8 @@ export interface Relationship {
   kind: RelationshipKind | null
   question: string
   answer: string
+  /** Parentesco ou papel ("Mãe", "Amigo"); vazio quando não há. */
+  tag: string
 }
 
 export interface TiptapDocument {
@@ -197,6 +200,7 @@ export interface SheetData {
   details: Details
   backpack: BackpackItem[]
   relationships: Relationship[]
+  money?: number
   notebook: Notebook
   consent: Consent
 }

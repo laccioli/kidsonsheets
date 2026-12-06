@@ -20,6 +20,19 @@ export function StrengthMenu({ strengths, ownedNames, onPick, onClose }: Strengt
     if (!q) return strengths
     return strengths.filter((s) => nameKey(`${s.name} ${s.name_en} ${s.description}`).includes(q))
   }, [strengths, query])
+  // Duas colunas encaixadas (cada cartão com a altura do próprio texto, espaçamento igual, sem vão): o próximo
+  // cartão vai para a coluna mais curta, estimada pelo tamanho do texto. `i` guarda a ordem original, usada
+  // no celular, onde as duas listas viram uma só.
+  const columns = useMemo(() => {
+    const cols: { s: PresetStrength; i: number }[][] = [[], []]
+    const height = [0, 0]
+    filtered.forEach((s, i) => {
+      const c = height[1] < height[0] ? 1 : 0
+      cols[c].push({ s, i })
+      height[c] += 2.4 + Math.ceil(s.description.length / 52)
+    })
+    return cols
+  }, [filtered])
 
   return (
     <MenuDialog kicker="Habilidades do personagem" title="Adicionar ponto forte" testId="strength-menu" onClose={onClose} widthClass="max-w-4xl">
@@ -55,16 +68,18 @@ export function StrengthMenu({ strengths, ownedNames, onPick, onClose }: Strengt
         {filtered.length === 0 ? (
           <p className="text-[15px] text-[#5E4E70] italic py-4 text-center">Nenhum ponto forte com essa busca.</p>
         ) : (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {filtered.map((s) => {
+          <div data-testid="strength-options" className="flex flex-col gap-2 md:grid md:grid-cols-2 md:items-start">
+          {columns.map((col, c) => (
+          <ul key={c} className="contents md:flex md:flex-col md:gap-2">
+            {col.map(({ s, i }) => {
               const has = owned.has(nameKey(s.name))
               return (
-                <li key={s.id}>
+                <li key={s.id} style={{ order: i }}>
                   <button
                     type="button"
                     data-testid={`strength-option-${s.id}`}
                     onClick={() => onPick(s)}
-                    className={`w-full h-full text-left rounded-lg border-2 px-3 py-2 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
+                    className={`w-full text-left rounded-lg border-2 px-3 py-2 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                       has
                         ? 'bg-[#EAE0CE]/80 border-[#9E8C72] hover:border-[#17111F]'
                         : 'bg-[#FAF5EC] border-[#17111F] shadow-[2px_2px_0_#17111F] hover:bg-[#FFFDF7]'
@@ -87,6 +102,8 @@ export function StrengthMenu({ strengths, ownedNames, onPick, onClose }: Strengt
               )
             })}
           </ul>
+          ))}
+          </div>
         )}
       </div>
     </MenuDialog>

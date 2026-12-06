@@ -188,6 +188,9 @@ export function PrintSheetView({
         <h2 className="font-display text-lg uppercase tracking-wide">
           2. Mochila ({data.backpack.length})
         </h2>
+        <p data-testid="print-money" className="text-xs mb-1">
+          <strong>Dinheiro:</strong> $ {(data.money ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
         {data.backpack.length === 0 ? (
           <p className="text-xs text-neutral-600">Mochila vazia.</p>
         ) : (
@@ -197,6 +200,7 @@ export function PrintSheetView({
                 <strong>
                   {item.quantity}× {item.name}
                 </strong>
+                {item.favorite ? ' ★' : ''}
                 {item.notes ? ` — ${item.notes}` : ''}
               </li>
             ))}
@@ -215,6 +219,7 @@ export function PrintSheetView({
             {data.relationships.map((rel) => (
               <li key={rel.id}>
                 <strong>{rel.name || 'Sem nome'}</strong>{' '}
+                {rel.tag && <span data-testid="print-relationship-tag">({rel.tag}) </span>}
                 {(() => {
                   const glyph = rel.icon === 'skull' ? '☠︎' : '♥︎'
                   const n = Math.max(0, Math.min(5, rel.hearts ?? 0))

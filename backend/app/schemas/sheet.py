@@ -162,7 +162,6 @@ class Question(_Strict):
     question: str = Field(default="", max_length=200)
     answer: str = Field(default="", max_length=1000)
 
-
 class Details(_Strict):
     fears: str = Field(default="", max_length=1000)
     flaws: str = Field(default="", max_length=1000)
@@ -177,6 +176,7 @@ class BackpackItem(_Strict):
     name: str = Field(min_length=1, max_length=60)
     quantity: int = Field(default=1, ge=1, le=99)
     notes: str = Field(default="", max_length=200)
+    favorite: bool = False
 
 
 class Relationship(_Strict):
@@ -192,6 +192,13 @@ class Relationship(_Strict):
     kind: RelationshipKind | None = None
     question: str = Field(default="", max_length=300)
     answer: str = Field(default="", max_length=1000)
+    # Parentesco ou papel (D2): "Mãe", "Amigo", "Tio". Espaços das pontas são aparados.
+    tag: str = Field(default="", max_length=30)
+
+    @field_validator("tag", mode="before")
+    @classmethod
+    def _strip_tag(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class Consent(_Strict):
@@ -294,9 +301,25 @@ class SheetData(_Strict):
     bike: Bike = Field(default_factory=Bike)
     details: Details = Field(default_factory=Details)
     backpack: list[BackpackItem] = Field(default_factory=list, max_length=60)
-    relationships: list[Relationship] = Field(default_factory=list, max_length=30)
+    relationships: list[Relationship] = Field(default_factory=list, max_length=50)
+    # Dinheiro do personagem em dólares (D6): 0 a 999999.99, duas casas.
+    money: float = Field(default=0, ge=0, le=999999.99, allow_inf_nan=False)
     notebook: Notebook = Field(default_factory=Notebook)
     consent: Consent = Field(default_factory=Consent)
+
+    @field_validator("money", mode="before")
+    @classmethod
+    def _round_money(cls, value: Any) -> Any:
+        """Duas casas, antes do limite (999999.999 vira 1000000.00 e é recusado)."""
+        if isinstance(value, (bool, str)):
+            raise ValueError("dinheiro precisa ser um número")
+        if isinstance(value, (int, float)):
+            if value != value or abs(value) == float("inf"):
+                # Infinity e NaN não cabem no JSON da resposta de erro (viraria 500): troca por um valor
+                # que o limite recusa, e a resposta sai como 422.
+                return -1.0
+            return round(float(value), 2)
+        return value
 
     @model_validator(mode="before")
     @classmethod

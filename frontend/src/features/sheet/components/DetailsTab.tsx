@@ -107,7 +107,7 @@ export function DetailsTab({
       <div className="pt-3 border-t-2 border-dashed border-[#C7B9A1]">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2.5 pl-3">
           <h3 className="font-display text-lg uppercase tracking-wide text-[#17111F]">
-            Perguntas do Tropo ({details.questions.length}/12)
+            Perguntas do Tropo
           </h3>
           <button
             type="button"
@@ -123,7 +123,7 @@ export function DetailsTab({
         </div>
 
         {details.questions.length === 0 ? (
-          <p className="text-[15px] text-[#5E4E70] italic">
+          <p className="pl-3 text-[15px] text-[#5E4E70] italic">
             Aplique um tropo ou crie perguntas para amarrar seu personagem ao grupo.
           </p>
         ) : (
