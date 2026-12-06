@@ -62,12 +62,21 @@ export type SheetAction =
   | { type: 'ADD_QUICK_BACKPACK_ITEM'; name: string }
   | { type: 'UPDATE_BACKPACK_ITEM'; id: string; patch: Partial<Omit<BackpackItem, 'id'>> }
   | { type: 'REMOVE_BACKPACK_ITEM'; id: string }
+  | { type: 'MOVE_BACKPACK_ITEM'; id: string; toIndex: number }
+  | { type: 'SORT_BACKPACK'; by: BackpackSort }
+  | { type: 'SET_MONEY'; money: number }
   | { type: 'ADD_RELATIONSHIP'; relationship: Relationship }
   | { type: 'UPDATE_RELATIONSHIP'; id: string; patch: Partial<Omit<Relationship, 'id'>> }
   | { type: 'REMOVE_RELATIONSHIP'; id: string }
+  | { type: 'MOVE_RELATIONSHIP'; id: string; toIndex: number }
+  | { type: 'SORT_RELATIONSHIPS'; by?: RelationshipSort }
   | { type: 'SET_NOTEBOOK'; notebook: Notebook }
   | { type: 'UPDATE_CONSENT'; patch: Partial<Consent> }
   | { type: 'MARK_SAVED'; version: number; data?: SheetData }
+
+export type BackpackSort = 'name' | 'name-desc' | 'favorite'
+
+export type RelationshipSort = 'name' | 'name-desc' | 'loved' | 'loved-asc' | 'hated' | 'hated-asc'
 
 export function createInitialEditorState(): SheetEditorState {
   return {
@@ -487,8 +496,37 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
         },
       }
 
+    case 'MOVE_BACKPACK_ITEM': {
+      const list = [...state.data.backpack]
+      const from = list.findIndex((item) => item.id === action.id)
+      const to = Math.max(0, Math.min(list.length - 1, action.toIndex))
+      if (from < 0 || from === to) return state
+      const [moved] = list.splice(from, 1)
+      list.splice(to, 0, moved)
+      return { ...state, dirty: true, data: { ...state.data, backpack: list } }
+    }
+
+    case 'SORT_BACKPACK': {
+      const all = state.data.backpack
+      let next: BackpackItem[]
+      if (action.by === 'favorite') {
+        // Estrelas sobem e mantêm a ordem entre si; as demais ficam depois, como estavam.
+        next = [...all.filter((i) => i.favorite), ...all.filter((i) => !i.favorite)]
+      } else {
+        const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true })
+        const dir = action.by === 'name' ? 1 : -1
+        next = [...all].sort((a, b) => dir * collator.compare(a.name.trim(), b.name.trim()))
+      }
+      if (next.every((item, i) => item === all[i])) return state
+      return { ...state, dirty: true, data: { ...state.data, backpack: next } }
+    }
+
+    case 'SET_MONEY':
+      if ((state.data.money ?? 0) === action.money) return state
+      return { ...state, dirty: true, data: { ...state.data, money: action.money } }
+
     case 'ADD_RELATIONSHIP':
-      if (state.data.relationships.length >= 30) return state
+      if (state.data.relationships.length >= 50) return state
       return {
         ...state,
         dirty: true,
@@ -509,6 +547,39 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
           ),
         },
       }
+
+    case 'SORT_RELATIONSHIPS': {
+      const all = state.data.relationships
+      const by = action.by ?? 'name'
+      let next: Relationship[]
+      if (by === 'name' || by === 'name-desc') {
+        const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true })
+        const dir = by === 'name' ? 1 : -1
+        const named = all.filter((r) => r.name.trim() !== '')
+        const unnamed = all.filter((r) => r.name.trim() === '')
+        next = [...[...named].sort((a, b) => dir * collator.compare(a.name.trim(), b.name.trim())), ...unnamed]
+      } else {
+        // Amados: as relações com coração sobem, da mais cheia para a menos (ou o inverso); as de caveira ficam
+        // depois, na ordem em que estavam. Odiados: o mesmo, com as de caveira. Ordenação estável nos empates.
+        const skull = by === 'hated' || by === 'hated-asc'
+        const dir = by === 'loved' || by === 'hated' ? -1 : 1
+        const group = all.filter((r) => (r.icon === 'skull') === skull)
+        const rest = all.filter((r) => (r.icon === 'skull') !== skull)
+        next = [...[...group].sort((a, b) => dir * ((a.hearts ?? 0) - (b.hearts ?? 0))), ...rest]
+      }
+      if (next.every((r, i) => r === all[i])) return state
+      return { ...state, dirty: true, data: { ...state.data, relationships: next } }
+    }
+
+    case 'MOVE_RELATIONSHIP': {
+      const list = [...state.data.relationships]
+      const from = list.findIndex((rel) => rel.id === action.id)
+      const to = Math.max(0, Math.min(list.length - 1, action.toIndex))
+      if (from < 0 || from === to) return state
+      const [item] = list.splice(from, 1)
+      list.splice(to, 0, item)
+      return { ...state, dirty: true, data: { ...state.data, relationships: list } }
+    }
 
     case 'REMOVE_RELATIONSHIP':
       return {

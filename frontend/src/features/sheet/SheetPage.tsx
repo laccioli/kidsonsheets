@@ -151,6 +151,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const ageDirtyWhileFocusedRef = useRef(false)
   const ageGroupBoxRef = useRef<HTMLDivElement | null>(null)
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
+  const [leaveSaving, setLeaveSaving] = useState(false)
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false,
   )
@@ -294,8 +295,8 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   }, [exportOpen])
 
   const handleSave = useCallback(
-    async (overrideVersion?: number) => {
-      if (!id) return
+    async (overrideVersion?: number): Promise<boolean> => {
+      if (!id) return false
       const targetVersion = overrideVersion ?? stateRef.current.version
       setSaveStatus('saving')
       setSaveErrorMsg(null)
@@ -322,22 +323,24 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         setConflictVersion(null)
         setSaveStatus('saved')
         setSavePulse((n) => n + 1)
+        return true
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           clearSession()
           navigate('/login', { replace: true })
-          return
+          return false
         }
         if (err instanceof ApiError && err.status === 409 && err.code === 'version_conflict') {
           setConflictVersion(err.currentVersion ?? targetVersion + 1)
           setSaveStatus('error')
           setSaveErrorMsg(err.message)
-          return
+          return false
         }
         setSaveStatus('error')
         setSaveErrorMsg(
           err instanceof ApiError ? err.message : 'Falha ao salvar a ficha.',
         )
+        return false
       }
     },
     [id, source, clearSession, navigate],
@@ -720,7 +723,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
         {/* Barra de Topo Flutuante Arredondada */}
         <header className="kob-nav-pill relative max-lg:sticky max-lg:top-2.5 z-30 shrink-0 mt-2.5 mx-auto w-[calc(100%-1.5rem)] max-w-[1416px] h-12 pl-1.5 pr-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 xl:max-w-[calc(50%-6.5rem)]">
             <button
               type="button"
               onClick={handleBackToList}
@@ -751,7 +754,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
           <span
             data-testid="sheet-bar-title"
-            className="hidden xl:block absolute left-1/2 -translate-x-1/2 pointer-events-none font-brush text-base text-[#E5348B] whitespace-nowrap"
+            className="hidden xl:block absolute left-1/2 -translate-x-1/2 pointer-events-none font-brush text-2xl leading-none text-[#E5348B] whitespace-nowrap"
           >
             Kids on Bikes
           </span>
@@ -919,7 +922,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 className="kob-tape hidden sm:block absolute -top-2.5 left-12 w-20 h-5 -rotate-2 rounded-[2px]"
                 aria-hidden="true"
               />
-              <div className="flex flex-col min-[400px]:flex-row gap-3 sm:gap-3.5 items-center min-[400px]:items-start">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 items-center sm:items-start">
                 {/* Moldura Polaroid Grande (~148x174 no desktop) */}
                 <div className="flex flex-col items-center shrink-0">
                   <input
@@ -935,7 +938,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     disabled={uploadingPortrait || gm !== null}
                     onClick={() => portraitInputRef.current?.click()}
                     aria-label="Enviar retrato do personagem"
-                    className="group w-[104px] h-[120px] max-[399px]:w-[124px] max-[399px]:h-[140px] sm:w-[144px] sm:h-[160px] xl:w-[154px] xl:h-[170px] tall:w-[136px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="group w-[124px] h-[140px] sm:w-[144px] sm:h-[160px] xl:w-[154px] xl:h-[170px] tall:w-[136px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     {portraitUrl ? (
                       <img
@@ -1424,7 +1427,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           {showPanel && (
             <section
               id="sheet-tabs"
-              className={`kob-paper-sheet rounded-xl flex flex-col min-h-[480px] xl:min-h-0 overflow-hidden short:sticky short:top-2.5 short:self-start short:w-full short:h-[calc(100vh-1.25rem)] ${
+              className={`kob-paper-sheet rounded-xl flex flex-col min-h-[480px] xl:min-h-0 ${isMobileView ? 'overflow-clip' : 'overflow-hidden'} short:sticky short:top-2.5 short:self-start short:w-full short:h-[calc(100vh-1.25rem)] ${
                 isMobileView ? 'kob-view-in min-h-[60vh]' : ''
               }`}
             >
@@ -1469,7 +1472,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
               <div
                 role={isMobileView ? undefined : 'tabpanel'}
-                className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4"
+                className={`flex-1 min-h-0 p-3.5 sm:p-4 ${isMobileView ? '' : 'overflow-y-auto'}`}
               >
                 <div key={panelTab} className={`h-full ${isMobileView ? '' : 'kob-view-in'}`}>
                   {panelTab === 'details' && (
@@ -1503,6 +1506,11 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         dispatch({ type: 'UPDATE_BACKPACK_ITEM', id: itemId, patch })
                       }
                       onRemove={(itemId) => dispatch({ type: 'REMOVE_BACKPACK_ITEM', id: itemId })}
+                      onMove={(itemId, toIndex) => dispatch({ type: 'MOVE_BACKPACK_ITEM', id: itemId, toIndex })}
+                      onSort={(by) => dispatch({ type: 'SORT_BACKPACK', by })}
+                      money={state.data.money ?? 0}
+                      onMoney={(money) => dispatch({ type: 'SET_MONEY', money })}
+                      sheetId={id}
                     />
                   )}
 
@@ -1515,7 +1523,10 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         dispatch({ type: 'UPDATE_RELATIONSHIP', id: relId, patch })
                       }
                       onRemove={(relId) => dispatch({ type: 'REMOVE_RELATIONSHIP', id: relId })}
+                      onMove={(relId, toIndex) => dispatch({ type: 'MOVE_RELATIONSHIP', id: relId, toIndex })}
+                      onSort={(by) => dispatch({ type: 'SORT_RELATIONSHIPS', by })}
                       campaignSheets={campaignSheets}
+                      sheetId={id}
                     />
                   )}
 
@@ -1733,8 +1744,24 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           title="Alterações não salvas"
           testId="unsaved-dialog"
           actions={[
-            { label: "Continuar editando", tone: "neutral", onClick: () => setLeaveConfirmOpen(false) },
-            { label: "Sair sem salvar", tone: "danger", onClick: () => navigate(backTo) },
+            { label: "Continuar editando", tone: "neutral", disabled: leaveSaving, onClick: () => setLeaveConfirmOpen(false) },
+            { label: "Sair sem salvar", tone: "danger", disabled: leaveSaving, onClick: () => navigate(backTo) },
+            {
+              label: leaveSaving ? "Salvando..." : "Salvar e sair",
+              tone: "primary",
+              testId: "unsaved-save",
+              disabled: leaveSaving,
+              icon: <Save className="w-4 h-4 shrink-0" aria-hidden="true" />,
+              // Se o salvamento falhar, o aviso fecha e o erro (ou o conflito de versão) aparece na ficha.
+              onClick: () => {
+                setLeaveSaving(true)
+                void handleSave().then((ok) => {
+                  setLeaveSaving(false)
+                  if (ok) navigate(backTo)
+                  else setLeaveConfirmOpen(false)
+                })
+              },
+            },
           ]}
         >
           Você tem alterações ainda não salvas no servidor. Deseja sair mesmo assim?

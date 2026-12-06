@@ -4,6 +4,9 @@ import { api, ApiError } from '../../lib/api'
 import type { BugReportOut } from '../../types/api'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 
+// Botões do cartão de relato: largura do próprio texto, numa linha só (o BTN_LIGHT tem base fixa de 8rem e quebrava o rótulo).
+const BTN_ROW =
+  'min-h-[44px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-lg border-2 disabled:opacity-60 text-[15px] font-bold cursor-pointer [&>svg]:shrink-0'
 const BTN_LIGHT =
   'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
 const BTN_GOLD =
@@ -131,21 +134,28 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
                     data-testid="admin-bug-resolve"
                     disabled={busyId === r.id}
                     onClick={() => void toggle(r)}
-                    className={`${BTN_LIGHT} grow-0 inline-flex items-center justify-center gap-1.5`}
+                    className={`${BTN_ROW} ${resolved ? 'border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-[#17111F]' : 'border-[#2E9E5B] bg-[#DFF3E3] hover:bg-[#C9EBD1] text-[#17663A]'}`}
                   >
                     {resolved ? (
                       <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     ) : (
                       <Check className="w-4 h-4" aria-hidden="true" />
                     )}
-                    <span>{resolved ? 'Reabrir' : 'Marcar como resolvido'}</span>
+                    {resolved ? (
+                      <span>Reabrir</span>
+                    ) : (
+                      <>
+                        <span className="max-sm:hidden">Marcar como resolvido</span>
+                        <span className="sm:hidden">Resolvido</span>
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
                     data-testid="admin-bug-delete"
                     disabled={busyId === r.id}
                     onClick={() => setDelTarget(r)}
-                    className={`${BTN_LIGHT} grow-0 inline-flex items-center justify-center gap-1.5`}
+                    className={`${BTN_ROW} border-[#D9434A] bg-[#FDECEB] hover:bg-[#FAD4D2] text-[#9B1C22]`}
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                     <span>Apagar</span>

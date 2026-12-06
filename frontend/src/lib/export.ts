@@ -187,7 +187,13 @@ export function normalizeSheetData(
       ...(obj.details && typeof obj.details === 'object' ? obj.details : {}),
       questions: Array.isArray(obj.details?.questions) ? obj.details.questions : [],
     },
-    backpack: Array.isArray(obj.backpack) ? obj.backpack : blank.backpack,
+    backpack: Array.isArray(obj.backpack)
+      ? obj.backpack.map((item) => ({ ...item, favorite: item?.favorite === true }))
+      : blank.backpack,
+    money:
+      typeof obj.money === 'number' && Number.isFinite(obj.money)
+        ? Math.round(Math.min(999999.99, Math.max(0, obj.money)) * 100) / 100
+        : 0,
     relationships: Array.isArray(obj.relationships)
       ? obj.relationships.map((rel) => {
           const raw = rel as unknown as Record<string, unknown>
@@ -200,6 +206,7 @@ export function normalizeSheetData(
             kind,
             question: asString(raw.question, 300),
             answer: asString(raw.answer, 1000),
+            tag: asString(raw.tag, 30).trim(),
           }
         })
       : blank.relationships,

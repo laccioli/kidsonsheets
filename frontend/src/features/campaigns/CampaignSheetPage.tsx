@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Eye, Loader2, Pencil, UserRound } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Eye, Loader2, Pencil, Star, UserRound } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import type { SheetOut } from '../../types/api'
 import {
@@ -406,6 +406,9 @@ export function CampaignSheetPage() {
         </Block>
 
         <Block testId="sheet-read-backpack" title={`Mochila (${data.backpack.length})`}>
+          <p data-testid="sheet-read-money" className="mb-1.5 text-[15px] font-bold">
+            $ {(data.money ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </p>
           {data.backpack.length === 0 ? (
             <p className="text-[15px] text-[#4A3B5C]">Mochila vazia.</p>
           ) : (
@@ -415,6 +418,13 @@ export function CampaignSheetPage() {
                   <span className="font-bold break-words">
                     {item.quantity}× {item.name.trim() || 'Item sem nome'}
                   </span>
+                  {item.favorite && (
+                    <Star
+                      data-testid="sheet-read-backpack-favorite"
+                      className="ml-1 inline h-4 w-4 fill-[#F2C230] align-[-2px]"
+                      aria-label="Favorito"
+                    />
+                  )}
                   {item.notes.trim() && (
                     <Txt className="text-sm text-[#4A3B5C]">{item.notes}</Txt>
                   )}
@@ -443,6 +453,14 @@ export function CampaignSheetPage() {
                       <p className="font-display text-xl tracking-wide text-[#17111F] break-words min-w-0">
                         {rel.name.trim() || 'Sem nome'}
                       </p>
+                      {rel.tag && (
+                        <span
+                          data-testid="sheet-read-relationship-tag"
+                          className="inline-flex rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 text-xs font-bold text-[#17111F]"
+                        >
+                          {rel.tag}
+                        </span>
+                      )}
                       <span
                         data-icon={rel.icon === 'skull' ? 'skull' : 'heart'}
                         data-hearts={n}

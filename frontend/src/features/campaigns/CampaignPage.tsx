@@ -10,6 +10,7 @@ import {
   Link2,
   Link2Off,
   Loader2,
+  Plus,
   LogOut,
   Pencil,
   RefreshCw,
@@ -249,6 +250,16 @@ export function CampaignPage() {
       setCampaign(await api.campaigns.setMySheet(campaignId, sheetId))
     }, 'Não foi possível vincular a ficha.')
     if (ok) setLinkOpen(false)
+  }
+
+  /** Sem ficha nenhuma: cria uma em branco, vincula a esta mesa e abre para preencher. */
+  const handleCreateAndLink = async () => {
+    setLinkError(null)
+    await run(async () => {
+      const created = await api.sheets.create()
+      await api.campaigns.setMySheet(campaignId, created.id)
+      navigate(`/sheets/${created.id}`)
+    }, 'Não foi possível criar a ficha.')
   }
 
   const handleUnlink = async () => {
@@ -809,9 +820,21 @@ export function CampaignPage() {
                 <span className="text-[15px] font-medium">Carregando fichas...</span>
               </div>
             ) : mySheets !== null && mySheets.length === 0 ? (
-              <p className="text-[15px] text-[#4A3B5C]">
-                Você ainda não tem fichas. Crie uma no Anuário e volte aqui.
-              </p>
+              <div className="flex flex-col items-start gap-3">
+                <p className="m-0 text-[15px] text-[#4A3B5C]">
+                  Você ainda não tem fichas. Crie uma agora: ela já entra nesta mesa e abre para você preencher.
+                </p>
+                <button
+                  type="button"
+                  data-testid="link-sheet-create"
+                  disabled={busy}
+                  onClick={() => void handleCreateAndLink()}
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#E5B320] px-4 py-2 font-display text-lg uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] disabled:opacity-60 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{busy ? 'Criando...' : 'Criar ficha'}</span>
+                </button>
+              </div>
             ) : (
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {(mySheets ?? []).map((s) => {

@@ -2,7 +2,7 @@ import inlineLogo from '../assets/logo-kids-on-sheets-inline.svg'
 import { LOGO_STACKED_LETTERS, LOGO_STACKED_VIEWBOX } from './logoStackedLetters'
 
 interface KidsOnSheetsLogoProps {
-  /** `hero`: versão empilhada, como na capa do livro (login). `nav`: versão em uma linha (barra do anuário). */
+  /** `hero`: versão empilhada, como na capa do livro (login). `nav`: versão em uma linha (barra do anuário); abaixo de 640 px, a empilhada. */
   size?: 'hero' | 'nav'
   as?: 'h1' | 'span'
 }
@@ -66,6 +66,19 @@ export function KidsOnSheetsLogo({ size = 'hero', as: Tag = 'span' }: KidsOnShee
         alt="Kids on Sheets"
         draggable={false}
       />
+      {/* No celular a barra não comporta a arte em uma linha: entra a empilhada, parada (regra no index.css). */}
+      <svg
+        className="kob-logo-stacked-nav"
+        viewBox={LOGO_STACKED_VIEWBOX}
+        role="img"
+        aria-label="Kids on Sheets"
+        fill="#fff"
+        fillRule="evenodd"
+      >
+        {LOGO_STACKED_LETTERS.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </svg>
     </Tag>
   )
 }

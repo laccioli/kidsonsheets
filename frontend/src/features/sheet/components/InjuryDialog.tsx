@@ -108,15 +108,19 @@ export function InjuryDialog({ initial, onSave, onClose }: InjuryDialogProps) {
                 </button>
               </li>
             ))}
+            {/* "Criar a minha" fecha a mesma fileira das opções prontas, com o + do botão de adicionar. */}
+            <li>
+              <button
+                type="button"
+                data-testid="injury-custom"
+                onClick={() => setPicking(false)}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              >
+                <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+                Criar a minha
+              </button>
+            </li>
           </ul>
-          <button
-            type="button"
-            data-testid="injury-custom"
-            onClick={() => setPicking(false)}
-            className="min-h-[42px] px-4 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
-          >
-            Criar a minha
-          </button>
         </div>
       ) : (
       <form id={formId} onSubmit={handleFormSubmit} className="p-4 space-y-4">
