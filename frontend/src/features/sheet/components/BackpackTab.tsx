@@ -500,17 +500,31 @@ function QuantityInput({
   onChange: (quantity: number) => void
 }) {
   const bump = useBump(quantity)
+  // Rascunho enquanto digita. Gravar a cada tecla remontava o campo (a animação usa `key`) e tirava o foco
+  // depois do primeiro dígito; agora o valor só é gravado ao sair do campo ou no Enter.
+  const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    if (draft === null) return
+    const n = Number.parseInt(draft, 10)
+    setDraft(null)
+    if (!Number.isNaN(n)) onChange(Math.max(1, Math.min(99, n)))
+  }
   return (
-    <span key={bump} className={`inline-flex ${bump > 0 ? 'kob-bump' : ''}`}>
+    <span key={bump} className={`inline-flex ${bump > 0 && draft === null ? 'kob-bump' : ''}`}>
       <input
-        type="number"
-        min={1}
-        max={99}
+        type="text"
+        inputMode="numeric"
+        data-testid="backpack-quantity"
         aria-label={`Quantidade de ${name}`}
-        value={quantity}
-        onChange={(e) => {
-          const n = Number.parseInt(e.target.value, 10)
-          onChange(Number.isNaN(n) ? 1 : Math.max(1, Math.min(99, n)))
+        value={draft ?? String(quantity)}
+        onFocus={(e) => {
+          setDraft(String(quantity))
+          e.currentTarget.select()
+        }}
+        onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
         }}
         className="w-9 bg-transparent text-center font-display text-base text-[#17111F] focus:outline-none"
       />
