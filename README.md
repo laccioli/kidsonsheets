@@ -1,6 +1,6 @@
 # Kids on Sheets
 
-Fichas de personagem online para o RPG *Kids on Bikes* (2ª edição). No código e nos documentos o projeto aparece como `kob-sheets`.
+Fichas de personagem online para o RPG *Kids on Bikes* (2ª edição). No código o projeto aparece como `kob-sheets`.
 
 **No ar:** <https://kidsonsheets.discloud.dev> (hospedado na Discloud). O site é de uso pessoal: para criar conta é preciso um código de convite.
 
@@ -53,18 +53,13 @@ Os caminhos relativos partem de `backend/`: o `uvicorn` tem de ser iniciado dess
 backend\.venv\Scripts\python.exe scripts\package_discloud.py   # gera _deploy\kidsonsheets.zip (--no-build pula o npm)
 ```
 
-O passo a passo do envio e o teste de persistência estão em `docs/deploy_discloud.md`.
-
 ## Estrutura
 
 ```
 backend/    API FastAPI (app/), migrações (alembic/) e testes (tests/)
 frontend/   SPA React + TypeScript + Vite + Tailwind
 scripts/    atalhos PowerShell
-docs/       contrato técnico (contract.md)
 ```
-
-O contrato em `docs/contract.md` descreve o modelo da ficha (`SheetData`), as rotas da API e o comportamento do frontend.
 
 ## O que ainda falta
 
