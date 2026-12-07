@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import type { PresetBikeOption } from '../../../types/presets'
@@ -27,10 +27,11 @@ export function BikeCard({
   presetsLoaded,
   onChange,
 }: BikeCardProps) {
-  const [expanded, setExpanded] = useState(false)
+  const [open, setOpen] = useState(true)
   const [descFocused, setDescFocused] = useState(false)
   const [pickerFocus, setPickerFocus] = useState<'color' | 'upgrade' | null>(null)
   const descRef = useRef<HTMLTextAreaElement | null>(null)
+  const contentId = useId()
 
   const colorOffList =
     presetsLoaded &&
@@ -42,7 +43,7 @@ export function BikeCard({
     !upgrades.some((o) => sameName(o.name, bike.upgrade))
 
   const handleToggleCard = () => {
-    setExpanded((prev) => {
+    setOpen((prev) => {
       const next = !prev
       if (!next && descFocused) {
         descRef.current?.blur()
@@ -54,14 +55,14 @@ export function BikeCard({
   return (
     <>
       <section
-        data-expanded={expanded ? 'true' : 'false'}
+        data-expanded={open ? 'true' : 'false'}
         className={`rounded-xl px-3 py-2.5 border-[2.5px] transition-colors flex flex-col min-w-0 ${
           bike.damaged
             ? 'bg-[#FDECEB] text-[#17111F] border-[#B8282E] shadow-[4px_4px_0_#7A181D]'
             : 'bg-[#FAF5EC] text-[#17111F] border-[#17111F] shadow-[3px_3px_0_#11081F]'
         }`}
       >
-        <div className="flex items-center gap-1.5 sm:gap-2 mb-1 shrink-0 min-w-0">
+        <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0 ${open ? 'mb-1' : ''}`}>
           <div className="flex items-center gap-1.5 min-w-0">
             <BikeBlockIcon damaged={bike.damaged} className="w-9 h-7 shrink-0" />
             <span className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none truncate">
@@ -86,69 +87,74 @@ export function BikeCard({
             <button
               type="button"
               data-testid="bike-description-toggle"
-              aria-expanded={expanded}
-              aria-label={expanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
-              title={expanded ? 'Recolher detalhes da bicicleta' : 'Expandir detalhes da bicicleta'}
+              aria-expanded={open}
+              aria-controls={contentId}
+              aria-label={open ? 'Recolher bicicleta' : 'Abrir bicicleta'}
+              title={open ? 'Recolher bicicleta' : 'Abrir bicicleta'}
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleToggleCard}
               className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               <ChevronDown
-                className={`w-4 h-4 kob-chevron ${expanded ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 kob-chevron ${open ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 shrink-0 min-w-0">
-          <BikePicker
-            kind="color"
-            label="Cor"
-            emptyLabel="Escolher cor"
-            value={bike.color}
-            effect={bike.color_effect}
-            offList={colorOffList}
-            accent="text-[#B51766]"
-            expanded={expanded}
-            onOpen={() => setPickerFocus('color')}
-            onClear={() => onChange({ color: '', color_effect: '' })}
-          />
-          <BikePicker
-            kind="upgrade"
-            label="Melhoria"
-            emptyLabel="Escolher melhoria"
-            value={bike.upgrade}
-            effect={bike.upgrade_effect}
-            offList={upgradeOffList}
-            accent="text-[#166960]"
-            expanded={expanded}
-            onOpen={() => setPickerFocus('upgrade')}
-            onClear={() => onChange({ upgrade: '', upgrade_effect: '' })}
-          />
-        </div>
+        {open && (
+          <div id={contentId} className="min-w-0">
+            <div className="grid grid-cols-2 gap-2 shrink-0 min-w-0">
+              <BikePicker
+                kind="color"
+                label="Cor"
+                emptyLabel="Escolher cor"
+                value={bike.color}
+                effect={bike.color_effect}
+                offList={colorOffList}
+                accent="text-[#B51766]"
+                expanded={open}
+                onOpen={() => setPickerFocus('color')}
+                onClear={() => onChange({ color: '', color_effect: '' })}
+              />
+              <BikePicker
+                kind="upgrade"
+                label="Melhoria"
+                emptyLabel="Escolher melhoria"
+                value={bike.upgrade}
+                effect={bike.upgrade_effect}
+                offList={upgradeOffList}
+                accent="text-[#166960]"
+                expanded={open}
+                onOpen={() => setPickerFocus('upgrade')}
+                onClear={() => onChange({ upgrade: '', upgrade_effect: '' })}
+              />
+            </div>
 
-        <div className="mt-1.5 min-w-0">
-          <BikeDescription
-            value={bike.description}
-            onValueChange={(v) => onChange({ description: v })}
-            expanded={expanded}
-            focused={descFocused}
-            onFocusedChange={setDescFocused}
-            fieldRef={descRef}
-          />
-        </div>
+            <div className="mt-1.5 min-w-0">
+              <BikeDescription
+                value={bike.description}
+                onValueChange={(v) => onChange({ description: v })}
+                expanded={open}
+                focused={descFocused}
+                onFocusedChange={setDescFocused}
+                fieldRef={descRef}
+              />
+            </div>
 
-        {bike.damaged && (
-          <AutoTextarea
-            singleLine
-            maxLength={300}
-            aria-label="O que está quebrado na bicicleta"
-            value={bike.damage_notes}
-            onValueChange={(v) => onChange({ damage_notes: v })}
-            placeholder="O que quebrou? (ex: corrente solta, aro torto)"
-            className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-[#FFFDF7] px-2 py-1 text-[15px] font-medium text-[#7A181D] placeholder:text-[#B86E72] focus:outline-none"
-          />
+            {bike.damaged && (
+              <AutoTextarea
+                singleLine
+                maxLength={300}
+                aria-label="O que está quebrado na bicicleta"
+                value={bike.damage_notes}
+                onValueChange={(v) => onChange({ damage_notes: v })}
+                placeholder="O que quebrou? (ex: corrente solta, aro torto)"
+                className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-[#FFFDF7] px-2 py-1 text-[15px] font-medium text-[#7A181D] placeholder:text-[#B86E72] focus:outline-none"
+              />
+            )}
+          </div>
         )}
       </section>
 

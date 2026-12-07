@@ -11,6 +11,7 @@ import { AdminPage } from './features/admin/AdminPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { SheetPage } from './features/sheet/SheetPage'
 import { SheetsListPage } from './features/sheets/SheetsListPage'
+import { UpdatesPage } from './features/updates/UpdatesPage'
 
 export function App() {
   return (
@@ -80,6 +81,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <AdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/atualizacoes"
+            element={
+              <ProtectedRoute>
+                <UpdatesPage />
               </ProtectedRoute>
             }
           />

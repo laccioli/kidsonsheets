@@ -1,0 +1,89 @@
+import { AppNav } from '../../components/AppNav'
+import { CHANGELOG } from '../../lib/changelog'
+import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
+
+function formatDatePt(iso: string): string {
+  const parts = iso.split('-')
+  if (parts.length !== 3) return iso
+  return `${parts[2]}/${parts[1]}/${parts[0]}`
+}
+
+export function UpdatesPage() {
+  const current = CHANGELOG[0]
+
+  return (
+    <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">
+      <SuburbanNightBackdrop variant="list" />
+
+      <AppNav active="updates" />
+
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 kob-rise-in">
+          <div>
+            <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow leading-none">
+              Notas de Atualização
+            </h1>
+            <p className="mt-2 text-[15px] text-[#C7AFE8]">
+              O que mudou no Kids on Sheets em cada versão.
+            </p>
+          </div>
+
+          {current && (
+            <div
+              data-testid="updates-current-version"
+              className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] text-[#17111F] shadow-[3px_3px_0_#11081F]"
+            >
+              <span className="font-display text-lg uppercase tracking-wide leading-none">
+                Versão atual: {current.version}
+              </span>
+              <span className="text-xs font-bold text-[#4A3B5C]">
+                · {formatDatePt(current.date)}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          {CHANGELOG.map((entry, idx) => (
+            <article
+              key={entry.version}
+              data-testid="updates-card"
+              className="rounded-xl border-2 border-[#17111F] bg-[#F3EADB] text-[#17111F] p-5 shadow-[4px_4px_0_#11081F] kob-rise-in"
+              style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
+            >
+              <header className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-[#C7B9A1]">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F]">
+                    v{entry.version}
+                  </span>
+                  {idx === 0 && (
+                    <span className="font-brush text-lg text-[#B51766] leading-none">
+                      Mais recente
+                    </span>
+                  )}
+                </div>
+                <time
+                  dateTime={entry.date}
+                  className="text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                >
+                  {formatDatePt(entry.date)}
+                </time>
+              </header>
+
+              <ul className="space-y-2 text-[15px] leading-relaxed text-[#322640] list-disc pl-5">
+                {entry.items.map((item, itemIdx) => (
+                  <li key={itemIdx}>
+                    {item.title && (
+                      <strong className="font-bold text-[#17111F]">{item.title}: </strong>
+                    )}
+                    <span>{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </main>
+    </div>
+  )
+}

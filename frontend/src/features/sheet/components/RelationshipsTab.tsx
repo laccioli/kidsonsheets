@@ -433,6 +433,7 @@ function RelationshipCard({
     const preset = TAG_PRESETS.find((p) => nameKey(p) === nameKey(v))
     onUpdate(rel.id, { tag: preset ?? v })
   }
+  const hasRemove = !collapsed && !virtual && !linked
   const collapseBtn = (
     <button
       type="button"
@@ -441,7 +442,7 @@ function RelationshipCard({
       aria-label={collapsed ? 'Abrir relação' : 'Recolher relação'}
       title={collapsed ? 'Abrir' : 'Recolher'}
       onClick={onToggle}
-      className="order-0 min-h-[34px] min-w-[34px] max-lg:min-w-[40px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+      className={`max-lg:order-2 lg:order-0 min-h-[34px] min-w-[34px] max-lg:min-w-[44px] ${hasRemove ? '' : 'max-lg:ml-auto'} inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]`}
     >
       <ChevronDown className={`w-5 h-5 kob-chevron ${collapsed ? '-rotate-90' : ''}`} aria-hidden="true" />
     </button>
@@ -456,7 +457,7 @@ function RelationshipCard({
         title="Mover para cima"
         disabled={order.index <= 0}
         onClick={() => order.onMoveTo(rel.id, order.index - 1)}
-        className="min-h-[34px] min-w-[36px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
       >
         <ArrowUp className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -467,7 +468,7 @@ function RelationshipCard({
         title="Mover para baixo"
         disabled={order.index >= order.last}
         onClick={() => order.onMoveTo(rel.id, order.index + 1)}
-        className="min-h-[34px] min-w-[36px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
       >
         <ArrowDown className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -482,7 +483,7 @@ function RelationshipCard({
         onPointerCancel={order.onDragCancel}
         onLostPointerCapture={order.onDragCancel}
         style={{ touchAction: 'none' }}
-        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[36px] lg:min-w-[22px] items-center justify-center rounded text-[#5E4E70] hover:bg-[#EAE0CE] cursor-grab active:cursor-grabbing"
+        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[44px] lg:min-w-[22px] items-center justify-center rounded text-[#5E4E70] hover:bg-[#EAE0CE] cursor-grab active:cursor-grabbing"
       >
         <GripVertical className="w-4 h-4" aria-hidden="true" />
       </span>
@@ -503,7 +504,7 @@ function RelationshipCard({
   const tagChip = tag ? (
     <span
       data-testid="relationship-tag"
-      className="block min-w-0 max-w-[min(9rem,calc(100%_-_13.5rem))] lg:max-w-[9rem] truncate rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0 text-xs leading-5 font-bold text-[#17111F] max-lg:order-4 max-lg:ml-auto"
+      className="block shrink-0 min-w-0 max-w-[calc(100%-13rem)] lg:max-w-[9rem] truncate whitespace-nowrap rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0 text-xs leading-5 font-bold text-[#17111F] max-lg:order-5 max-lg:ml-auto"
     >
       {tag}
     </span>
@@ -539,13 +540,11 @@ function RelationshipCard({
       }`}
     >
       {collapsed ? (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-2 gap-y-1">
           {orderCtl}
           {collapseBtn}
-          {nameInput('')}
+          {nameInput('max-lg:order-3 max-lg:flex-[1_0_100%] max-lg:w-full truncate')}
           {tagChip}
-          {/* Celular: o nome fica com a primeira linha inteira; o medidor e a etiqueta dividem a segunda. */}
-          <span aria-hidden="true" className="order-2 basis-full h-0 lg:hidden" />
           <Hearts inline value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
         </div>
       ) : (
@@ -553,7 +552,7 @@ function RelationshipCard({
       <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-2 gap-y-0.5">
         {orderCtl}
         {collapseBtn}
-        {nameInput('max-lg:order-2 max-lg:basis-full lg:order-1')}
+        {nameInput('max-lg:order-3 max-lg:flex-[1_0_100%] max-lg:w-full lg:order-1')}
         <Hearts value={rel.hearts ?? 0} icon={rel.icon ?? 'heart'} onChange={(slot) => onUpdate(rel.id, { hearts: nextFill(rel.hearts ?? 0, slot) })} />
         {/* Relação ligada a personagem da mesa não se apaga: a mesa traria o cartão de volta. */}
         {!virtual && !linked && (
@@ -562,7 +561,7 @@ function RelationshipCard({
             data-testid="relationship-remove"
             aria-label={`Remover relação ${rel.name || idx + 1}`}
             onClick={() => onRemove(rel.id)}
-            className="max-lg:order-1 max-lg:ml-auto max-lg:min-w-[40px] lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+            className="max-lg:order-1 max-lg:ml-auto max-lg:min-w-[44px] lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -598,7 +597,7 @@ function RelationshipCard({
       )}
 
       <div className="flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Parentesco">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70] mr-1">Parentesco</span>
+        <span className="max-sm:basis-full text-xs font-bold uppercase tracking-wide text-[#5E4E70] mr-1">Parentesco</span>
         {TAG_PRESETS.map((p) => (
           <button
             key={p}
@@ -606,7 +605,7 @@ function RelationshipCard({
             data-testid="relationship-tag-preset"
             aria-pressed={rel.tag === p}
             onClick={() => onUpdate(rel.id, { tag: rel.tag === p ? '' : p })}
-            className={`min-h-[34px] px-3 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
+            className={`min-h-[34px] max-sm:min-h-[44px] whitespace-nowrap px-3 max-sm:px-2.5 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
               rel.tag === p
                 ? 'bg-[#F2C230] border-[#17111F] text-[#17111F]'
                 : 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
@@ -622,7 +621,7 @@ function RelationshipCard({
             aria-pressed="true"
             title="Clique para remover"
             onClick={() => onUpdate(rel.id, { tag: '' })}
-            className="min-h-[34px] max-w-full truncate px-3 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#F2C230] border-[#17111F] text-[#17111F]"
+            className="min-h-[34px] max-sm:min-h-[44px] whitespace-nowrap max-w-full truncate px-3 max-sm:px-2.5 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#F2C230] border-[#17111F] text-[#17111F]"
           >
             {tag}
           </button>
@@ -658,7 +657,7 @@ function RelationshipCard({
             aria-label="Personalizar parentesco"
             title="Escrever outro parentesco"
             onClick={startTagEdit}
-            className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]"
+            className="min-h-[34px] min-w-[34px] max-sm:min-h-[44px] max-sm:min-w-[44px] inline-flex items-center justify-center rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
           </button>
@@ -694,7 +693,7 @@ function RelationshipCard({
                 aria-label={ic === 'heart' ? 'Medidor com corações' : 'Medidor com caveiras'}
                 title={ic === 'heart' ? 'Corações' : 'Caveiras'}
                 onClick={() => onUpdate(rel.id, { icon: ic })}
-                className={`h-[28px] w-[30px] inline-flex items-center justify-center rounded-md border-2 p-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
+                className={`h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 inline-flex items-center justify-center rounded-md border-2 p-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                   on
                     ? 'bg-[#FFFDF7] border-[#17111F] shadow-[2px_2px_0_#17111F] ring-2 ring-[#F2C230]'
                     : 'bg-[#FFFDF7]/60 border-[#17111F]/55 hover:bg-[#FFFDF7] hover:border-[#17111F]'
@@ -899,7 +898,7 @@ function Hearts({ value, icon, onChange, inline = false }: { value: number; icon
     onChange(slot)
   }
   return (
-    <div data-testid="relationship-hearts" data-hearts={value} role="group" data-icon={icon} aria-label={`${icon === 'skull' ? 'Ódio' : 'Afeto'}: ${value} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`} className={`order-3 ${inline ? '' : 'max-lg:basis-full'} lg:order-2 flex items-center shrink-0`}>
+    <div data-testid="relationship-hearts" data-hearts={value} role="group" data-icon={icon} aria-label={`${icon === 'skull' ? 'Ódio' : 'Afeto'}: ${value} de 5 ${icon === 'skull' ? 'caveiras' : 'corações'}`} className={`order-4 ${inline ? '' : 'max-lg:basis-full'} lg:order-2 flex items-center shrink-0`}>
       {[1, 2, 3, 4, 5].map((slot) => {
         const filled = slot <= value
         const popping = pop !== null && slot > pop.from && slot <= pop.to
