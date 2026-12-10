@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Info, Loader2 } from 'lucide-react'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, ArrowRight, Info, Loader2 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import type { UserOut } from '../../types/api'
 import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
@@ -285,13 +285,24 @@ export function LoginPage() {
         </div>
       </div>
 
-      <p
-        data-testid="fan-notice"
-        className="relative z-10 mt-6 text-center text-xs leading-relaxed text-[#A892C8] lg:whitespace-nowrap"
-      >
-        Projeto de fã, não oficial. <em>Kids on Bikes</em> é uma marca de seus respectivos donos; este site não tem
-        vínculo com a editora.
-      </p>
+      <div className="relative z-10 mt-6 flex flex-col items-center gap-1 text-center">
+        <Link
+          to="/"
+          data-testid="login-back-home"
+          className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-[#DECFF2] hover:text-[#FFFDF7] underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>Voltar para o início</span>
+        </Link>
+
+        <p
+          data-testid="fan-notice"
+          className="text-center text-xs leading-relaxed text-[#A892C8] lg:whitespace-nowrap"
+        >
+          Projeto de fã, não oficial. <em>Kids on Bikes</em> é uma marca de seus respectivos donos; este site não tem
+          vínculo com a editora.
+        </p>
+      </div>
     </div>
   )
 }

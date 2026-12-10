@@ -43,6 +43,7 @@ import {
   AGE_GROUP_LABELS,
   ATTRIBUTE_LABELS,
   ATTRIBUTE_ORDER,
+  createBlankSheetData,
   DEFAULT_INTIMACY_EMPTY_LABEL,
   DEFAULT_INTIMACY_OPTIONS,
   formatConsentSummary,
@@ -55,6 +56,7 @@ import {
   type SheetData,
 } from '../../types/sheet'
 import { useAuth } from '../auth/AuthContext'
+import { blobToDataUrl } from '../guest/guestSheet'
 import { usePageTitle } from '../../lib/title'
 import { ArchetypeMenu } from './components/ArchetypeMenu'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -95,24 +97,29 @@ export interface SheetSource {
   update: (version: number, data: SheetData) => Promise<SheetOut>
   /** Presente só na edição pelo mestre: faixa no alto, sem trocar retrato, volta para a leitura. */
   gm?: { campaignId: number; ownerUsername: string; backTo: string }
+  /** Ficha de convidado: tudo em memória, nenhuma chamada de gravação. */
+  guest?: boolean
+  /** Presets lidos pela própria fonte (o convidado reaproveita a leitura que monta a ficha inicial). */
+  presets?: () => Promise<Presets | null>
 }
 
 export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const params = useParams<{ id: string }>()
   const id = source ? source.sheetId : params.id
   const gm = source?.gm ?? null
+  const guest = source?.guest === true
   const location = useLocation()
   const fromState = (location.state as { from?: unknown } | null)?.from
   // Origem enviada pela página da mesa; só caminho interno de mesa vale, senão volta ao anuário.
   const origin =
     typeof fromState === 'string' && fromState.startsWith('/campaigns/') && !/[\s?#\\]/.test(fromState) ? fromState : null
-  const backTo = gm ? gm.backTo : (origin ?? '/')
-  const backLabel = gm ? 'Leitura' : origin ? 'Mesa' : 'Anuário'
+  const backTo = guest ? '/' : gm ? gm.backTo : (origin ?? '/')
+  const backLabel = guest ? 'Início' : gm ? 'Leitura' : origin ? 'Mesa' : 'Anuário'
   const navigate = useNavigate()
   const { clearSession } = useAuth()
 
   const [state, dispatch] = useReducer(sheetReducer, undefined, createInitialEditorState)
-  usePageTitle(state.data.identity.name || 'Ficha')
+  usePageTitle(state.data.identity.name || (guest ? 'Ficha de convidado' : 'Ficha'))
   const [presets, setPresets] = useState<Presets | null>(null)
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -153,6 +160,11 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const ageGroupBoxRef = useRef<HTMLDivElement | null>(null)
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
   const [leaveSaving, setLeaveSaving] = useState(false)
+  // Convidado: destino do aviso de saída (Início ou Criar conta) e confirmação de "Começar do zero".
+  const [guestLeaveTo, setGuestLeaveTo] = useState<string>('/')
+  const [guestResetOpen, setGuestResetOpen] = useState(false)
+  // Convidado: o retrato fica só na memória (Blob + URL local, revogada ao trocar, remover e sair).
+  const guestPortraitRef = useRef<{ blob: Blob; url: string } | null>(null)
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false,
   )
@@ -184,7 +196,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
       try {
         const [sheetOut, presetsOut] = await Promise.all([
           source ? source.get() : api.sheets.get(id!),
-          api.presets.get().catch(() => null),
+          source?.presets ? source.presets() : api.presets.get().catch(() => null),
         ])
         if (cancelled) return
 
@@ -198,6 +210,12 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
             : null,
         )
         setCampaignSheets([])
+        if (source?.guest) {
+          // Convidado: sem mesa e sem rascunho local; a ficha inicial entra limpa.
+          dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+          setSaveStatus('saved')
+          return
+        }
         if (sheetOut.campaign_id !== null) {
           api.campaigns
             .get(sheetOut.campaign_id)
@@ -238,7 +256,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         }
       } catch (err) {
         if (cancelled) return
-        if (err instanceof ApiError && err.status === 401) {
+        if (err instanceof ApiError && err.status === 401 && !source?.guest) {
           clearSession()
           navigate('/login', { replace: true })
           return
@@ -267,12 +285,22 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
   // Debounced localStorage draft (~1s)
   useEffect(() => {
-    if (!id || loading || !state.dirty) return
+    // Convidado: nada vai para o localStorage.
+    if (guest || !id || loading || !state.dirty) return
     const timer = window.setTimeout(() => {
       saveDraft(id, state.version, state.data)
     }, 950)
     return () => window.clearTimeout(timer)
-  }, [id, loading, state.dirty, state.version, state.data])
+  }, [guest, id, loading, state.dirty, state.version, state.data])
+
+  // Convidado: revoga a URL local do retrato ao sair da página.
+  useEffect(
+    () => () => {
+      if (guestPortraitRef.current) URL.revokeObjectURL(guestPortraitRef.current.url)
+      guestPortraitRef.current = null
+    },
+    [],
+  )
 
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -297,7 +325,8 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
   const handleSave = useCallback(
     async (overrideVersion?: number): Promise<boolean> => {
-      if (!id) return false
+      // Convidado não salva: não há para onde mandar (nem servidor, nem rascunho local).
+      if (!id || source?.guest) return false
       const targetVersion = overrideVersion ?? stateRef.current.version
       setSaveStatus('saving')
       setSaveErrorMsg(null)
@@ -357,15 +386,16 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
-        void handleSave()
+        // Convidado: só impede o diálogo de salvar página do navegador.
+        if (!guest) void handleSave()
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleSave])
+  }, [handleSave, guest])
 
   const handleReloadFromServer = async () => {
-    if (!id) return
+    if (!id || guest) return
     try {
       const fresh = await (source ? source.get() : api.sheets.get(id))
       const normalized = normalizeSheetData(fresh.data, rulesRef.current)
@@ -626,8 +656,21 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     setCropFile(file)
   }
 
+  /** Convidado: troca (ou tira, com `null`) o retrato guardado na memória, revogando a URL anterior. */
+  const setGuestPortrait = (blob: Blob | null) => {
+    if (guestPortraitRef.current) URL.revokeObjectURL(guestPortraitRef.current.url)
+    guestPortraitRef.current = blob ? { blob, url: URL.createObjectURL(blob) } : null
+    setPortraitUrl(guestPortraitRef.current?.url ?? null)
+  }
+
   const handleConfirmPortraitCrop = async (blob: Blob, filename: string) => {
     if (!id) return
+    if (guest) {
+      setPortraitError(null)
+      setGuestPortrait(blob)
+      setCropFile(null)
+      return
+    }
     setPortraitError(null)
     setUploadingPortrait(true)
     try {
@@ -646,6 +689,10 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const handleDeletePortrait = async () => {
     if (!id || !portraitUrl) return
     setPortraitError(null)
+    if (guest) {
+      setGuestPortrait(null)
+      return
+    }
     setUploadingPortrait(true)
     try {
       await api.sheets.deletePortrait(id)
@@ -661,7 +708,15 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
   const handleExportJson = async () => {
     setExportOpen(false)
-    const portraitDataUrl = portraitUrl ? await fetchImageAsDataUrl(portraitUrl) : null
+    // Convidado: o retrato sai do Blob guardado, sem `fetch` (a CSP barra `fetch` de `blob:`).
+    const guestBlob = guest ? (guestPortraitRef.current?.blob ?? null) : null
+    const portraitDataUrl = guest
+      ? guestBlob
+        ? await blobToDataUrl(guestBlob)
+        : null
+      : portraitUrl
+        ? await fetchImageAsDataUrl(portraitUrl)
+        : null
     const payload = buildExportPayload(state.data, portraitDataUrl)
     downloadJsonFile(payload, state.data.identity.name)
   }
@@ -673,10 +728,20 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
   const handleBackToList = () => {
     if (state.dirty) {
+      setGuestLeaveTo(backTo)
       setLeaveConfirmOpen(true)
     } else {
       navigate(backTo)
     }
+  }
+
+  /** Convidado: "Começar do zero" troca a ficha por uma em branco e tira o retrato. */
+  const handleGuestReset = () => {
+    setGuestPortrait(null)
+    setPortraitError(null)
+    setTokenFx({})
+    dispatch({ type: 'LOAD', data: createBlankSheetData(), version: stateRef.current.version, dirty: false })
+    setGuestResetOpen(false)
   }
 
   const handleToggleToken = (idx: number) => {
@@ -757,7 +822,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               onClick={handleBackToList}
               data-testid="sheet-back"
               data-back-to={backTo}
-              aria-label={backLabel === 'Leitura' ? 'Voltar para a leitura' : backLabel === 'Mesa' ? 'Voltar para a mesa' : 'Voltar para o anuário'}
+              aria-label={guest ? 'Voltar para o início' : backLabel === 'Leitura' ? 'Voltar para a leitura' : backLabel === 'Mesa' ? 'Voltar para a mesa' : 'Voltar para o anuário'}
               className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -788,9 +853,19 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           </span>
 
           <div className="flex items-center gap-2 shrink-0">
-            {!isMobileView && saveStatusPill}
+            {guest && (
+              <span
+                data-testid="guest-badge"
+                title="Nada do que fizer aqui fica guardado"
+                className="min-h-[28px] inline-flex items-center px-3 py-1 rounded-full border-2 border-[#17111F] bg-[#3FB5A8] text-xs font-bold uppercase tracking-wider text-[#17111F]"
+              >
+                Convidado
+              </span>
+            )}
 
-            {!isMobileView && (
+            {!isMobileView && !guest && saveStatusPill}
+
+            {!isMobileView && !guest && (
               <button
                 type="button"
                 data-testid="sheet-save"
@@ -853,6 +928,54 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           </div>
         </header>
 
+        {guest && (
+          <div
+            data-testid="guest-banner"
+            className="relative z-20 shrink-0 mx-auto mt-2 w-[calc(100%-1.5rem)] max-w-[1416px] rounded-lg border-2 border-[#3FB5A8] bg-[#133835] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#FFFDF7] flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+          >
+            <div className="min-w-0">
+              <p>
+                Você está testando como convidado. Nada do que fizer aqui fica guardado: ao fechar ou recarregar a
+                página, a ficha some.
+              </p>
+              <p className="font-medium text-[#C9F2EC]">
+                Baixe o JSON e use Importar JSON no anuário depois de criar a conta.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Link
+                to="/login"
+                data-testid="guest-register"
+                onClick={(e) => {
+                  if (!state.dirty) return
+                  e.preventDefault()
+                  setGuestLeaveTo('/login')
+                  setLeaveConfirmOpen(true)
+                }}
+                className="min-h-[44px] lg:min-h-0 inline-flex items-center underline font-bold text-[#F2C230] hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+              >
+                Criar conta
+              </Link>
+              <button
+                type="button"
+                data-testid="guest-export"
+                onClick={() => void handleExportJson()}
+                className="min-h-[44px] lg:min-h-0 inline-flex items-center underline font-bold text-[#F2C230] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+              >
+                Baixar JSON
+              </button>
+              <button
+                type="button"
+                data-testid="guest-reset"
+                onClick={() => setGuestResetOpen(true)}
+                className="min-h-[44px] lg:min-h-0 inline-flex items-center underline font-bold text-[#F2C230] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+              >
+                Começar do zero
+              </button>
+            </div>
+          </div>
+        )}
+
         {gm && (
           <div
             data-testid="gm-edit-banner"
@@ -878,7 +1001,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (id) clearDraft(id)
+                    if (id && !guest) clearDraft(id)
                     setDraftNotice(null)
                     void handleReloadFromServer()
                   }}
@@ -914,7 +1037,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                   <button
                     type="button"
                     onClick={() => {
-                      if (id) clearDraft(id)
+                      if (id && !guest) clearDraft(id)
                       setStaleDraftPrompt(null)
                     }}
                     className="px-2.5 py-1 rounded border border-[#C7AFE8] text-[#F3EADB] cursor-pointer"
@@ -1577,7 +1700,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       onSort={(by) => dispatch({ type: 'SORT_BACKPACK', by })}
                       money={state.data.money ?? 0}
                       onMoney={(money) => dispatch({ type: 'SET_MONEY', money })}
-                      sheetId={id}
+                      sheetId={guest ? undefined : id}
                     />
                   )}
 
@@ -1593,7 +1716,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       onMove={(relId, toIndex) => dispatch({ type: 'MOVE_RELATIONSHIP', id: relId, toIndex })}
                       onSort={(by) => dispatch({ type: 'SORT_RELATIONSHIPS', by })}
                       campaignSheets={campaignSheets}
-                      sheetId={id}
+                      sheetId={guest ? undefined : id}
                     />
                   )}
 
@@ -1612,6 +1735,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         {/* Celular (< 1024px): Salvar flutuante + barra inferior com cinco destinos */}
         {isMobileView && (
           <>
+            {!guest && (
             <div
               className="fixed right-3 z-30 flex flex-col items-end gap-1.5 print:hidden"
               style={{ bottom: 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' }}
@@ -1648,6 +1772,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 {saveStatus !== 'saved' && <span>Salvar</span>}
               </button>
             </div>
+            )}
 
             <nav
               aria-label="Seções da ficha"
@@ -1804,8 +1929,44 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         </ConfirmDialog>
       )}
 
+      {/* Convidado: sair perde a ficha (não há o que salvar) */}
+      {leaveConfirmOpen && guest && (
+        <ConfirmDialog
+          titleId="leave-confirm-title"
+          title="Sair da ficha de convidado?"
+          testId="unsaved-dialog"
+          actions={[
+            { label: 'Continuar na ficha', tone: 'neutral', onClick: () => setLeaveConfirmOpen(false) },
+            { label: 'Sair', tone: 'danger', testId: 'guest-leave', onClick: () => navigate(guestLeaveTo) },
+          ]}
+        >
+          O que você fez aqui será perdido.
+        </ConfirmDialog>
+      )}
+
+      {/* Convidado: começar do zero */}
+      {guestResetOpen && (
+        <ConfirmDialog
+          titleId="guest-reset-title"
+          title="Começar do zero?"
+          testId="guest-reset-dialog"
+          actions={[
+            { label: 'Cancelar', tone: 'neutral', onClick: () => setGuestResetOpen(false) },
+            {
+              label: 'Começar do zero',
+              tone: 'danger',
+              testId: 'guest-reset-confirm',
+              icon: <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />,
+              onClick: handleGuestReset,
+            },
+          ]}
+        >
+          A ficha volta em branco e o retrato sai.
+        </ConfirmDialog>
+      )}
+
       {/* Confirmação ao Sair sem Salvar */}
-      {leaveConfirmOpen && (
+      {leaveConfirmOpen && !guest && (
         <ConfirmDialog
           titleId="leave-confirm-title"
           title="Alterações não salvas"

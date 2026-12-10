@@ -1384,3 +1384,331 @@ body.kob-no-select,
 body.kob-no-select * {
   user-select: none !important;
 }
+
+/* ==========================================================================
+   Tela de apresentacao: brilhos de fundo para refracao, vidro roxo translucido,
+   luz seguindo o ponteiro, inclinacao leve, dados flutuantes, faixa em movimento,
+   carrossel com linha de progresso e rodape com assinatura gigante.
+   ========================================================================== */
+.kob-landing-glows {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 78% 20%, rgba(229, 52, 139, 0.25) 0%, rgba(229, 52, 139, 0) 46%),
+    radial-gradient(circle at 16% 54%, rgba(63, 181, 168, 0.21) 0%, rgba(63, 181, 168, 0) 48%),
+    radial-gradient(circle at 68% 82%, rgba(242, 194, 48, 0.17) 0%, rgba(242, 194, 48, 0) 44%),
+    radial-gradient(circle at 46% 36%, rgba(142, 84, 224, 0.22) 0%, rgba(142, 84, 224, 0) 52%);
+}
+
+/* Barra do topo exclusiva da apresentacao (somada a .kob-nav-pill sem alterar o resto do site) */
+.kob-landing-nav {
+  background: linear-gradient(160deg, rgba(120, 78, 180, 0.24) 0%, rgba(56, 30, 94, 0.34) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-color: rgba(199, 175, 232, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 40px -12px rgba(6, 2, 16, 0.65);
+}
+
+/* Abertura no desktop: logotipo e subtitulo encostam na esquerda, no mesmo eixo da frase e dos botoes */
+@media (min-width: 1024px) {
+  .kob-landing-hero-copy .kob-logo[data-size='hero'] .kob-logo-img,
+  .kob-landing-hero-copy .kob-logo-subtitle-row {
+    width: min(100%, 460px);
+    margin-inline: 0;
+  }
+}
+
+/* Painel de vidro fosco mais transparente, mantendo o matiz roxo da casa */
+.kob-glass,
+.kob-glass-soft {
+  position: relative;
+  border: 1px solid rgba(199, 175, 232, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 22px 52px -16px rgba(7, 2, 18, 0.72);
+}
+
+.kob-glass {
+  background: linear-gradient(160deg, rgba(120, 78, 180, 0.22) 0%, rgba(56, 30, 94, 0.3) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.kob-glass-soft {
+  background: linear-gradient(160deg, rgba(114, 72, 174, 0.2) 0%, rgba(50, 26, 86, 0.28) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+}
+
+/* Abaixo de 640 px: no maximo um painel grande com backdrop-filter por tela; os demais ficam opacos */
+@media (max-width: 639px) {
+  .kob-glass-soft {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(44, 24, 76, 0.86);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kob-landing-nav,
+  .kob-glass,
+  .kob-glass-soft {
+    background: rgba(44, 24, 76, 0.88);
+  }
+}
+
+/* Luz suave que segue o ponteiro nos paineis de vidro e cartoes de papel das pecas */
+.kob-spotlight {
+  --mx: 50%;
+  --my: 50%;
+  --spot-alpha: 0;
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kob-spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot-alpha);
+    transition: opacity 220ms ease;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(242, 194, 48, 0.14),
+      rgba(229, 52, 139, 0.08) 42%,
+      transparent 74%
+    );
+  }
+
+  .kob-paper-sheet.kob-spotlight::before {
+    background: radial-gradient(
+      300px circle at var(--mx) var(--my),
+      rgba(242, 194, 48, 0.22),
+      rgba(107, 63, 160, 0.07) 48%,
+      transparent 76%
+    );
+  }
+
+  .kob-spotlight:hover {
+    --spot-alpha: 1;
+  }
+}
+
+/* Inclinacao leve do cartao do Noah acompanhando o ponteiro (com leve rotacao base de papel colado) */
+.kob-glass-tilt {
+  --kob-tilt-x: 0deg;
+  --kob-tilt-y: 0deg;
+  --kob-base-rot: -0.6deg;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 1024px) {
+  .kob-glass-tilt {
+    transform: rotate(var(--kob-base-rot));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kob-glass-tilt {
+    transform: perspective(1200px) rotate(var(--kob-base-rot)) rotateX(var(--kob-tilt-x)) rotateY(var(--kob-tilt-y));
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .kob-glass-tilt[data-tilting='true'] {
+    transition: transform 65ms linear;
+  }
+}
+
+/* Dados soltos flutuando devagar atras do cartao do Noah */
+@keyframes kob-float-die {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--die-rot, -10deg));
+  }
+  50% {
+    transform: translate3d(0, -13px, 0) rotate(calc(var(--die-rot, -10deg) + 6deg));
+  }
+}
+
+.kob-floating-die {
+  transform: rotate(var(--die-rot, -10deg));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-floating-die {
+    animation: kob-float-die var(--die-dur, 7.5s) ease-in-out infinite;
+    animation-delay: var(--die-delay, 0s);
+  }
+}
+
+/* Faixa amarela inclinada com palavras correndo em laco (somente transform) */
+@keyframes kob-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kob-marquee-wrap {
+  overflow-x: clip;
+}
+
+.kob-marquee-band {
+  width: 106%;
+  margin-left: -3%;
+  transform: rotate(-1.35deg);
+}
+
+.kob-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-marquee-track {
+    animation: kob-marquee-scroll 30s linear infinite;
+    will-change: transform;
+  }
+}
+
+/* Palco do carrossel: perspectiva sutil no desktop que zera ao passar o mouse */
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kob-carousel-stage {
+    transform: perspective(1500px) rotateX(1.3deg) rotateY(-1.4deg);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kob-carousel-stage:hover,
+  .kob-carousel-stage:focus-within {
+    transform: perspective(1500px) rotateX(0deg) rotateY(0deg);
+  }
+}
+
+/* Transicao dos slides empilhados do carrossel (opacidade + deslize curto <= 400 ms) */
+.kob-carousel-slide {
+  transition:
+    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 340ms;
+}
+
+.kob-carousel-slide[data-active='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  z-index: 2;
+}
+
+.kob-carousel-slide[data-active='false'] {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Linha de progresso de 6 s da passagem automatica do carrossel */
+@keyframes kob-carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.kob-carousel-progress {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-carousel-progress[data-running='true'] {
+    animation: kob-carousel-progress 6000ms linear forwards;
+  }
+}
+
+/* Assinatura gigante KIDS ON SHEETS na base do rodape: a arte do logotipo em uma linha, de ponta a ponta,
+   usada como mascara sobre um degrade lilas -> roxo medio, inteira e sem cortar a base */
+.kob-footer-wordmark {
+  width: 100%;
+  aspect-ratio: 4528 / 1003;
+  user-select: none;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(222, 205, 246, 0.9) 0%,
+    rgba(173, 128, 230, 0.7) 55%,
+    rgba(128, 80, 190, 0.55) 100%
+  );
+  -webkit-mask: var(--kob-wordmark) center / contain no-repeat;
+  mask: var(--kob-wordmark) center / contain no-repeat;
+}
+
+/* Animacao curta (<= 600 ms) ao rolar um dado na ficha de apresentacao */
+@keyframes kob-die-roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  28% {
+    transform: rotate(-16deg) scale(1.08);
+  }
+  62% {
+    transform: rotate(14deg) scale(0.95);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes kob-die-explode {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 194, 48, 0.85);
+  }
+  60% {
+    box-shadow: 0 0 0 8px rgba(242, 194, 48, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 194, 48, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-die-rolling {
+    animation: kob-die-roll 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kob-die-exploded {
+    animation: kob-die-explode 560ms ease-out;
+  }
+}
+
+/* Entrada unica ao rolar a pagina (IntersectionObserver) */
+.kob-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-reveal[data-revealed='false'] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .kob-reveal[data-revealed='true'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

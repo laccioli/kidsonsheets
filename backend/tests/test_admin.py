@@ -266,7 +266,8 @@ def test_provisoria_nao_vai_para_o_log(client, bob_token, caplog):
 
 # --- troca pendente -------------------------------------------------------------------------
 
-@pytest.mark.parametrize("path", ["/api/sheets", "/api/campaigns", "/api/presets", "/api/admin/users"])
+# Os presets são públicos (respondem até sem sessão), por isso não entram aqui.
+@pytest.mark.parametrize("path", ["/api/sheets", "/api/campaigns", "/api/admin/users"])
 def test_troca_pendente_bloqueia_rotas(client, pending, path):
     use_token(client, None)
     login(client, "bob", pending[1])

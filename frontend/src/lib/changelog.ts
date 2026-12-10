@@ -11,6 +11,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.16',
+    date: '2026-12-10',
+    items: [
+      {
+        title: 'Tela de apresentação',
+        text: 'Quem chega sem estar logado vê primeiro uma página de apresentação, com uma ficha de exemplo, as telas do site por dentro e peças da ficha para clicar. O login continua no botão Entrar.',
+      },
+      {
+        title: 'Ficha de convidado',
+        text: 'Dá para testar a ficha completa sem conta. Nada fica guardado: ao fechar ou recarregar a página, a ficha some. Para levar a ficha, baixe o JSON e use Importar JSON no anuário depois de criar a conta.',
+      },
+    ],
+  },
+  {
     version: '1.15',
     date: '2026-12-06',
     items: [

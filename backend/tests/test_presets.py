@@ -3,6 +3,8 @@ import re
 
 import pytest
 
+from helpers import register
+
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ATTR_IDS = ["brains", "brawn", "fight", "flight", "charm", "grit"]
 DICE = ["d20", "d12", "d10", "d8", "d6", "d4"]
@@ -19,8 +21,16 @@ def presets(client):
     return resp.json()
 
 
-def test_exige_sessao(anon):
-    assert anon.get("/api/presets").status_code == 401
+def test_publico_sem_sessao(anon):
+    """Sem sessão: 200, o mesmo corpo de quem está logado e cache público."""
+    resp = anon.get("/api/presets")
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "public, max-age=3600"
+    assert "set-cookie" not in resp.headers
+    assert register(anon, "alice").status_code == 201
+    logged = anon.get("/api/presets")
+    assert logged.status_code == 200
+    assert logged.json() == resp.json()
 
 
 def test_chaves_do_objeto(presets):

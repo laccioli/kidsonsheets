@@ -240,7 +240,6 @@ def test_sem_sessao_da_401_em_todas_as_rotas(client):
         client.post(f"/api/sheets/{sid}/portrait", files={"file": ("a.png", PNG, "image/png")}),
         client.get(f"/api/sheets/{sid}/portrait"),
         client.delete(f"/api/sheets/{sid}/portrait"),
-        client.get("/api/presets"),
     ]
     for resp in chamadas:
         assert resp.status_code == 401, resp.request.url
