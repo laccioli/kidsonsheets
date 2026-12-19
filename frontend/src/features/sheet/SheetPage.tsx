@@ -72,7 +72,10 @@ import { RelationshipsTab } from './components/RelationshipsTab'
 import { StrengthMenu } from './components/StrengthMenu'
 import { TokenButton, type TokenFx } from './components/TokenButton'
 import { DiePickerPopover } from './dice/DiePickerPopover'
+import { DiceModeToggle, type DiceMode } from './dice/DiceModeToggle'
+import { DiceRollStack } from './dice/DiceRollStack'
 import { PolyhedralDie } from './dice/PolyhedralDie'
+import { rollExploding, type DiceRoll } from './dice/roll'
 import {
   ConsentBlockIcon,
   SuburbanNightBackdrop,
@@ -137,6 +140,10 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const [exportOpen, setExportOpen] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
   const [pickerAttr, setPickerAttr] = useState<AttributeId | null>(null)
+  const [diceMode, setDiceMode] = useState<DiceMode>('edit')
+  const [rolls, setRolls] = useState<DiceRoll[]>([])
+  const [attrRollSeq, setAttrRollSeq] = useState<Partial<Record<AttributeId, number>>>({})
+  const rollSeqRef = useRef(0)
   const [cropFile, setCropFile] = useState<File | null>(null)
   const [cropOpenSeq, setCropOpenSeq] = useState(0)
   const [uploadingPortrait, setUploadingPortrait] = useState(false)
@@ -202,6 +209,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
         const loadRules = presetsOut?.intimacy_rules ?? DEFAULT_INTIMACY_RULES
         const serverData = normalizeSheetData(sheetOut.data, loadRules)
+        // Modo inicial decidido uma única vez ao terminar de abrir a ficha.
+        const initDiceMode = (loadedData: SheetData) => {
+          const allHaveDice = ATTRIBUTE_ORDER.every((attrId) => loadedData.attributes[attrId].die !== null)
+          setDiceMode(allHaveDice ? 'roll' : 'edit')
+          setRolls([])
+          setAttrRollSeq({})
+        }
         setPresets(presetsOut)
         setPortraitUrl(sheetOut.portrait_url)
         setSheetCampaign(
@@ -213,6 +227,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         if (source?.guest) {
           // Convidado: sem mesa e sem rascunho local; a ficha inicial entra limpa.
           dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+          initDiceMode(serverData)
           setSaveStatus('saved')
           return
         }
@@ -237,21 +252,26 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           if (!differs) {
             clearDraft(id!)
             dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+            initDiceMode(serverData)
             setSaveStatus('saved')
           } else if (draft.base_version === sheetOut.version) {
             dispatch({ type: 'LOAD', data: normalizedDraft, version: sheetOut.version, dirty: true })
+            initDiceMode(normalizedDraft)
             setSaveStatus('dirty')
             setDraftNotice('Rascunho local restaurado')
           } else if (draft.base_version < sheetOut.version) {
             dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+            initDiceMode(serverData)
             setSaveStatus('saved')
             setStaleDraftPrompt({ ...draft, data: normalizedDraft })
           } else {
             dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+            initDiceMode(serverData)
             setSaveStatus('saved')
           }
         } else {
           dispatch({ type: 'LOAD', data: serverData, version: sheetOut.version, dirty: false })
+          initDiceMode(serverData)
           setSaveStatus('saved')
         }
       } catch (err) {
@@ -740,8 +760,27 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     setGuestPortrait(null)
     setPortraitError(null)
     setTokenFx({})
+    setDiceMode('edit')
+    setRolls([])
+    setAttrRollSeq({})
     dispatch({ type: 'LOAD', data: createBlankSheetData(), version: stateRef.current.version, dirty: false })
     setGuestResetOpen(false)
+  }
+
+  const handleAttrDieClick = (attrId: AttributeId, die: DieType | null, effectiveBonus: number) => {
+    if (diceMode === 'edit' || die === null) {
+      setPickerAttr(attrId)
+      return
+    }
+    const nextRoll: DiceRoll = {
+      id: ++rollSeqRef.current,
+      attr: attrId,
+      die,
+      faces: rollExploding(die),
+      bonus: effectiveBonus,
+    }
+    setRolls((prev) => [nextRoll, ...prev].slice(0, 3))
+    setAttrRollSeq((prev) => ({ ...prev, [attrId]: (prev[attrId] ?? 0) + 1 }))
   }
 
   const handleToggleToken = (idx: number) => {
@@ -1358,6 +1397,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
             {/* 2. OS SEIS ATRIBUTOS — DADOS 3D COMO PROTAGONISTAS (>=88px desktop, >=72px mobile) */}
             <section aria-label="Atributos">
+              <DiceModeToggle mode={diceMode} onChange={setDiceMode} />
               <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2">
                 {ATTRIBUTE_ORDER.map((attrId) => {
                   const attr = state.data.attributes[attrId]
@@ -1395,7 +1435,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       <AttrDieButton
                         attrId={attrId}
                         die={attr.die}
-                        onOpen={() => setPickerAttr(attrId)}
+                        mode={diceMode}
+                        rollSeq={attrRollSeq[attrId] ?? 0}
+                        onActivate={() => handleAttrDieClick(attrId, attr.die, effectiveBonus)}
                       />
 
                       {/* Bônus com botões - / + (alteram a base) e total efetivo com desvantagens */}
@@ -1815,15 +1857,22 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         )}
       </div>
 
+      {/* Pilha flutuante das três últimas rolagens */}
+      <DiceRollStack
+        rolls={rolls}
+        onClose={(rollId) => setRolls((prev) => prev.filter((item) => item.id !== rollId))}
+      />
+
       {/* Seletor Visual dos 6 Dados */}
       {pickerAttr && (
         <DiePickerPopover
           attributeId={pickerAttr}
           hint={presets?.attributes.find((a) => a.id === pickerAttr)?.hint}
           attributes={state.data.attributes}
-          onSelect={(die) =>
+          onSelect={(die) => {
+            setAttrRollSeq((prev) => ({ ...prev, [pickerAttr]: 0 }))
             dispatch({ type: 'SET_ATTRIBUTE_DIE', id: pickerAttr, die })
-          }
+          }}
           onClose={() => setPickerAttr(null)}
         />
       )}
@@ -1851,6 +1900,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           willReplace={archetypeWillReplace}
           onClose={() => setArchetypeMenuOpen(false)}
           onApply={(archetype, selection) => {
+            setAttrRollSeq({})
             if (presets) dispatch({ type: 'APPLY_ARCHETYPE', archetype, presets, selection })
             setArchetypeMenuOpen(false)
           }}
@@ -2017,31 +2067,43 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   )
 }
 
-/** Botão do dado do atributo: o dado novo entra quicando/girando; balança de leve no hover. */
+/** Botão do dado do atributo: o dado novo entra quicando/girando; balança ao rolar e sobe de leve no hover. */
 function AttrDieButton({
   attrId,
   die,
-  onOpen,
+  mode,
+  rollSeq,
+  onActivate,
 }: {
   attrId: AttributeId
   die: DieType | null
-  onOpen: () => void
+  mode: DiceMode
+  rollSeq: number
+  onActivate: () => void
 }) {
   const bump = useBump(die)
+  const label = ATTRIBUTE_LABELS[attrId]
+  const ariaLabel =
+    mode === 'roll' && die !== null
+      ? `Rolar ${die} de ${label}`
+      : `Dado de ${label}: ${die ?? 'sem dado'}. Clique para trocar`
+
   return (
     <button
       type="button"
       data-testid={`attr-${attrId}-die`}
       data-die={die ?? ''}
-      aria-label={`Dado de ${ATTRIBUTE_LABELS[attrId]}: ${die ?? 'sem dado'}. Clique para trocar`}
-      onClick={onOpen}
+      aria-label={ariaLabel}
+      onClick={onActivate}
       className="kob-die-btn group relative my-0.5 tall:my-0 flex flex-col items-center justify-center rounded-lg cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
     >
       <span key={bump} className={`block ${bump > 0 ? 'kob-die-in' : ''}`}>
-        <PolyhedralDie
-          die={die}
-          className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] xl:w-[88px] xl:h-[88px]"
-        />
+        <span key={rollSeq} className={`block ${rollSeq > 0 ? 'kob-die-rolling' : ''}`}>
+          <PolyhedralDie
+            die={die}
+            className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] xl:w-[88px] xl:h-[88px]"
+          />
+        </span>
       </span>
       <span className="mt-0.5 px-2 py-0.5 rounded-full bg-[#26153F] text-[#FFFDF7] text-xs font-bold leading-none">
         {die ?? 'escolher'}

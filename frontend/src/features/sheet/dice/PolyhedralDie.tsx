@@ -35,12 +35,14 @@ const DIE_MAX_NUM: Record<DieType, string> = {
 
 interface PolyhedralDieProps {
   die: DieType | null
+  face?: number
   monochrome?: boolean
   className?: string
 }
 
 export function PolyhedralDie({
   die,
+  face,
   monochrome = false,
   className = 'w-[92px] h-[92px]',
 }: PolyhedralDieProps) {
@@ -401,7 +403,7 @@ export function PolyhedralDie({
         </g>
       )}
 
-      {/* Número máximo na face frontal (legível até 40px) */}
+      {/* Número na face frontal (face rolada quando informada; senão o máximo do dado) */}
       <text
         x={die === 'd6' ? '35' : die === 'd4' ? '40' : '50'}
         y={
@@ -427,7 +429,7 @@ export function PolyhedralDie({
         fontSize={die === 'd20' ? '24' : die === 'd10' || die === 'd12' ? '25' : '28'}
         fontWeight="900"
       >
-        {DIE_MAX_NUM[die]}
+        {face !== undefined ? String(face) : DIE_MAX_NUM[die]}
       </text>
     </svg>
   )

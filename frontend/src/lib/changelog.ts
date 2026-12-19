@@ -11,6 +11,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.17',
+    date: '2026-12-19',
+    items: [
+      {
+        title: 'Rolagem de dados',
+        text: 'Acima dos dados da ficha há um botão com dois modos. Em Edição, clicar num dado troca o dado, como antes. Em Rolagem, clicar rola: o resultado aparece num cartão à direita, com o dado, o que saiu e o total já com o bônus do atributo. Cada cartão tem um X para fechar, e os três últimos ficam à vista.',
+      },
+      {
+        title: 'Dado que explode',
+        text: 'Quando sai o valor máximo, o dado explode: rola de novo sozinho e soma, quantas vezes sair o máximo. O cartão mostra a conta inteira.',
+      },
+      {
+        text: 'A ficha com os seis dados escolhidos já abre em Rolagem. As rolagens não ficam guardadas.',
+      },
+    ],
+  },
+  {
     version: '1.16',
     date: '2026-12-10',
     items: [

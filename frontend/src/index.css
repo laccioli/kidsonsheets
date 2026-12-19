@@ -1712,3 +1712,8 @@ body.kob-no-select * {
       transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
+
+/* Cartao de rolagem no valor maximo: garante que o amarelo-claro venca a cor base fora de @layer do papel */
+.kob-paper-sheet.bg-\[\#FFF3BF\] {
+  background-color: #fff3bf;
+}
