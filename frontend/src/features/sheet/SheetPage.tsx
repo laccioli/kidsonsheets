@@ -2097,12 +2097,18 @@ function AttrDieButton({
       onClick={onActivate}
       className="kob-die-btn group relative my-0.5 tall:my-0 flex flex-col items-center justify-center rounded-lg cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
     >
-      <span key={bump} className={`block ${bump > 0 ? 'kob-die-in' : ''}`}>
-        <span key={rollSeq} className={`block ${rollSeq > 0 ? 'kob-die-rolling' : ''}`}>
-          <PolyhedralDie
-            die={die}
-            className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] xl:w-[88px] xl:h-[88px]"
-          />
+      {/* Em edição o dado treme de leve, cada um num tempo; para ao passar o mouse ou ao receber foco */}
+      <span
+        className={`block ${mode === 'edit' ? 'kob-die-jiggle' : ''}`}
+        style={{ animationDelay: `${ATTRIBUTE_ORDER.indexOf(attrId) * -110}ms` }}
+      >
+        <span key={bump} className={`block ${bump > 0 ? 'kob-die-in' : ''}`}>
+          <span key={rollSeq} className={`block ${rollSeq > 0 ? 'kob-die-rolling' : ''}`}>
+            <PolyhedralDie
+              die={die}
+              className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] xl:w-[88px] xl:h-[88px]"
+            />
+          </span>
         </span>
       </span>
       <span className="mt-0.5 px-2 py-0.5 rounded-full bg-[#26153F] text-[#FFFDF7] text-xs font-bold leading-none">

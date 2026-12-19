@@ -23,7 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         text: 'Quando sai o valor máximo, o dado explode: rola de novo sozinho e soma, quantas vezes sair o máximo. O cartão mostra a conta inteira.',
       },
       {
-        text: 'A ficha com os seis dados escolhidos já abre em Rolagem. As rolagens não ficam guardadas.',
+        text: 'A ficha com os seis dados escolhidos já abre em Rolagem. Em Edição, os dados ficam tremendo de leve para mostrar que o clique troca o dado. As rolagens não ficam guardadas.',
       },
     ],
   },
