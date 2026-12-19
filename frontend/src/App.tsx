@@ -7,9 +7,9 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { GuestSheetPage } from './features/guest/GuestSheetPage'
 import { LandingPage } from './features/landing/LandingPage'
 import { CampaignPage } from './features/campaigns/CampaignPage'
-import { CampaignSheetPage } from './features/campaigns/CampaignSheetPage'
 import { GmSheetEditPage } from './features/campaigns/GmSheetEditPage'
 import { CampaignsListPage } from './features/campaigns/CampaignsListPage'
+import { GmScreenPage } from './features/gmscreen/GmScreenPage'
 import { AdminPage } from './features/admin/AdminPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { SheetPage } from './features/sheet/SheetPage'
@@ -61,10 +61,18 @@ export function App() {
             }
           />
           <Route
+            path="/campaigns/:id/escudo"
+            element={
+              <ProtectedRoute>
+                <GmScreenPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/campaigns/:id/sheets/:sheetId"
             element={
               <ProtectedRoute>
-                <CampaignSheetPage />
+                <GmSheetEditPage />
               </ProtectedRoute>
             }
           />

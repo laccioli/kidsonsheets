@@ -82,7 +82,7 @@ export function AppNav({ active }: AppNavProps) {
 
   return (
     <>
-    <header className="kob-nav-pill sticky top-3 z-30 mt-3 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[1104px] h-16 pl-3.5 sm:pl-6 pr-2 sm:pr-2.5 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="kob-nav-pill sticky top-3 z-30 mt-3 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[1416px] h-16 pl-3.5 sm:pl-6 pr-2 sm:pr-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
         <div className="shrink-0 py-0.5">
           <KidsOnSheetsLogo size="nav" />

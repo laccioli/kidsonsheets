@@ -5,17 +5,27 @@ export type DiceMode = 'edit' | 'roll'
 interface DiceModeToggleProps {
   mode: DiceMode
   onChange: (mode: DiceMode) => void
+  linkedToCampaign?: boolean
 }
 
 /** Linha acima dos seis dados para alternar entre trocar o dado e rolar na ficha. */
-export function DiceModeToggle({ mode, onChange }: DiceModeToggleProps) {
+export function DiceModeToggle({
+  mode,
+  onChange,
+  linkedToCampaign = false,
+}: DiceModeToggleProps) {
   const isEdit = mode === 'edit'
   const isRoll = mode === 'roll'
+  const hintText = isEdit
+    ? 'Clique num dado para trocar.'
+    : linkedToCampaign
+      ? 'Clique num dado para rolar. O mestre vê as rolagens.'
+      : 'Clique num dado para rolar.'
 
   return (
     <div className="mb-1.5 tall:mb-1 flex items-center justify-between gap-2 min-w-0">
       <p className="min-w-0 text-xs font-bold text-[#E4D6F8] leading-snug">
-        {isEdit ? 'Clique num dado para trocar.' : 'Clique num dado para rolar.'}
+        {hintText}
       </p>
 
       <div

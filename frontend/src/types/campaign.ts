@@ -1,4 +1,11 @@
-import type { AgeGroupId, Attributes, Injury, IntimacyOptionId } from './sheet'
+import type {
+  AgeGroupId,
+  AttributeId,
+  Attributes,
+  DieType,
+  Injury,
+  IntimacyOptionId,
+} from './sheet'
 
 export type CampaignRole = 'gm' | 'player'
 
@@ -68,6 +75,27 @@ export interface CampaignPatch {
   lines_and_veils?: string
   invite_enabled?: boolean
   archived?: boolean
+}
+
+export interface CampaignRoll {
+  id: number
+  sheet_id: string | null
+  character_name: string
+  username: string
+  attr: AttributeId
+  die: DieType
+  faces: number[]
+  bonus: number
+  total: number
+  created_at: string
+}
+
+export interface CampaignRollCreate {
+  sheet_id: string
+  attr: AttributeId
+  die: DieType
+  faces: number[]
+  bonus: number
 }
 
 /** Código de convite guardado sem hífen; a tela mostra XXXX-XXXX. */

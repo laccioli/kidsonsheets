@@ -14,7 +14,7 @@ from app.core.clock import iso_utc, utcnow
 from app.core.config import Settings
 from app.core.errors import ApiError
 from app.core.security import LoginRateLimiter
-from app.db.models import Campaign, CampaignMember, Sheet, User
+from app.db.models import Campaign, CampaignMember, CampaignRoll, Sheet, User
 from app.schemas.campaign import (
     CampaignCreate,
     CampaignOut,
@@ -23,6 +23,9 @@ from app.schemas.campaign import (
     MemberOut,
     PublicSheetCard,
     QuickSheetCard,
+    RollCreate,
+    RollList,
+    RollOut,
 )
 from app.schemas.sheet import SheetData, SheetOut, upgrade_stored_data
 from app.services import sheets as sheets_service
@@ -329,6 +332,8 @@ async def rotate_invite(db: AsyncSession, campaign: Campaign) -> str:
 async def delete_campaign(db: AsyncSession, campaign: Campaign) -> None:
     linked = list(await db.scalars(select(Sheet.id).where(Sheet.campaign_id == campaign.id)))
     await sheets_service.detach_sheets(db, campaign.id, linked)
+    # O FK já apaga em cascata; o DELETE explícito não depende do PRAGMA da conexão.
+    await db.execute(delete(CampaignRoll).where(CampaignRoll.campaign_id == campaign.id))
     await db.execute(delete(CampaignMember).where(CampaignMember.campaign_id == campaign.id))
     await db.execute(delete(Campaign).where(Campaign.id == campaign.id))
 
@@ -415,3 +420,79 @@ async def gm_update_sheet(
     _touch(campaign)
     await db.commit()
     return sheets_service.to_out(sheet, campaign.name)
+
+
+# --- rolagens ----------------------------------------------------------------------------
+
+MAX_ROLLS_PER_CAMPAIGN = 100
+
+
+def roll_out(roll: CampaignRoll) -> RollOut:
+    return RollOut(
+        id=roll.id,
+        sheet_id=roll.sheet_id,
+        character_name=roll.character_name,
+        username=roll.username,
+        attr=roll.attr,  # type: ignore[arg-type]
+        die=roll.die,  # type: ignore[arg-type]
+        faces=list(roll.faces),
+        bonus=roll.bonus,
+        total=roll.total,
+        created_at=iso_utc(roll.created_at),
+    )
+
+
+async def add_roll(
+    db: AsyncSession, user: User, campaign: Campaign, member: CampaignMember, body: RollCreate
+) -> CampaignRoll:
+    """Grava a rolagem de uma ficha da mesa: do dono da ficha ou do mestre.
+
+    Não mexe no `updated_at` da mesa nem na ficha. Depois de gravar, a mesa guarda só as
+    `MAX_ROLLS_PER_CAMPAIGN` mais novas.
+    """
+    if campaign.archived_at is not None:
+        raise ApiError(409, "campaign_archived", "A mesa está arquivada.")
+    scope = Sheet.campaign_id == campaign.id
+    if member.role != "gm":
+        scope = scope & (Sheet.owner_id == user.id)
+    sheet = await db.scalar(select(Sheet).where(Sheet.id == body.sheet_id, scope))
+    if sheet is None:
+        raise sheets_service.sheet_not_found()
+    roll = CampaignRoll(
+        campaign_id=campaign.id,
+        sheet_id=sheet.id,
+        user_id=user.id,
+        username=user.username,
+        character_name=sheet.name,
+        attr=body.attr,
+        die=body.die,
+        faces=list(body.faces),
+        bonus=body.bonus,
+        total=sum(body.faces) + body.bonus,
+        created_at=utcnow(),
+    )
+    db.add(roll)
+    await db.flush()
+    keep = (
+        select(CampaignRoll.id)
+        .where(CampaignRoll.campaign_id == campaign.id)
+        .order_by(CampaignRoll.id.desc())
+        .limit(MAX_ROLLS_PER_CAMPAIGN)
+    )
+    await db.execute(
+        delete(CampaignRoll)
+        .where(CampaignRoll.campaign_id == campaign.id, CampaignRoll.id.not_in(keep.scalar_subquery()))
+        .execution_options(synchronize_session=False)
+    )
+    return roll
+
+
+async def list_rolls(db: AsyncSession, campaign: Campaign, after: int, limit: int) -> RollList:
+    """Rolagens com `id` maior que `after`, da mais nova para a mais antiga."""
+    rolls = await db.scalars(
+        select(CampaignRoll)
+        .where(CampaignRoll.campaign_id == campaign.id, CampaignRoll.id > after)
+        .order_by(CampaignRoll.id.desc())
+        .limit(limit)
+    )
+    return RollList(rolls=[roll_out(roll) for roll in rolls])

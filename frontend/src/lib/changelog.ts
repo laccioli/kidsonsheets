@@ -11,6 +11,32 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.18',
+    date: '2026-12-19',
+    items: [
+      {
+        title: 'Escudo do mestre',
+        text: 'O mestre ganhou uma página só dele em cada mesa, aberta pelo botão Escudo do mestre. A primeira tela mostra as fichas de todos em cartões compactos, cada um com um atalho para abrir a ficha, e, ao lado, as últimas rolagens da mesa.',
+      },
+      {
+        title: 'Rolagens da mesa',
+        text: 'Quando a ficha está vinculada a uma mesa, o mestre vê cada rolagem feita nela: quem rolou, o atributo, o dado e o total. Ficha sem mesa e ficha de convidado continuam sem guardar rolagem nenhuma.',
+      },
+      {
+        title: 'Página da mesa',
+        text: 'O resumo de cada ficha (dados, tokens, desvantagens e pontos fortes) saiu da página da mesa e agora fica só no escudo do mestre. Na página da mesa, o mestre vê os cartões como os jogadores veem.',
+      },
+      {
+        title: 'Abrir ficha',
+        text: 'Para o mestre, o botão Abrir ficha agora leva direto à ficha inteira do jogador, a mesma tela que o jogador usa, já pronta para editar e rolar. A página de leitura que ficava no meio do caminho saiu.',
+      },
+      {
+        title: 'Site mais largo',
+        text: 'A barra do topo, o anuário, a lista de mesas e a página da mesa ganharam a mesma largura da ficha, com até quatro cartões por linha.',
+      },
+    ],
+  },
+  {
     version: '1.17',
     date: '2026-12-19',
     items: [

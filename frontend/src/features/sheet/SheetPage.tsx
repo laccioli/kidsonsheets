@@ -98,8 +98,8 @@ export interface SheetSource {
   sheetId: string
   get: () => Promise<SheetOut>
   update: (version: number, data: SheetData) => Promise<SheetOut>
-  /** Presente só na edição pelo mestre: faixa no alto, sem trocar retrato, volta para a leitura. */
-  gm?: { campaignId: number; ownerUsername: string; backTo: string }
+  /** Presente só na edição pelo mestre: faixa no alto, sem trocar retrato, volta para a mesa ou para o escudo. */
+  gm?: { campaignId: number; ownerUsername: string; backTo: string; backLabel: 'Mesa' | 'Escudo' }
   /** Ficha de convidado: tudo em memória, nenhuma chamada de gravação. */
   guest?: boolean
   /** Presets lidos pela própria fonte (o convidado reaproveita a leitura que monta a ficha inicial). */
@@ -117,7 +117,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
   const origin =
     typeof fromState === 'string' && fromState.startsWith('/campaigns/') && !/[\s?#\\]/.test(fromState) ? fromState : null
   const backTo = guest ? '/' : gm ? gm.backTo : (origin ?? '/')
-  const backLabel = guest ? 'Início' : gm ? 'Leitura' : origin ? 'Mesa' : 'Anuário'
+  const backLabel = guest ? 'Início' : gm ? gm.backLabel : origin ? 'Mesa' : 'Anuário'
   const navigate = useNavigate()
   const { clearSession } = useAuth()
 
@@ -772,15 +772,28 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
       setPickerAttr(attrId)
       return
     }
+    const faces = rollExploding(die)
     const nextRoll: DiceRoll = {
       id: ++rollSeqRef.current,
       attr: attrId,
       die,
-      faces: rollExploding(die),
+      faces,
       bonus: effectiveBonus,
     }
     setRolls((prev) => [nextRoll, ...prev].slice(0, 3))
     setAttrRollSeq((prev) => ({ ...prev, [attrId]: (prev[attrId] ?? 0) + 1 }))
+    // Ficha vinculada a uma mesa envia a rolagem em segundo plano sem bloquear nem exibir erro.
+    if (!guest && sheetCampaign && id) {
+      void api.campaigns
+        .addRoll(sheetCampaign.id, {
+          sheet_id: id,
+          attr: attrId,
+          die,
+          faces,
+          bonus: effectiveBonus,
+        })
+        .catch(() => undefined)
+    }
   }
 
   const handleToggleToken = (idx: number) => {
@@ -861,7 +874,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               onClick={handleBackToList}
               data-testid="sheet-back"
               data-back-to={backTo}
-              aria-label={guest ? 'Voltar para o início' : backLabel === 'Leitura' ? 'Voltar para a leitura' : backLabel === 'Mesa' ? 'Voltar para a mesa' : 'Voltar para o anuário'}
+              aria-label={guest ? 'Voltar para o início' : backLabel === 'Escudo' ? 'Voltar para o escudo' : backLabel === 'Mesa' ? 'Voltar para a mesa' : 'Voltar para o anuário'}
               className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#38205C] text-xs font-bold text-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -1026,7 +1039,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               data-testid="gm-edit-back"
               className="underline font-bold text-[#F2C230] hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2C230]"
             >
-              Voltar para a leitura
+              {gm.backLabel === 'Escudo' ? 'Voltar para o escudo' : 'Voltar para a mesa'}
             </Link>
           </div>
         )}
@@ -1397,7 +1410,11 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
             {/* 2. OS SEIS ATRIBUTOS — DADOS 3D COMO PROTAGONISTAS (>=88px desktop, >=72px mobile) */}
             <section aria-label="Atributos">
-              <DiceModeToggle mode={diceMode} onChange={setDiceMode} />
+              <DiceModeToggle
+                mode={diceMode}
+                onChange={setDiceMode}
+                linkedToCampaign={!guest && sheetCampaign !== null}
+              />
               <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2">
                 {ATTRIBUTE_ORDER.map((attrId) => {
                   const attr = state.data.attributes[attrId]

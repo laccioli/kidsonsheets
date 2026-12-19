@@ -143,7 +143,7 @@ export function CampaignsListPage() {
       <SuburbanNightBackdrop variant="list" />
       <AppNav active="campaigns" />
 
-      <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="relative z-10 flex-1 flex flex-col max-w-[1464px] w-full mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <h1 className="font-display text-5xl sm:text-6xl uppercase tracking-wide text-[#FFFDF7] kob-title-shadow kob-title-in leading-none">
             Minhas Mesas
@@ -251,7 +251,7 @@ export function CampaignsListPage() {
             </div>
           )
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-[85rem]:grid-cols-4 gap-6">
             {campaigns.map((c, index) => {
               const tiltClass =
                 index % 3 === 0 ? 'sm:-rotate-[0.6deg]' : index % 3 === 1 ? 'sm:rotate-[0.5deg]' : ''

@@ -1,121 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BookOpen, Crown, Trash2, UserRound } from 'lucide-react'
-import {
-  AGE_GROUP_LABELS,
-  ATTRIBUTE_LABELS,
-  ATTRIBUTE_ORDER,
-  formatConsentSummary,
-  injuryPenalties,
-} from '../../../types/sheet'
-import type { MemberOut, QuickSheetCard } from '../../../types/campaign'
-import { PolyhedralDie } from '../../sheet/dice/PolyhedralDie'
-
-function formatBonus(n: number): string {
-  if (n === 0) return '0'
-  return n > 0 ? `+${n}` : `−${Math.abs(n)}`
-}
-
-/** Cartão rápido: só é montado quando o servidor mandou `quick` (mestre). */
-function QuickBlock({ quick }: { quick: QuickSheetCard }) {
-  const penalties = injuryPenalties(quick.injuries)
-  const lit = quick.tokens.filter(Boolean).length
-  const injuries = quick.injuries.filter((i) => i.name.trim() || i.stat)
-  const strengths = quick.strengths.map((s) => s.trim()).filter(Boolean)
-  const ageText = [
-    quick.age !== null ? `${quick.age} anos` : null,
-    quick.age_group ? AGE_GROUP_LABELS[quick.age_group] : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-  return (
-    <div
-      data-testid="member-quick"
-      className="mt-3 border-t-2 border-dashed border-[#C7B9A1] pt-3 text-[#17111F]"
-    >
-      <p className="text-sm font-semibold text-[#4A3B5C] break-words">
-        {ageText || 'Idade livre'}
-        {quick.pronouns.trim() ? ` · ${quick.pronouns.trim()}` : ''}
-      </p>
-
-      <ul className="mt-2 grid grid-cols-3 gap-1.5 list-none p-0 m-0">
-        {ATTRIBUTE_ORDER.map((id) => {
-          const attr = quick.attributes[id]
-          const bonus = (attr?.bonus ?? 0) - penalties[id]
-          return (
-            <li
-              key={id}
-              data-testid={`quick-attr-${id}`}
-              data-die={attr?.die ?? ''}
-              data-bonus={bonus}
-              className="flex min-w-0 flex-col items-center rounded-md border-2 border-[#17111F]/80 bg-[#FFFDF7] px-1 py-1"
-            >
-              <span className="w-full truncate text-center text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]">
-                {ATTRIBUTE_LABELS[id]}
-              </span>
-              <PolyhedralDie die={attr?.die ?? null} className="w-9 h-9" />
-              <span
-                className={`text-sm font-bold leading-none ${bonus < 0 ? 'text-[#B8282E]' : 'text-[#17111F]'}`}
-              >
-                {formatBonus(bonus)}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-
-      <div className="mt-2 flex items-center gap-2" data-testid="quick-tokens" data-count={lit}>
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">Tokens</span>
-        <span className="flex gap-1" aria-label={`${lit} de ${quick.tokens.length} tokens acesos`}>
-          {quick.tokens.map((on, i) => (
-            <span
-              key={i}
-              aria-hidden="true"
-              className={`inline-block h-3.5 w-3.5 rounded-full border-2 border-[#17111F] ${on ? 'bg-[#F2C230]' : 'bg-transparent'}`}
-            />
-          ))}
-        </span>
-      </div>
-
-      <div data-testid="quick-injuries" className="mt-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">Desvantagens</span>
-        {injuries.length === 0 ? (
-          <p className="text-sm text-[#4A3B5C]">Nenhum</p>
-        ) : (
-          <ul className="m-0 list-none p-0 text-sm text-[#17111F]">
-            {injuries.map((inj) => (
-              <li key={inj.id} className="break-words">
-                {inj.name.trim() || 'Desvantagem'}
-                {inj.stat ? (
-                  <span className="font-bold text-[#B8282E]">
-                    {' '}
-                    −{inj.penalty} em {ATTRIBUTE_LABELS[inj.stat]}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div data-testid="quick-strengths" className="mt-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5E4E70]">Pontos fortes</span>
-        <p className="text-sm text-[#17111F] break-words">
-          {strengths.length > 0 ? strengths.join(' · ') : 'Nenhum'}
-        </p>
-      </div>
-
-      {quick.bike_damaged && (
-        <p
-          data-testid="quick-bike-damaged"
-          className="mt-2 inline-flex rounded-full border-2 border-[#17111F] bg-[#EF5B5B] px-2 py-0.5 text-xs font-bold text-[#17111F]"
-        >
-          Bicicleta danificada
-        </p>
-      )}
-    </div>
-  )
-}
+import { formatConsentSummary } from '../../../types/sheet'
+import type { MemberOut } from '../../../types/campaign'
 
 interface MemberCardProps {
   member: MemberOut
@@ -160,7 +46,7 @@ export function MemberCard({
         aria-hidden="true"
       />
 
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3">
         <div className="w-24 h-28 shrink-0 bg-[#FFFDF7] p-1.5 pb-4 border-2 border-[#17111F] shadow-[2px_2px_0_#17111F] -rotate-2 flex items-center justify-center overflow-hidden">
           {sheet?.portrait_url ? (
             <img
@@ -191,10 +77,11 @@ export function MemberCard({
               <p className="text-[15px] font-bold text-[#B51766] break-words mt-0.5">
                 {sheet.archetype.trim() || 'Tropo livre'}
               </p>
+              {/* Letra pequena para o texto caber em uma linha ao lado do retrato. */}
               <p
                 data-testid="member-consent"
                 data-intimacy={sheet.intimacy.length === 0 ? 'none' : 'some'}
-                className={`mt-1 inline-block max-w-full rounded-md border px-2 py-0.5 text-xs font-bold break-words ${
+                className={`mt-1 inline-block max-w-full rounded-md border px-1.5 py-0.5 text-[11px] font-bold leading-tight tracking-tight break-words ${
                   sheet.intimacy.length === 0
                     ? 'bg-[#FBE3E1] border-[#E8A5A0] text-[#8E2A2A]'
                     : 'bg-[#FCE4EF] border-[#EFA9CB] text-[#9C1458]'
@@ -239,8 +126,6 @@ export function MemberCard({
           </button>
         )}
       </div>
-
-      {member.quick && sheet && <QuickBlock quick={member.quick} />}
 
       {ownSheetTo && sheet && (
         <Link

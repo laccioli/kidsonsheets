@@ -125,3 +125,31 @@ class BugReport(Base):
     user_agent: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
+
+
+class CampaignRoll(Base):
+    """Rolagem de dado feita numa ficha vinculada à mesa. Some junto com a mesa.
+
+    `username` e `character_name` são copiados na hora: a rolagem continua legível depois que a
+    ficha muda de nome, é desvinculada ou apagada, ou a conta sai (`user_id` vira nulo).
+    """
+
+    __tablename__ = "campaign_rolls"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Sem FK no banco, como `sheets.campaign_id`.
+    sheet_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    username: Mapped[str] = mapped_column(Text, nullable=False)
+    character_name: Mapped[str] = mapped_column(Text, nullable=False)
+    attr: Mapped[str] = mapped_column(Text, nullable=False)
+    die: Mapped[str] = mapped_column(Text, nullable=False)
+    faces: Mapped[list[int]] = mapped_column(JSON, nullable=False)
+    bonus: Mapped[int] = mapped_column(Integer, nullable=False)
+    total: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)

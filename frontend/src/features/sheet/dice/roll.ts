@@ -54,6 +54,14 @@ export function rollExploding(die: DieType): number[] {
   return faces
 }
 
+/** Formata a conta das faces e do bônus na ordem, usando o sinal U+2212 para negativos. */
+export function formatBreakdown(faces: readonly number[], bonus: number): string {
+  const facesPart = faces.join(' + ')
+  if (bonus > 0) return `${facesPart} + ${bonus}`
+  if (bonus < 0) return `${facesPart} \u2212 ${Math.abs(bonus)}`
+  return facesPart
+}
+
 export function prefersReducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&

@@ -12,7 +12,7 @@ from app.core.errors import ApiError
 from app.core.security import hash_password
 from app.db.engine import get_db
 from app.core.clock import utcnow
-from app.db.models import BugReport, Campaign, CampaignMember, Session, Sheet, User
+from app.db.models import BugReport, Campaign, CampaignMember, CampaignRoll, Session, Sheet, User
 from app.schemas.bug import BugReportOut, BugReportPatch
 from app.schemas.admin import (
     AdminPasswordReset,
@@ -134,6 +134,10 @@ async def delete_user(
     )
     sheet_count = await db.scalar(select(func.count()).select_from(Sheet).where(Sheet.owner_id == target.id))
     await db.execute(delete(Sheet).where(Sheet.owner_id == target.id))
+    # Rolagens nas mesas dos outros ficam, sem o vínculo com a conta (o FK também faz isso).
+    await db.execute(
+        update(CampaignRoll).where(CampaignRoll.user_id == target.id).values(user_id=None)
+    )
     await db.execute(delete(Session).where(Session.user_id == target.id))
     await db.execute(delete(User).where(User.id == target.id))
     await db.commit()

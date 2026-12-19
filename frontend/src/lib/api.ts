@@ -10,7 +10,13 @@ import type {
   SheetSummary,
   UserOut,
 } from '../types/api'
-import type { CampaignOut, CampaignPatch, CampaignSummary } from '../types/campaign'
+import type {
+  CampaignOut,
+  CampaignPatch,
+  CampaignRoll,
+  CampaignRollCreate,
+  CampaignSummary,
+} from '../types/campaign'
 import type { Presets } from '../types/presets'
 import type { SheetData } from '../types/sheet'
 
@@ -38,7 +44,7 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.15.0`; `1.1.x` não conta). */
-export const EXPECTED_API = '1.17'
+export const EXPECTED_API = '1.18'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -265,6 +271,15 @@ export const api = {
       request<CampaignOut>(`/api/campaigns/${id}/my-sheet`, {
         method: 'PUT',
         body: JSON.stringify({ sheet_id: sheetId }),
+      }),
+    rolls: (id: number, after = 0, limit = 30) =>
+      request<{ rolls: CampaignRoll[] }>(
+        `/api/campaigns/${id}/rolls?after=${encodeURIComponent(after)}&limit=${encodeURIComponent(limit)}`,
+      ),
+    addRoll: (id: number, body: CampaignRollCreate) =>
+      request<CampaignRoll>(`/api/campaigns/${id}/rolls`, {
+        method: 'POST',
+        body: JSON.stringify(body),
       }),
   },
 

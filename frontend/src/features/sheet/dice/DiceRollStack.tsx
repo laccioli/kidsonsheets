@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Sparkles, X } from 'lucide-react'
 import { ATTRIBUTE_LABELS } from '../../../types/sheet'
 import { PolyhedralDie } from './PolyhedralDie'
-import { prefersReducedMotion, rollDie, type DiceRoll } from './roll'
+import { formatBreakdown, prefersReducedMotion, rollDie, type DiceRoll } from './roll'
 
 interface DiceRollStackProps {
   rolls: DiceRoll[]
@@ -21,13 +21,6 @@ interface RollAnimState {
 const ROLL_STAGE_MS = 420
 const EXPLOSION_PAUSE_MS = 500
 const STAGE_STRIDE_MS = ROLL_STAGE_MS + EXPLOSION_PAUSE_MS
-
-function formatBreakdown(faces: readonly number[], bonus: number): string {
-  const facesPart = faces.join(' + ')
-  if (bonus > 0) return `${facesPart} + ${bonus}`
-  if (bonus < 0) return `${facesPart} \u2212 ${Math.abs(bonus)}`
-  return facesPart
-}
 
 /** Pilha flutuante não modal com até três cartões de rolagem à direita da tela. */
 export function DiceRollStack({ rolls, onClose }: DiceRollStackProps) {

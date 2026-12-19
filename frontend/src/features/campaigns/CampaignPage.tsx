@@ -14,6 +14,7 @@ import {
   LogOut,
   Pencil,
   RefreshCw,
+  Shield,
   ShieldCheck,
   Trash2,
 } from 'lucide-react'
@@ -279,7 +280,7 @@ export function CampaignPage() {
     <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">
       <SuburbanNightBackdrop variant="list" />
       <AppNav active="campaigns" />
-      <main className="relative z-10 flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="relative z-10 flex-1 flex flex-col max-w-[1464px] w-full mx-auto px-4 sm:px-6 py-8">
         {children}
       </main>
     </div>
@@ -380,15 +381,27 @@ export function CampaignPage() {
                   </span>
                 )}
               </div>
-              <button
-                type="button"
-                data-testid="campaign-safety-open"
-                onClick={() => setSafetyOpen(true)}
-                className={`${BTN_SECONDARY} shrink-0`}
-              >
-                <ShieldCheck className="w-4 h-4 text-[#3FB5A8]" aria-hidden="true" />
-                <span>Linhas e véus</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                {isGm && (
+                  <Link
+                    to={`/campaigns/${campaign.id}/escudo`}
+                    data-testid="campaign-gm-screen"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-[#17111F] shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                  >
+                    <Shield className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="whitespace-nowrap">Escudo do mestre</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  data-testid="campaign-safety-open"
+                  onClick={() => setSafetyOpen(true)}
+                  className={`${BTN_SECONDARY} shrink-0`}
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-[#3FB5A8]" aria-hidden="true" />
+                  <span className="whitespace-nowrap">Linhas e véus</span>
+                </button>
+              </div>
             </div>
             {campaign.description.trim() && (
               <p className="max-w-3xl text-[15px] leading-relaxed text-[#C7AFE8] whitespace-pre-line break-words">
@@ -531,14 +544,14 @@ export function CampaignPage() {
                 Ainda não há jogadores nesta mesa. Passe o código de convite para a turma.
               </p>
             )}
-            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0 m-0">
+            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 min-[85rem]:grid-cols-4 gap-6 list-none p-0 m-0">
               {visibleMembers.map((member, index) => (
                 <li key={member.user_id} className="min-w-0">
                   <MemberCard
                     member={member}
                     index={index}
                     openSheetTo={
-                      isGm && member.sheet?.id !== campaign.my_sheet_id
+                      isGm && !campaign.archived && member.sheet?.id !== campaign.my_sheet_id
                         ? `/campaigns/${campaign.id}/sheets`
                         : undefined
                     }

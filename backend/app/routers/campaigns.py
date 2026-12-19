@@ -1,6 +1,6 @@
 """Rotas de mesas. Quem não é membro recebe 404 em toda rota com `{id}`."""
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import get_db
@@ -13,6 +13,9 @@ from app.schemas.campaign import (
     InviteOut,
     JoinBody,
     MySheetBody,
+    RollCreate,
+    RollList,
+    RollOut,
 )
 from app.schemas.sheet import SheetOut, SheetUpdate
 from app.services import campaigns as svc
@@ -146,3 +149,28 @@ async def gm_update_sheet(
 ) -> SheetOut:
     campaign = await svc.get_gm_campaign(db, user, campaign_id)
     return await svc.gm_update_sheet(db, user, campaign, sheet_id, body.version, body.data)
+
+
+@router.post("/{campaign_id}/rolls", status_code=status.HTTP_201_CREATED, response_model=RollOut)
+async def add_roll(
+    campaign_id: int,
+    body: RollCreate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> RollOut:
+    campaign, member = await svc.get_campaign_and_member(db, user, campaign_id)
+    roll = await svc.add_roll(db, user, campaign, member, body)
+    await db.commit()
+    return svc.roll_out(roll)
+
+
+@router.get("/{campaign_id}/rolls", response_model=RollList)
+async def list_rolls(
+    campaign_id: int,
+    after: int = Query(default=0, ge=0),
+    limit: int = Query(default=30, ge=1, le=50),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> RollList:
+    campaign = await svc.get_gm_campaign(db, user, campaign_id)
+    return await svc.list_rolls(db, campaign, after, limit)

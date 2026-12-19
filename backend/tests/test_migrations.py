@@ -200,3 +200,118 @@ def test_0005_creates_app_settings_and_keeps_data(tmp_path: Path) -> None:
         assert keys == {"invite_code"}
         assert conn.execute(sa.text("PRAGMA foreign_key_check")).all() == []
     engine.dispose()
+
+
+def _seed_0006(db: Path) -> None:
+    """Banco na 0006 com usuário, mesa, membro e ficha."""
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0006_bug_reports")
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(
+                "INSERT INTO users (id, username, username_key, password_hash, created_at) "
+                "VALUES (1, 'Antigo', 'antigo', 'x', '2026-12-04 10:00:00')"
+            )
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO campaigns (id, name, description, owner_id, invite_code, invite_enabled, "
+                "created_at, updated_at) VALUES (7, 'Mesa antiga', 'desc', 1, 'ABCDEFGH', 1, "
+                "'2026-12-05 10:00:00', '2026-12-05 10:00:00')"
+            )
+        )
+        conn.execute(
+            sa.text(
+                "INSERT INTO campaign_members (campaign_id, user_id, role, joined_at) "
+                "VALUES (7, 1, 'gm', '2026-12-05 10:00:00')"
+            )
+        )
+        info = conn.execute(sa.text("PRAGMA table_info(sheets)")).all()
+        cols = [r[1] for r in info]
+        required = {r[1] for r in info if r[3] and r[4] is None}
+        values = {
+            "id": "'s1'",
+            "owner_id": "1",
+            "data": "'{}'",
+            "created_at": "'2026-12-04 10:00:00'",
+            "updated_at": "'2026-12-04 10:00:00'",
+        }
+        use = [c for c in cols if c in values or c in required]
+        vals = [values.get(c, "''") for c in use]
+        conn.execute(sa.text(f"INSERT INTO sheets ({', '.join(use)}) VALUES ({', '.join(vals)})"))
+    engine.dispose()
+
+
+def test_0007_creates_campaign_rolls_and_keeps_data(tmp_path: Path) -> None:
+    """A 0007 só cria `campaign_rolls`: usuários, mesas, membros e fichas ficam intactos."""
+    db = tmp_path / "antigo.sqlite3"
+    _seed_0006(db)
+
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.connect() as conn:
+        tables = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='table'"))}
+        assert "campaign_rolls" not in tables
+    engine.dispose()
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite+aiosqlite:///" + db.as_posix(),
+        media_dir=tmp_path / "media",
+        frontend_dist=None,
+    )
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/api/health").status_code == 200
+
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        assert conn.execute(sa.text("SELECT username FROM users")).scalar_one() == "Antigo"
+        assert conn.execute(sa.text("SELECT id FROM sheets")).scalar_one() == "s1"
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+        members = conn.execute(sa.text("SELECT campaign_id, user_id, role FROM campaign_members")).all()
+        assert [tuple(m) for m in members] == [(7, 1, "gm")]
+        cols = {r[1] for r in conn.execute(sa.text("PRAGMA table_info(campaign_rolls)")).all()}
+        assert cols == {
+            "id", "campaign_id", "sheet_id", "user_id", "username", "character_name", "attr", "die",
+            "faces", "bonus", "total", "created_at",
+        }
+        assert conn.execute(sa.text("SELECT COUNT(*) FROM campaign_rolls")).scalar_one() == 0
+        indexes = {r[1] for r in conn.execute(sa.text("PRAGMA index_list(campaign_rolls)")).all()}
+        assert "ix_campaign_rolls_campaign_id" in indexes
+        assert conn.execute(sa.text("PRAGMA foreign_key_check")).all() == []
+    engine.dispose()
+
+
+def test_0007_downgrade_drops_only_campaign_rolls(tmp_path: Path) -> None:
+    """Voltar da 0007 para a 0006 apaga a tabela nova e não toca no resto."""
+    db = tmp_path / "antigo.sqlite3"
+    _seed_0006(db)
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0007_campaign_rolls")
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(
+                "INSERT INTO campaign_rolls (campaign_id, sheet_id, user_id, username, character_name, "
+                "attr, die, faces, bonus, total, created_at) VALUES (7, 's1', 1, 'Antigo', 'Noah', "
+                "'fight', 'd6', '[6, 3]', 2, 11, '2026-12-19 10:00:00')"
+            )
+        )
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.downgrade(cfg, "0006_bug_reports")
+    with engine.begin() as conn:
+        tables = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='table'"))}
+        assert "campaign_rolls" not in tables
+        indexes = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='index'"))}
+        assert "ix_campaign_rolls_campaign_id" not in indexes
+        assert conn.execute(sa.text("SELECT username FROM users")).scalar_one() == "Antigo"
+        assert conn.execute(sa.text("SELECT id FROM sheets")).scalar_one() == "s1"
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+        assert conn.execute(sa.text("SELECT COUNT(*) FROM campaign_members")).scalar_one() == 1
+    engine.dispose()
