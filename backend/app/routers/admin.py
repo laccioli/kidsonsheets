@@ -102,8 +102,12 @@ async def delete_user(
 
     # 1. Mesas que a conta mestra: apagadas como em "apagar a mesa" (fichas dos outros só desvinculam).
     owned = list(await db.scalars(select(Campaign).where(Campaign.owner_id == target.id)))
+    npc_files: list[str] = []
+    image_files: list[str] = []
     for campaign in owned:
-        await campaigns_service.delete_campaign(db, campaign)
+        portraits_of_npcs, images_of_scene = await campaigns_service.delete_campaign(db, campaign)
+        npc_files += portraits_of_npcs
+        image_files += images_of_scene
 
     # 2. Mesas em que a conta joga: fichas desvinculadas (limpa relações dos outros), participação
     #    apagada e mesa tocada.
@@ -143,8 +147,10 @@ async def delete_user(
     await db.commit()
 
     media_dir = request.app.state.settings.media_dir
-    for portrait_file in portraits_to_remove:
+    for portrait_file in portraits_to_remove + npc_files:
         portraits.remove_portrait_file(media_dir, portrait_file)
+    for image_file in image_files:
+        portraits.remove_scene_image_file(media_dir, image_file)
     request.app.state.login_limiter.reset(key)
     log.info(
         "administrador %s excluiu a conta %s (%d fichas, %d mesas)",

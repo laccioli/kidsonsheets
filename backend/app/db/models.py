@@ -153,3 +153,160 @@ class CampaignRoll(Base):
     bonus: Mapped[int] = mapped_column(Integer, nullable=False)
     total: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignNpc(Base):
+    """NPC anotado pelo mestre na mesa. Some junto com a mesa."""
+
+    __tablename__ = "campaign_npcs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    trope: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    age: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    age_group: Mapped[str | None] = mapped_column(Text, nullable=True)  # 'child' | 'teen' | 'adult'
+    # `{atributo: dado | null}` e `[{sheet_id, text, icon}]`; o serviço sempre grava um objeto novo.
+    attributes: Mapped[dict[str, Any]] = mapped_column(
+        JSON, nullable=False, default=dict, server_default=text("'{}'")
+    )
+    relations: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, nullable=False, default=list, server_default=text("'[]'")
+    )
+    portrait_file: Mapped[str | None] = mapped_column(Text, nullable=True)
+    portrait_rev: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+_SQL_FALSE = text("0")
+_SQL_OPEN = text("'open'")
+
+
+class CampaignHook(Base):
+    """Rumor, boato ou gancho anotado pelo mestre. `used` = riscado. Some junto com a mesa."""
+
+    __tablename__ = "campaign_hooks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    # `_SQL_FALSE` porque o atributo `text` esconde a função `text()` dentro desta classe.
+    used: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=_SQL_FALSE
+    )
+    # 'open' | 'heard' | 'debunked'; `used` fica em sincronia (`status != 'open'`).
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="open", server_default=_SQL_OPEN
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignAtmosphere(Base):
+    """Relógio da sessão e notas secretas do mestre. Uma linha por mesa, criada na primeira gravação."""
+
+    __tablename__ = "campaign_atmosphere"
+
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), primary_key=True
+    )
+    clock_day: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    clock_time: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    clock_scene: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    clock_date: Mapped[str | None] = mapped_column(Text, nullable=True)  # 'AAAA-MM-DD'
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignSceneCard(Base):
+    """Cartão do quadro da cena (`clue` ou `npc`). Arquivar não apaga. Some junto com a mesa."""
+
+    __tablename__ = "campaign_scene_cards"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    archived: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=_SQL_FALSE
+    )
+    # Já descoberto pelos jogadores (entrou em jogo).
+    revealed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=_SQL_FALSE
+    )
+    # Origem do cartão ('npc' | 'hook' e o id); nula em cartão feito à mão. Sem FK no banco.
+    source_kind: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Cena planejada que criou o cartão (o stop apaga esses). Sem FK no banco.
+    planned_scene_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    image_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # campaign_images.id, sem FK
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignThreat(Base):
+    """Ameaça da sessão: nome, contador de psique opcional e regras especiais."""
+
+    __tablename__ = "campaign_threats"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    psyche: Mapped[int | None] = mapped_column(Integer, nullable=True)  # null = sem contador
+    rules: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignPlannedScene(Base):
+    """Cena planejada pelo mestre: nome, horário, NPCs e pistas; tocar põe tudo na cena atual."""
+
+    __tablename__ = "campaign_planned_scenes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    time: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    description: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    # `[{name, npc_id}]` e `[{title, text, image_id}]` (antigas: `[texto]` ou sem `title`).
+    npcs: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, nullable=False, default=list, server_default=text("'[]'")
+    )
+    clues: Mapped[list[str]] = mapped_column(
+        JSON, nullable=False, default=list, server_default=text("'[]'")
+    )
+    done: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=_SQL_FALSE
+    )
+    playing: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=_SQL_FALSE
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)  # play
+
+
+class CampaignImage(Base):
+    """Imagem enviada pelo mestre para pistas da cena, guardada como veio. Some junto com a mesa."""
+
+    __tablename__ = "campaign_images"
+    # O id nunca é reaproveitado: o endereço da imagem fica em cache por um ano.
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    filename: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)

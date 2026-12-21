@@ -20,16 +20,10 @@ import { AppNav } from '../../components/AppNav'
 import { BikeBlockIcon, SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 function formatUpdatedDate(iso: string): string {
-  try {
-    const d = new Date(iso)
-    return new Intl.DateTimeFormat('pt-BR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(d)
-  } catch {
-    return iso
-  }
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${two(d.getDate())}-${two(d.getMonth() + 1)}-${d.getFullYear()}`
 }
 
 export function SheetsListPage() {

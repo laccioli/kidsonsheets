@@ -1,11 +1,24 @@
 import { AppNav } from '../../components/AppNav'
-import { CHANGELOG } from '../../lib/changelog'
+import { CHANGELOG, type ChangelogItem } from '../../lib/changelog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 function formatDatePt(iso: string): string {
   const parts = iso.split('-')
   if (parts.length !== 3) return iso
   return `${parts[2]}/${parts[1]}/${parts[0]}`
+}
+
+function ItemList({ items }: { items: ChangelogItem[] }) {
+  return (
+    <ul className="space-y-2 text-[15px] leading-relaxed text-[#322640] list-disc pl-5">
+      {items.map((item, itemIdx) => (
+        <li key={itemIdx}>
+          {item.title && <strong className="font-bold text-[#17111F]">{item.title}: </strong>}
+          <span>{item.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function UpdatesPage() {
@@ -70,16 +83,21 @@ export function UpdatesPage() {
                 </time>
               </header>
 
-              <ul className="space-y-2 text-[15px] leading-relaxed text-[#322640] list-disc pl-5">
-                {entry.items.map((item, itemIdx) => (
-                  <li key={itemIdx}>
-                    {item.title && (
-                      <strong className="font-bold text-[#17111F]">{item.title}: </strong>
-                    )}
-                    <span>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
+              {entry.items && entry.items.length > 0 && <ItemList items={entry.items} />}
+
+              {entry.sections && entry.sections.length > 0 && (
+                <div className="space-y-5">
+                  {entry.sections.map((section) => (
+                    <section key={section.title} data-testid="updates-section">
+                      <h3 className="mb-2 flex items-center gap-2 font-display text-xl uppercase tracking-wide text-[#B51766] leading-none">
+                        <span>{section.title}</span>
+                        <span className="flex-1 border-t-2 border-dashed border-[#C7B9A1]" aria-hidden="true" />
+                      </h3>
+                      <ItemList items={section.items} />
+                    </section>
+                  ))}
+                </div>
+              )}
             </article>
           ))}
         </div>

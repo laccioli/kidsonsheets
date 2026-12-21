@@ -3,13 +3,169 @@ export interface ChangelogItem {
   text: string
 }
 
-export interface ChangelogEntry {
-  version: string
-  date: string
+export interface ChangelogSection {
+  title: string
   items: ChangelogItem[]
 }
 
+export interface ChangelogEntry {
+  version: string
+  date: string
+  /** Lista corrida, para atualização pequena. */
+  items?: ChangelogItem[]
+  /** Tópicos com título, para atualização grande. */
+  sections?: ChangelogSection[]
+}
+
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.26',
+    date: '2026-12-20',
+    sections: [
+      {
+        title: 'Escudo do mestre',
+        items: [
+          {
+            title: 'Quatro guias',
+            text: 'Além do Início, o escudo ganhou as guias Regras rápidas, NPCs e Cenas. As duas últimas são só do mestre.',
+          },
+          {
+            title: 'Tudo numa página',
+            text: 'Em tela larga, as guias NPCs e Cenas cabem inteiras na janela: cada cartão tem seu tamanho e rola por dentro, em vez de esticar a página.',
+          },
+          {
+            title: 'Visual',
+            text: 'Os cartões têm um ícone ao lado do título, os avisos de lista vazia aparecem em letra manuscrita e os botões ficaram todos do mesmo tamanho.',
+          },
+          {
+            title: 'Recarregar sem perder o lugar',
+            text: 'Ao recarregar a página, o escudo volta na guia em que você estava.',
+          },
+          {
+            title: 'No celular',
+            text: 'O escudo foi revisto para telas pequenas: as guias cabem numa linha, os botões têm área de toque de dedo, os campos não aproximam a tela no iPhone e as listas crescem com a página.',
+          },
+        ],
+      },
+      {
+        title: 'Regras rápidas',
+        items: [
+          {
+            title: 'Consulta na mão',
+            text: 'Ação planejada e decisão rápida lado a lado, a escala de dificuldade, golpe de sorte, Fichas de Adversidade e os bônus de cada faixa etária.',
+          },
+          {
+            title: 'Ações conjuntas',
+            text: 'O bloco das ações conjuntas abre um menu com a lista completa, com busca.',
+          },
+          {
+            title: 'Graus de sucesso e de falha',
+            text: 'O cartão de dificuldade tem um seletor ao lado do título: além da escala, ele mostra o quanto a rolagem deu certo ou errado conforme a diferença para a dificuldade.',
+          },
+        ],
+      },
+      {
+        title: 'NPCs',
+        items: [
+          {
+            title: 'Gerador de nomes',
+            text: 'Sorteia nomes e sobrenomes, com filtro de gênero. Nas opções dá para ligar o nome do meio, escolher as décadas de onde o nome sai (de 1920 a 2010; os mais comuns de cada década aparecem mais) e sortear junto um traço de improviso, como um jeito de falar, uma roupa ou um tique. Clicar no nome copia; o botão de mais, dentro do retângulo do nome, cria um NPC com ele.',
+          },
+          {
+            title: 'Rumores, boatos e ganchos',
+            text: 'Uma lista que você escreve. Cada item tem uma situação que troca com um clique (em aberto, ouviram ou desmentido), e o botão Sortear escolhe um que ainda está em aberto.',
+          },
+          {
+            title: 'Lista de NPCs',
+            text: 'Os NPCs da mesa ficam agrupados por categoria (professores, adolescentes, policiais, moradores ou a que você criar), com busca por nome, tropo ou anotação e um filtro de categoria.',
+          },
+          {
+            title: 'Ficha do NPC',
+            text: 'Cada NPC abre e fecha no próprio lugar e mostra uma ficha enxuta, com as mesmas peças da ficha do jogador: foto (clique para trocar, e um botão copia a imagem para colar onde você quiser), tropo com a lista que já preenche os dados, idade, que define a faixa etária e o bônus dela, os seis dados e as relações com os personagens da mesa, cada uma com até três corações ou caveiras e uma descrição. O lápis liga a edição da ficha inteira; fora dela, clicar num dado rola.',
+          },
+          {
+            title: 'Personagens poderosos e ameaças',
+            text: 'Um painel para quem tem poderes ou ameaça a mesa, com nome, um contador de psique opcional e as regras especiais de cada um.',
+          },
+        ],
+      },
+      {
+        title: 'Cenas',
+        items: [
+          {
+            title: 'Relógio da sessão',
+            text: 'Uma marcação grande com o dia, a hora e a cena. Dá para adicionar uma data, escolhida num calendário, que aparece por extenso, como "6 de out. de 1986". Os campos aparecem quando você clica no lápis.',
+          },
+          {
+            title: 'Cenas planejadas',
+            text: 'Prepare as cenas antes da sessão: nome, horário, descrição, NPCs (da lista da mesa ou só um nome, que pode ser sorteado) e pistas com nome, descrição e foto. Na hora, o botão de tocar põe a cena no relógio e os cartões no quadro, e um cronômetro mostra há quanto tempo ela começou; o de parar tira o que a cena colocou e mantém o horário. Um visto risca a cena que já aconteceu.',
+          },
+          {
+            title: 'Pistas da cena',
+            text: 'Uma pista pode ser um texto ou uma foto, guardada no tamanho original. A foto enviada sem nome entra com o nome do arquivo, fica recolhida como miniatura e tem um botão de copiar, para colar direto na conversa com os jogadores. Cada pista pode ser marcada como descoberta pelos jogadores e arquivada quando a cena acaba.',
+          },
+          {
+            title: 'NPCs da cena',
+            text: 'Adicione um NPC só pelo nome (que pode ser sorteado), escolha um da lista da mesa, que já vem com a foto, ou crie o NPC ali mesmo, sem sair da guia.',
+          },
+          {
+            title: 'Jogar na cena',
+            text: 'Na guia NPCs, cada NPC e cada rumor tem um alfinete que cria na hora um cartão na cena, sem digitar de novo. O alfinete fica marcado enquanto o cartão estiver lá, e clicar de novo tira.',
+          },
+          {
+            title: 'Notas secretas',
+            text: 'Um espaço de anotações do mestre que salva sozinho na mesa e mostra a hora da última gravação.',
+          },
+          {
+            title: 'Horário fácil de digitar',
+            text: 'Os campos de hora seguem o formato 00:00, põem os dois-pontos sozinhos e completam o que faltar: digitar 15 vira 15:00.',
+          },
+        ],
+      },
+      {
+        title: 'Ficha e caderno',
+        items: [
+          {
+            title: 'Caderno sem limite',
+            text: 'O caderno da ficha não tem mais limite de páginas. A fileira de botões numerados saiu: para ir a uma página, digite o número dela no indicador e aperte Enter.',
+          },
+          {
+            title: 'Caderno em PDF',
+            text: 'O botão Exportar PDF monta o caderno inteiro, com uma capa de caderno escolar preta de manchinhas brancas, o título de cada página e as fontes e cores que você usou, e abre a janela do navegador para salvar como PDF.',
+          },
+          {
+            title: 'Pontos fortes',
+            text: 'Os cartões de pontos fortes ficam cada um com a altura do próprio texto, sem cartão curto esticado ao lado de um comprido.',
+          },
+          {
+            title: 'Relação nova à vista',
+            text: 'Ao criar uma relação, a lista rola até ela e o nome já fica pronto para digitar.',
+          },
+          {
+            title: 'Recarregar sem perder o lugar',
+            text: 'Ao recarregar a página, a ficha volta na guia em que você estava e o caderno na página em que você parou.',
+          },
+          {
+            title: 'Data nos cartões de ficha',
+            text: 'A data de atualização dos cartões aparece no formato 20-12-2026.',
+          },
+        ],
+      },
+      {
+        title: 'Correções',
+        items: [
+          {
+            title: 'Fontes e cores na leitura',
+            text: 'O texto do caderno e das anotações, quando aparece só para leitura ou na ficha impressa, perdia a fonte escolhida e algumas cores.',
+          },
+          {
+            title: 'Cartões que piscavam',
+            text: 'Com o mouse parado na borda de um cartão do anuário, da lista de mesas ou da página da mesa, o cartão ficava subindo e descendo.',
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '1.18',
     date: '2026-12-19',

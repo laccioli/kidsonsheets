@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowDownAZ, ArrowDownZA, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import { nameKey } from '../../../lib/text'
@@ -92,6 +92,18 @@ export function RelationshipsTab({
   const q = nameKey(query)
   const listRef = useRef<HTMLDivElement | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
+  // Relação recém-criada: a lista rola até ela e o nome recebe o foco.
+  const justAddedId = useRef<string | null>(null)
+  useEffect(() => {
+    const id = justAddedId.current
+    if (!id) return
+    const card = listRef.current?.querySelector<HTMLElement>(`[data-rel-id="${id}"]`)
+    if (!card) return
+    justAddedId.current = null
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    card.querySelector<HTMLElement>('[data-testid="relationship-name"]')?.focus({ preventScroll: true })
+  }, [relationships.length])
   const { dragId, dragTo, registerCard, startDrag, moveDrag, endDrag } = usePointerReorder({
     ids: relationships.map((r) => r.id),
     listRef,
@@ -188,9 +200,13 @@ export function RelationshipsTab({
             type="button"
             data-testid="relationship-add"
             disabled={relationships.length >= 50}
-            onClick={() =>
+            onClick={() => {
+              const id = crypto.randomUUID()
+              justAddedId.current = id
+              // Com busca ligada a relação nova (sem nome) ficaria escondida.
+              setQuery('')
               onAdd({
-                id: crypto.randomUUID(),
+                id,
                 target_sheet_id: null,
                 name: '',
                 description: '',
@@ -201,7 +217,7 @@ export function RelationshipsTab({
                 answer: '',
                 tag: '',
               })
-            }
+            }}
             className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -269,7 +285,7 @@ export function RelationshipsTab({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome, parentesco ou texto..."
-            className="w-full min-h-[38px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 py-1 text-[15px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
+            className="w-full min-h-[38px] max-lg:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 max-lg:pr-11 py-1 text-[15px] max-lg:text-[16px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
           />
           {query && (
             <button
@@ -277,7 +293,7 @@ export function RelationshipsTab({
               data-testid="relationships-search-clear"
               aria-label="Limpar busca"
               onClick={() => setQuery('')}
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+              className="absolute right-1 max-lg:right-0 top-1/2 -translate-y-1/2 h-8 w-8 max-lg:h-11 max-lg:w-11 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -532,6 +548,7 @@ function RelationshipCard({
     <div
       ref={(el) => registerEl(rel.id, el)}
       data-testid="relationship-card"
+      data-rel-id={rel.id}
       data-virtual={virtual ? 'true' : 'false'}
       data-collapsed={collapsed ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : 'false'}
@@ -648,7 +665,7 @@ function RelationshipCard({
               }
             }}
             placeholder="Amigo, tio, vizinha..."
-            className="kob-ink-field min-w-0 w-40 px-1.5 py-0.5 text-[15px] text-[#322640]"
+            className="kob-ink-field min-w-0 w-40 max-lg:min-h-[44px] px-1.5 py-0.5 text-[15px] max-lg:text-[16px] text-[#322640]"
           />
         ) : (
           <button
@@ -714,7 +731,7 @@ function RelationshipCard({
           value={rel.description}
           onValueChange={(v) => onUpdate(rel.id, { description: v })}
           placeholder="Como se conheceram, segredos em comum ou rixas..."
-          className="kob-ink-field w-full px-1.5 py-1 text-[15px] text-[#322640] leading-snug"
+          className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-[#322640] leading-snug"
         />
       ) : (
         <div role="tabpanel" className="space-y-2 pt-1">
@@ -822,7 +839,7 @@ function RelationshipCard({
             value={rel.answer}
             onValueChange={(v) => onUpdate(rel.id, { answer: v })}
             placeholder="Escreva a resposta..."
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] text-[#322640] leading-snug"
+            className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-[#322640] leading-snug"
           />
         </div>
       )}

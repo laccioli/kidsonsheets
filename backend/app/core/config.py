@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     login_max_attempts: int = 10
     login_window_seconds: int = 300
     max_portrait_bytes: int = 2_097_152
+    max_scene_image_bytes: int = 8 * 1024 * 1024  # foto de pista, guardada como veio
     max_sheets_per_user: int = 50
     max_campaigns_per_user: int = 10
     max_campaign_members: int = 12

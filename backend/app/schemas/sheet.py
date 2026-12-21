@@ -18,7 +18,7 @@ from pydantic import (
 )
 
 MAX_NOTEBOOK_BYTES = 200_000  # por página
-MAX_NOTEBOOK_PAGES = 12  # v1.3 (era 30)
+MAX_NOTEBOOK_PAGES = 1000  # trava técnica, não é limite de uso (foi 30 e depois 12)
 
 Die = Literal["d4", "d6", "d8", "d10", "d12", "d20"]
 AgeGroup = Literal["child", "teen", "adult"]

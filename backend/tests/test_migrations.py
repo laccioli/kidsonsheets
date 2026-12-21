@@ -315,3 +315,97 @@ def test_0007_downgrade_drops_only_campaign_rolls(tmp_path: Path) -> None:
         assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
         assert conn.execute(sa.text("SELECT COUNT(*) FROM campaign_members")).scalar_one() == 1
     engine.dispose()
+
+
+def test_0008_creates_npcs_and_hooks_tables(tmp_path: Path) -> None:
+    """A 0008 cria `campaign_npcs` e `campaign_hooks` a partir de um banco na 0007 e deixa o resto."""
+    db = tmp_path / "antigo.sqlite3"
+    _seed_0006(db)
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0007_campaign_rolls")
+    with engine.begin() as conn:
+        tables = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='table'"))}
+        assert "campaign_npcs" not in tables and "campaign_hooks" not in tables
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0008_campaign_npcs_hooks")
+    with engine.begin() as conn:
+        npc_cols = {r[1] for r in conn.execute(sa.text("PRAGMA table_info(campaign_npcs)")).all()}
+        assert npc_cols == {"id", "campaign_id", "name", "category", "note", "created_at"}
+        hook_cols = {r[1] for r in conn.execute(sa.text("PRAGMA table_info(campaign_hooks)")).all()}
+        assert hook_cols == {"id", "campaign_id", "text", "used", "created_at"}
+        indexes = {r[1] for r in conn.execute(sa.text("PRAGMA index_list(campaign_npcs)")).all()}
+        assert "ix_campaign_npcs_campaign_id" in indexes
+        indexes = {r[1] for r in conn.execute(sa.text("PRAGMA index_list(campaign_hooks)")).all()}
+        assert "ix_campaign_hooks_campaign_id" in indexes
+        assert conn.execute(sa.text("SELECT COUNT(*) FROM campaign_npcs")).scalar_one() == 0
+        assert conn.execute(sa.text("SELECT COUNT(*) FROM campaign_hooks")).scalar_one() == 0
+        # padrões das colunas: nota vazia e gancho não usado
+        conn.execute(sa.text(
+            "INSERT INTO campaign_npcs (campaign_id, name, category, created_at) "
+            "VALUES (7, 'Vera', 'Professores', '2026-12-20 10:00:00')"))
+        conn.execute(sa.text(
+            "INSERT INTO campaign_hooks (campaign_id, text, created_at) "
+            "VALUES (7, 'Barulho no porão', '2026-12-20 10:00:00')"))
+        assert conn.execute(sa.text("SELECT note FROM campaign_npcs")).scalar_one() == ""
+        assert not conn.execute(sa.text("SELECT used FROM campaign_hooks")).scalar_one()
+        assert conn.execute(sa.text("SELECT username FROM users")).scalar_one() == "Antigo"
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+        assert conn.execute(sa.text("PRAGMA foreign_key_check")).all() == []
+    engine.dispose()
+
+
+def test_0008_app_start_applies_head_with_new_tables(tmp_path: Path) -> None:
+    """Abrir o app sobre um banco antigo leva até a 0008 e as tabelas existem."""
+    db = tmp_path / "antigo.sqlite3"
+    _seed_0006(db)
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite+aiosqlite:///" + db.as_posix(),
+        media_dir=tmp_path / "media",
+        frontend_dist=None,
+    )
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/api/health").status_code == 200
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        tables = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='table'"))}
+        assert {"campaign_npcs", "campaign_hooks"} <= tables
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+    engine.dispose()
+
+
+def test_0008_downgrade_drops_both_tables(tmp_path: Path) -> None:
+    """Voltar da 0008 para a 0007 apaga as duas tabelas e não toca no resto."""
+    db = tmp_path / "antigo.sqlite3"
+    _seed_0006(db)
+    engine = sa.create_engine("sqlite:///" + db.as_posix())
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0008_campaign_npcs_hooks")
+    with engine.begin() as conn:
+        conn.execute(sa.text(
+            "INSERT INTO campaign_npcs (campaign_id, name, category, created_at) "
+            "VALUES (7, 'Vera', 'Professores', '2026-12-20 10:00:00')"))
+        conn.execute(sa.text(
+            "INSERT INTO campaign_hooks (campaign_id, text, created_at) "
+            "VALUES (7, 'Barulho no porão', '2026-12-20 10:00:00')"))
+    with engine.begin() as conn:
+        cfg = alembic_config()
+        cfg.attributes["connection"] = conn
+        command.downgrade(cfg, "0007_campaign_rolls")
+    with engine.begin() as conn:
+        tables = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='table'"))}
+        assert "campaign_npcs" not in tables and "campaign_hooks" not in tables
+        assert "campaign_rolls" in tables
+        indexes = {r[0] for r in conn.execute(sa.text("SELECT name FROM sqlite_master WHERE type='index'"))}
+        assert "ix_campaign_npcs_campaign_id" not in indexes
+        assert "ix_campaign_hooks_campaign_id" not in indexes
+        assert conn.execute(sa.text("SELECT username FROM users")).scalar_one() == "Antigo"
+        assert conn.execute(sa.text("SELECT name FROM campaigns")).scalar_one() == "Mesa antiga"
+    engine.dispose()

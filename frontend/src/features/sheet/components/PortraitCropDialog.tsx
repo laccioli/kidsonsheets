@@ -469,7 +469,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
               onPointerCancel={handlePointerEnd}
               onLostPointerCapture={handlePointerEnd}
               onKeyDown={handleStageKeyDown}
-              className="kob-crop-stage cursor-grab active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+              className="kob-crop-stage max-lg:landscape:max-w-[44dvh] cursor-grab active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
             >
               {loaded.url ? (
                 <img

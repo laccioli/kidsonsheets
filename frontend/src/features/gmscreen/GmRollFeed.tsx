@@ -1,4 +1,5 @@
-import { Sparkles } from 'lucide-react'
+import { Dices, Sparkles } from 'lucide-react'
+import { GmSceneTitle } from './GmSceneTitle'
 import { ATTRIBUTE_LABELS } from '../../types/sheet'
 import type { CampaignRoll } from '../../types/campaign'
 import { PolyhedralDie } from '../sheet/dice/PolyhedralDie'
@@ -24,15 +25,17 @@ export function GmRollFeed({ headingId, rolls, animatedIds }: GmRollFeedProps) {
       aria-live="polite"
       className="bg-[#26153F] border-[2.5px] border-[#17111F] shadow-[3px_3px_0_#11081F] rounded-xl flex flex-col max-h-80 min-[70rem]:max-h-none min-[70rem]:absolute min-[70rem]:inset-0"
     >
-      <h2
+      <GmSceneTitle
         id={headingId}
-        className="shrink-0 px-3.5 pt-3 pb-2 font-display text-xl uppercase tracking-wide text-[#FFFDF7]"
+        icon={<Dices aria-hidden="true" />}
+        seal="text-[#F2C230]"
+        className="shrink-0 px-3.5 pt-3 pb-2 text-[#FFFDF7]"
       >
         Últimas rolagens
-      </h2>
+      </GmSceneTitle>
 
       {rolls.length === 0 ? (
-        <p className="px-3.5 pb-4 text-sm font-medium text-[#C7AFE8]">Nenhuma rolagem ainda.</p>
+        <p className="m-0 px-3.5 pb-4 font-brush text-xl leading-tight text-[#C7AFE8]">Nenhuma rolagem ainda.</p>
       ) : (
         <ul className="m-0 list-none p-0 px-3 pb-3 flex flex-col gap-3 min-h-0 overflow-y-auto">
           {rolls.map((roll) => {

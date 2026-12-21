@@ -182,7 +182,7 @@ export interface Notebook {
   pages: NotebookPage[]
 }
 
-export const MAX_NOTEBOOK_PAGES = 12
+export const MAX_NOTEBOOK_PAGES = 1000
 
 export interface Consent {
   intimacy: IntimacyOptionId[]

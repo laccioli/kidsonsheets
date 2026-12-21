@@ -98,26 +98,8 @@ export function normalizeNotebook(raw: unknown): Notebook {
       content: isDoc(rec.content) ? rec.content : null,
     })
   }
-  if (all.length <= MAX_NOTEBOOK_PAGES) return { pages: all }
-
-  // Mais páginas que o limite (ficha da v1.2): mantém as primeiras como estão e junta o excedente
-  // no fim da última, igual ao servidor: título como H3 (se houver) e depois o conteúdo.
-  const pages = all.slice(0, MAX_NOTEBOOK_PAGES)
-  const last = pages[MAX_NOTEBOOK_PAGES - 1]
-  const merged: unknown[] = []
-  for (const page of all.slice(MAX_NOTEBOOK_PAGES - 1)) {
-    const title = page.title.trim()
-    if (page !== last && title) {
-      merged.push({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: title }] })
-    }
-    const nodes = (page.content as { content?: unknown } | null)?.content
-    if (Array.isArray(nodes)) merged.push(...nodes)
-  }
-  pages[MAX_NOTEBOOK_PAGES - 1] = {
-    ...last,
-    content: merged.length > 0 ? ({ type: 'doc', content: merged } as unknown as TiptapDocument) : null,
-  }
-  return { pages }
+  // Teto técnico só para não travar o navegador com um arquivo malformado.
+  return { pages: all.slice(0, MAX_NOTEBOOK_PAGES) }
 }
 
 export function normalizeSheetData(

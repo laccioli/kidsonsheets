@@ -66,8 +66,10 @@ import { DetailsTab } from './components/DetailsTab'
 import { InjuriesCard } from './components/InjuriesCard'
 import { InjuryDialog } from './components/InjuryDialog'
 import { NotebookTab } from './components/NotebookTab'
+import { NotebookPrintView } from './components/NotebookPrintView'
 import { PortraitCropDialog } from './components/PortraitCropDialog'
 import { PrintSheetView } from './components/PrintSheetView'
+import { useSessionChoice } from '../../lib/sessionChoice'
 import { RelationshipsTab } from './components/RelationshipsTab'
 import { StrengthMenu } from './components/StrengthMenu'
 import { TokenButton, type TokenFx } from './components/TokenButton'
@@ -92,6 +94,9 @@ import { properName } from '../../lib/text'
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
 type ActiveTab = 'details' | 'backpack' | 'relationships' | 'notebook'
 type MobileView = 'sheet' | ActiveTab
+
+const ACTIVE_TABS: readonly ActiveTab[] = ['details', 'backpack', 'relationships', 'notebook']
+const MOBILE_VIEWS: readonly MobileView[] = ['sheet', ...ACTIVE_TABS]
 
 /** Fonte de dados do editor. Sem ela, é o editor do dono (rotas de /api/sheets). O mestre passa a dele. */
 export interface SheetSource {
@@ -132,8 +137,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
   const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<ActiveTab>('details')
-  const [mobileView, setMobileView] = useState<MobileView>('sheet')
+  // A guia aberta (e a visão do celular) sobrevive a recarregar a página.
+  const [activeTab, setActiveTab] = useSessionChoice<ActiveTab>(id ? `kob:sheet-tab:${id}` : null, ACTIVE_TABS, 'details')
+  const [mobileView, setMobileView] = useSessionChoice<MobileView>(id ? `kob:sheet-view:${id}` : null, MOBILE_VIEWS, 'sheet')
   const [tokenFx, setTokenFx] = useState<Record<number, TokenFx>>({})
   const [savePulse, setSavePulse] = useState(0)
 
@@ -503,6 +509,21 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     const found = findAgeStrength(state.data.strengths, ageBonusGroup, presets)
     if (found && found.age_group !== ageBonusGroup) dispatch({ type: 'TAG_AGE_STRENGTH', id: found.id, group: ageBonusGroup })
   }, [presets, ageBonusGroup, state.data.strengths])
+  // Duas colunas encaixadas: cada cartão com a altura do próprio texto, sem vão embaixo dos curtos. A divisão só é
+  // refeita quando a lista muda (não a cada letra digitada), para o campo em edição não trocar de coluna.
+  const strengthIdsKey = state.data.strengths.map((st) => st.id).join('|')
+  const strengthColumns = useMemo(() => {
+    const cols: { st: (typeof state.data.strengths)[number]; i: number }[][] = [[], []]
+    const height = [0, 0]
+    state.data.strengths.forEach((st, i) => {
+      // Na dúvida, esquerda: a direita só leva o cartão quando está claramente mais curta (mais de duas linhas).
+      const c = height[0] - height[1] > 2 ? 1 : 0
+      cols[c].push({ st, i })
+      height[c] += 3 + Math.max(2, Math.ceil(st.description.length / 46))
+    })
+    return cols.map((col) => col.map((e) => e.i))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [strengthIdsKey])
   const chosenStrengths = state.data.strengths.filter((s) => !s.age_group).length
   // Passou de 2 escolhidos: o contador estremece uma vez (mesmo tremor da caixa da faixa de idade).
   const strengthCountRef = useRef<HTMLSpanElement | null>(null)
@@ -740,6 +761,51 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     const payload = buildExportPayload(state.data, portraitDataUrl)
     downloadJsonFile(payload, state.data.identity.name)
   }
+
+  const [notebookPrinting, setNotebookPrinting] = useState(false)
+
+  const handleNotebookExport = () => {
+    setExportOpen(false)
+    setNotebookPrinting(true)
+  }
+
+  useEffect(() => {
+    if (!notebookPrinting) return
+    const previousTitle = document.title
+    const owner = state.data.identity.name.trim()
+    document.title = owner ? `Caderno de ${owner}` : 'Caderno'
+    const finish = () => {
+      document.title = previousTitle
+      setNotebookPrinting(false)
+    }
+    window.addEventListener('afterprint', finish, { once: true })
+    // A visão de impressão fica escondida na tela, então as fontes dela não carregam sozinhas:
+    // espera as da capa e as usadas no texto (com teto) antes de abrir a impressão.
+    const families = new Set<string>()
+    for (const m of JSON.stringify(state.data.notebook).matchAll(/"fontFamily":"([^"\\]+)"/g)) families.add(m[1])
+    const wanted = [
+      '900 20pt "Londrina Solid"',
+      '400 14pt "Londrina Solid"',
+      '400 12pt "DM Sans"',
+      '600 12pt "DM Sans"',
+      '700 12pt "DM Sans"',
+      ...[...families].map((family) => `12pt ${family}`),
+    ]
+    const timers: number[] = []
+    const wait = (ms: number) => new Promise<void>((resolve) => timers.push(window.setTimeout(resolve, ms)))
+    const fontsReady = Promise.all(wanted.map((font) => document.fonts.load(font).catch(() => undefined)))
+    let cancelled = false
+    void Promise.race([Promise.all([fontsReady, wait(120)]), wait(1500)]).then(() => {
+      if (!cancelled) window.print()
+    })
+    return () => {
+      cancelled = true
+      for (const id of timers) window.clearTimeout(id)
+      window.removeEventListener('afterprint', finish)
+      document.title = previousTitle
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notebookPrinting])
 
   const handlePrint = () => {
     setExportOpen(false)
@@ -1593,15 +1659,21 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 </div>
               </div>
 
-              <div className="flex-1 min-h-0 tall:overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-2 content-start">
+              <div className="flex-1 min-h-0 tall:overflow-y-auto pr-1 flex flex-col gap-2 md:grid md:grid-cols-2 md:items-start">
                 {state.data.strengths.length === 0 ? (
                   <p className="col-span-full text-[15px] text-[#5E4E70] italic py-2">
                     Nenhum ponto forte registrado ainda. Use “Adicionar ponto forte” ou aplique um tropo.
                   </p>
                 ) : (
-                  state.data.strengths.map((strength, idx) => (
+                  strengthColumns.map((col, c) => (
+                  <div key={c} className="contents md:flex md:flex-col md:gap-2">
+                  {col.map((idx) => {
+                    const strength = state.data.strengths[idx]
+                    if (!strength) return null
+                    return (
                     <div
                       key={strength.id}
+                      style={{ order: idx }}
                       data-testid="strength-item"
                       className="kob-slide-in rounded-lg border-2 border-[#17111F]/25 bg-[#FAF5EC] px-2.5 py-2 tall:py-1.5 flex flex-col justify-start"
                     >
@@ -1665,6 +1737,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         className="kob-ink-field w-full px-1 py-0.5 text-[15px] text-[#322640] leading-snug"
                       />
                     </div>
+                    )
+                  })}
+                  </div>
                   ))
                 )}
               </div>
@@ -1783,6 +1858,8 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <NotebookTab
                       notebook={state.data.notebook}
                       onChange={(notebook) => dispatch({ type: 'SET_NOTEBOOK', notebook })}
+                      onExport={handleNotebookExport}
+                      pageKey={id ? `kob:notebook-page:${id}` : null}
                     />
                   )}
                 </div>
@@ -2074,12 +2151,22 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
       )}
 
       {/* Visão exclusiva para Impressão A4 */}
-      <PrintSheetView
-        data={state.data}
-        portraitUrl={portraitUrl}
-        intimacyOptions={intimacyOptions}
-        intimacyEmptyLabel={intimacyEmptyLabel}
-      />
+      {notebookPrinting ? (
+        <NotebookPrintView
+          notebook={state.data.notebook}
+          characterName={state.data.identity.name}
+          archetype={state.data.identity.archetype}
+          campaignName={sheetCampaign?.name ?? null}
+          portraitUrl={portraitUrl}
+        />
+      ) : (
+        <PrintSheetView
+          data={state.data}
+          portraitUrl={portraitUrl}
+          intimacyOptions={intimacyOptions}
+          intimacyEmptyLabel={intimacyEmptyLabel}
+        />
+      )}
     </>
   )
 }

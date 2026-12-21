@@ -3,11 +3,29 @@
 As respostas usam `extra="forbid"`: um campo a mais é erro, não vazamento.
 """
 
-from typing import Annotated, Literal
+from datetime import date as calendar_date
+from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StringConstraints,
+    model_validator,
+)
 
-from app.schemas.sheet import AgeGroup, AttributeId, Attributes, Die, Injury, IntimacyOption
+from app.schemas.sheet import (
+    AgeGroup,
+    AttributeId,
+    Attributes,
+    Die,
+    Injury,
+    IntimacyOption,
+    RelationshipIcon,
+)
 
 Role = Literal["gm", "player"]
 CampaignName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=60)]
@@ -78,6 +96,263 @@ class RollCreate(_In):
         if self.faces[-1] == sides and len(self.faces) < MAX_ROLL_FACES:
             raise ValueError("rolagem que explodiu precisa trazer o dado seguinte")
         return self
+
+
+# `strip` antes de medir: só espaços conta como vazio.
+NpcName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+NpcCategory = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+NpcNote = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+HookText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
+class _PatchIn(_In):
+    # Campos em que `null` explícito tem sentido (limpar o valor).
+    NULLABLE: ClassVar[frozenset[str]] = frozenset()
+
+    @model_validator(mode="after")
+    def _no_explicit_null(self) -> "_PatchIn":
+        # Campo omitido = não muda; null explícito é recusado (fora de `NULLABLE`).
+        for field in self.model_fields_set:
+            if field not in self.NULLABLE and getattr(self, field) is None:
+                raise ValueError(f"{field} não pode ser null")
+        return self
+
+
+NpcTrope = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+NpcAge = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20)]
+NpcRelationText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+MAX_NPC_RELATIONS = 30
+MAX_NPC_RELATION_HEARTS = 3
+NPC_ATTRIBUTES: tuple[str, ...] = ("brains", "brawn", "fight", "flight", "charm", "grit")
+
+
+class NpcAttributesIn(_In):
+    """Qualquer subconjunto dos seis atributos; `null` limpa o dado. Só as chaves enviadas contam."""
+
+    brains: Die | None = None
+    brawn: Die | None = None
+    fight: Die | None = None
+    flight: Die | None = None
+    charm: Die | None = None
+    grit: Die | None = None
+
+    def sent(self) -> dict[str, str | None]:
+        return {key: getattr(self, key) for key in NPC_ATTRIBUTES if key in self.model_fields_set}
+
+
+class NpcRelationIn(_In):
+    sheet_id: str = Field(min_length=1, max_length=64)
+    text: NpcRelationText
+    icon: RelationshipIcon = "heart"
+    hearts: StrictInt = Field(default=0, ge=0, le=MAX_NPC_RELATION_HEARTS)
+
+
+NpcRelations = Annotated[list[NpcRelationIn], Field(max_length=MAX_NPC_RELATIONS)]
+
+
+def _unique_relations(relations: list[NpcRelationIn] | None) -> None:
+    if relations is None:
+        return
+    ids = [rel.sheet_id for rel in relations]
+    if len(ids) != len(set(ids)):
+        raise ValueError("sheet_id repetido em relations")
+
+
+class NpcCreate(_In):
+    name: NpcName
+    category: NpcCategory
+    note: NpcNote = ""
+    trope: NpcTrope = ""
+    age: NpcAge = ""
+    age_group: AgeGroup | None = None
+    attributes: NpcAttributesIn = Field(default_factory=NpcAttributesIn)
+    relations: NpcRelations = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_relations(self) -> "NpcCreate":
+        _unique_relations(self.relations)
+        return self
+
+
+class NpcPatch(_PatchIn):
+    NULLABLE: ClassVar[frozenset[str]] = frozenset({"age_group"})
+
+    name: NpcName | None = None
+    category: NpcCategory | None = None
+    note: NpcNote | None = None
+    trope: NpcTrope | None = None
+    age: NpcAge | None = None
+    age_group: AgeGroup | None = None
+    attributes: NpcAttributesIn | None = None
+    relations: NpcRelations | None = None
+
+    @model_validator(mode="after")
+    def _check_relations(self) -> "NpcPatch":
+        _unique_relations(self.relations)
+        return self
+
+
+class HookCreate(_In):
+    text: HookText
+
+
+HookStatus = Literal["open", "heard", "debunked"]
+
+
+class HookPatch(_PatchIn):
+    text: HookText | None = None
+    # `used` continua aceito: true vira `heard` (se estava `open`), false vira `open`.
+    # Se vierem os dois, vale `status`.
+    used: StrictBool | None = None
+    status: HookStatus | None = None
+
+
+# Atmosfera: relógio, notas secretas, quadro da cena e ameaças.
+ClockDay = Annotated[str, StringConstraints(strip_whitespace=True, max_length=30)]
+# Horário: vazio ou HH:MM de 00:00 a 23:59 (valores antigos gravados continuam saindo).
+HOUR_PATTERN = r"^(?:|(?:[01]\d|2[0-3]):[0-5]\d)$"
+ClockTime = Annotated[str, StringConstraints(strip_whitespace=True, pattern=HOUR_PATTERN)]
+ClockScene = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+SecretNotes = Annotated[str, StringConstraints(max_length=20000)]  # guardado como veio
+SceneCardKind = Literal["clue", "npc"]
+# Vazio só vale em cartão com imagem (conferido no esquema e no serviço).
+SceneCardTitle = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+SceneCardBody = Annotated[str, StringConstraints(max_length=1000)]
+ThreatName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+ThreatPsyche = Annotated[StrictInt, Field(ge=0, le=99)]
+ThreatRules = Annotated[str, StringConstraints(max_length=2000)]
+SceneSourceKind = Literal["npc", "hook"]
+
+
+def _existing_date(value: str) -> str:
+    # O formato já foi conferido; aqui recusa data impossível (1986-02-30, ano 0000).
+    calendar_date.fromisoformat(value)
+    return value
+
+
+ClockDate = Annotated[
+    str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$"), AfterValidator(_existing_date)
+]
+
+
+class AtmospherePatch(_PatchIn):
+    NULLABLE: ClassVar[frozenset[str]] = frozenset({"date"})
+
+    day: ClockDay | None = None
+    time: ClockTime | None = None
+    scene: ClockScene | None = None
+    date: ClockDate | None = None  # `null` explícito apaga a data
+    notes: SecretNotes | None = None
+
+
+class SceneCardSource(_In):
+    kind: SceneSourceKind
+    id: StrictInt
+
+
+class SceneCardCreate(_In):
+    kind: SceneCardKind
+    title: SceneCardTitle
+    body: SceneCardBody = ""
+    source: SceneCardSource | None = None
+    image_id: StrictInt | None = None
+
+    @model_validator(mode="after")
+    def _title_or_image(self) -> "SceneCardCreate":
+        if not self.title and self.image_id is None:
+            raise ValueError("o título só pode ficar vazio em cartão com imagem")
+        return self
+
+
+class SceneCardPatch(_PatchIn):
+    NULLABLE: ClassVar[frozenset[str]] = frozenset({"image_id"})
+
+    kind: SceneCardKind | None = None
+    title: SceneCardTitle | None = None
+    body: SceneCardBody | None = None
+    archived: StrictBool | None = None
+    revealed: StrictBool | None = None
+    image_id: StrictInt | None = None  # `null` explícito tira a imagem
+
+
+PlannedTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+PlannedTime = ClockTime
+PlannedNpcName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+PlannedClueTitle = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+PlannedClueText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
+PlannedDescription = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+MAX_PLANNED_NPCS = 20
+MAX_PLANNED_CLUES = 20
+
+
+class PlannedSceneNpcIn(_In):
+    name: PlannedNpcName
+    npc_id: StrictInt | None = None  # NPC da lista da mesa; `null` = só o nome
+
+
+class PlannedSceneClueIn(_In):
+    title: PlannedClueTitle = ""
+    text: PlannedClueText = ""
+    image_id: StrictInt | None = None
+
+    @model_validator(mode="after")
+    def _something(self) -> "PlannedSceneClueIn":
+        if not self.title and not self.text and self.image_id is None:
+            raise ValueError("a pista precisa de nome, texto ou imagem")
+        return self
+
+
+PlannedNpcs = Annotated[list[PlannedSceneNpcIn], Field(max_length=MAX_PLANNED_NPCS)]
+PlannedClues = Annotated[list[PlannedSceneClueIn], Field(max_length=MAX_PLANNED_CLUES)]
+
+
+def _unique_planned_npcs(npcs: list[PlannedSceneNpcIn] | None) -> None:
+    if npcs is None:
+        return
+    ids = [npc.npc_id for npc in npcs if npc.npc_id is not None]
+    if len(ids) != len(set(ids)):
+        raise ValueError("npc_id repetido na cena")
+
+
+class PlannedSceneCreate(_In):
+    title: PlannedTitle
+    time: PlannedTime = ""
+    description: PlannedDescription = ""
+    npcs: PlannedNpcs = Field(default_factory=list)
+    clues: PlannedClues = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_npcs(self) -> "PlannedSceneCreate":
+        _unique_planned_npcs(self.npcs)
+        return self
+
+
+class PlannedScenePatch(_PatchIn):
+    title: PlannedTitle | None = None
+    time: PlannedTime | None = None
+    description: PlannedDescription | None = None
+    npcs: PlannedNpcs | None = None
+    clues: PlannedClues | None = None
+    done: StrictBool | None = None
+
+    @model_validator(mode="after")
+    def _check_npcs(self) -> "PlannedScenePatch":
+        _unique_planned_npcs(self.npcs)
+        return self
+
+
+class ThreatCreate(_In):
+    name: ThreatName
+    psyche: ThreatPsyche | None = None
+    rules: ThreatRules = ""
+
+
+class ThreatPatch(_PatchIn):
+    NULLABLE: ClassVar[frozenset[str]] = frozenset({"psyche"})
+
+    name: ThreatName | None = None
+    psyche: ThreatPsyche | None = None
+    rules: ThreatRules | None = None
 
 
 # --- resposta --------------------------------------------------------------------------
@@ -156,3 +431,129 @@ class RollOut(_Out):
 
 class RollList(_Out):
     rolls: list[RollOut]
+
+
+class NpcAttributesOut(_Out):
+    brains: Die | None
+    brawn: Die | None
+    fight: Die | None
+    flight: Die | None
+    charm: Die | None
+    grit: Die | None
+
+
+class NpcRelationOut(_Out):
+    sheet_id: str
+    text: str
+    icon: RelationshipIcon
+    hearts: int
+
+
+class NpcOut(_Out):
+    id: int
+    name: str
+    category: str
+    note: str
+    trope: str
+    age: str
+    age_group: AgeGroup | None
+    attributes: NpcAttributesOut
+    relations: list[NpcRelationOut]
+    portrait_url: str | None
+    created_at: str
+
+
+class NpcList(_Out):
+    npcs: list[NpcOut]
+
+
+class HookOut(_Out):
+    id: int
+    text: str
+    used: bool  # `status != "open"`
+    status: HookStatus
+    created_at: str
+
+
+class HookList(_Out):
+    hooks: list[HookOut]
+
+
+class AtmosphereClock(_Out):
+    day: str
+    time: str
+    scene: str
+    date: str | None  # 'AAAA-MM-DD'
+
+
+class AtmosphereStateOut(_Out):
+    clock: AtmosphereClock
+    notes: str
+
+
+class SceneCardOut(_Out):
+    id: int
+    kind: SceneCardKind
+    title: str
+    body: str
+    archived: bool
+    revealed: bool
+    source_kind: SceneSourceKind | None
+    source_id: int | None
+    image_url: str | None
+    portrait_url: str | None  # foto do NPC de origem
+    created_at: str
+
+
+class ThreatOut(_Out):
+    id: int
+    name: str
+    psyche: int | None
+    rules: str
+    created_at: str
+
+
+class PlannedSceneNpcOut(_Out):
+    name: str
+    npc_id: int | None
+
+
+class PlannedSceneClueOut(_Out):
+    title: str
+    text: str
+    image_id: int | None
+    image_url: str | None
+
+
+class PlannedSceneOut(_Out):
+    id: int
+    title: str
+    time: str
+    description: str
+    npcs: list[PlannedSceneNpcOut]
+    clues: list[PlannedSceneClueOut]
+    done: bool
+    playing: bool
+    started_at: str | None
+    created_at: str
+
+
+class ImageOut(_Out):
+    id: int
+    url: str
+
+
+class AtmosphereOut(_Out):
+    clock: AtmosphereClock
+    notes: str
+    cards: list[SceneCardOut]
+    threats: list[ThreatOut]
+    scenes: list[PlannedSceneOut]
+
+
+class SceneState(_Out):
+    """Estado da cena depois de tocar, parar ou excluir uma cena planejada."""
+
+    clock: AtmosphereClock
+    cards: list[SceneCardOut]
+    scenes: list[PlannedSceneOut]

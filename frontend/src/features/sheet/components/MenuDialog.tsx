@@ -113,7 +113,7 @@ export function MenuDialog({
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+        <div className={`flex-1 min-h-0 overflow-y-auto ${footer ? '' : 'kob-safe-bottom'}`}>{children}</div>
         {footer && (
           <div className="shrink-0 px-4 pt-3 bg-[#EAE0CE] border-t-2 border-[#17111F] kob-dialog-footer">{footer}</div>
         )}

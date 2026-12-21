@@ -14,11 +14,23 @@ import type {
   CampaignOut,
   CampaignPatch,
   CampaignRoll,
+  AtmosphereClock,
+  CampaignAtmosphere,
+  CampaignHook,
+  PlannedScene,
+  PlannedSceneNpc,
+  SceneState,
+  HookStatus,
+  SceneCard,
+  Threat,
+  CampaignNpc,
+  NpcAttributes,
+  NpcRelation,
   CampaignRollCreate,
   CampaignSummary,
 } from '../types/campaign'
 import type { Presets } from '../types/presets'
-import type { SheetData } from '../types/sheet'
+import type { AgeGroupId, SheetData } from '../types/sheet'
 
 export class ApiError extends Error {
   status: number
@@ -44,7 +56,26 @@ export class ApiError extends Error {
 }
 
 /** Versão da API que esta tela espera: o health tem de ser igual a ela ou começar por ela e um ponto (`1.15.0`; `1.1.x` não conta). */
-export const EXPECTED_API = '1.18'
+/** Campos que o PATCH de um NPC aceita; `attributes` pode vir parcial. */
+export interface NpcPatchBody {
+  name?: string
+  category?: string
+  note?: string
+  trope?: string
+  age?: string
+  age_group?: AgeGroupId | null
+  attributes?: Partial<NpcAttributes>
+  relations?: NpcRelation[]
+}
+
+/** Pista de cena planejada, como vai para o servidor. */
+export interface PlannedSceneClueBody {
+  title: string
+  text: string
+  image_id: number | null
+}
+
+export const EXPECTED_API = '1.26'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -280,6 +311,153 @@ export const api = {
       request<CampaignRoll>(`/api/campaigns/${id}/rolls`, {
         method: 'POST',
         body: JSON.stringify(body),
+      }),
+    npcs: (id: number) => request<{ npcs: CampaignNpc[] }>(`/api/campaigns/${id}/npcs`),
+    addNpc: (id: number, body: { name: string; category: string; note: string }) =>
+      request<CampaignNpc>(`/api/campaigns/${id}/npcs`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    updateNpc: (
+      id: number,
+      npcId: number,
+      body: NpcPatchBody,
+    ) =>
+      request<CampaignNpc>(`/api/campaigns/${id}/npcs/${encodeURIComponent(npcId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    uploadNpcPortrait: (id: number, npcId: number, file: Blob, filename = 'portrait.webp') => {
+      const form = new FormData()
+      form.append('file', file, filename)
+      return request<CampaignNpc>(
+        `/api/campaigns/${id}/npcs/${encodeURIComponent(npcId)}/portrait`,
+        { method: 'POST', body: form },
+      )
+    },
+    deleteNpcPortrait: (id: number, npcId: number) =>
+      request<void>(`/api/campaigns/${id}/npcs/${encodeURIComponent(npcId)}/portrait`, {
+        method: 'DELETE',
+      }),
+    deleteNpc: (id: number, npcId: number) =>
+      request<void>(`/api/campaigns/${id}/npcs/${encodeURIComponent(npcId)}`, {
+        method: 'DELETE',
+      }),
+    hooks: (id: number) => request<{ hooks: CampaignHook[] }>(`/api/campaigns/${id}/hooks`),
+    addHook: (id: number, text: string) =>
+      request<CampaignHook>(`/api/campaigns/${id}/hooks`, {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      }),
+    updateHook: (id: number, hookId: number, body: { text?: string; used?: boolean; status?: HookStatus }) =>
+      request<CampaignHook>(`/api/campaigns/${id}/hooks/${encodeURIComponent(hookId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    deleteHook: (id: number, hookId: number) =>
+      request<void>(`/api/campaigns/${id}/hooks/${encodeURIComponent(hookId)}`, {
+        method: 'DELETE',
+      }),
+    atmosphere: (id: number) => request<CampaignAtmosphere>(`/api/campaigns/${id}/atmosphere`),
+    updateAtmosphere: (
+      id: number,
+      body: { day?: string; time?: string; scene?: string; notes?: string; date?: string | null },
+    ) =>
+      request<{ clock: AtmosphereClock; notes: string }>(`/api/campaigns/${id}/atmosphere`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    addSceneCard: (id: number, body: {
+        kind: 'clue' | 'npc'
+        title: string
+        body?: string
+        source?: { kind: 'npc' | 'hook'; id: number }
+        image_id?: number | null
+      }) =>
+      request<SceneCard>(`/api/campaigns/${id}/scene-cards`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    updateSceneCard: (
+      id: number,
+      cardId: number,
+      body: {
+        kind?: 'clue' | 'npc'
+        title?: string
+        body?: string
+        revealed?: boolean
+        archived?: boolean
+        image_id?: number | null
+      },
+    ) =>
+      request<SceneCard>(`/api/campaigns/${id}/scene-cards/${encodeURIComponent(cardId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    deleteSceneCard: (id: number, cardId: number) =>
+      request<void>(`/api/campaigns/${id}/scene-cards/${encodeURIComponent(cardId)}`, {
+        method: 'DELETE',
+      }),
+    addThreat: (id: number, body: { name: string; psyche?: number | null; rules?: string }) =>
+      request<Threat>(`/api/campaigns/${id}/threats`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    updateThreat: (
+      id: number,
+      threatId: number,
+      body: { name?: string; psyche?: number | null; rules?: string },
+    ) =>
+      request<Threat>(`/api/campaigns/${id}/threats/${encodeURIComponent(threatId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    deleteThreat: (id: number, threatId: number) =>
+      request<void>(`/api/campaigns/${id}/threats/${encodeURIComponent(threatId)}`, {
+        method: 'DELETE',
+      }),
+    uploadImage: (id: number, file: Blob, filename = 'imagem') => {
+      const form = new FormData()
+      form.append('file', file, filename)
+      return request<{ id: number; url: string }>(`/api/campaigns/${id}/images`, {
+        method: 'POST',
+        body: form,
+      })
+    },
+    addPlannedScene: (
+      id: number,
+      body: {
+        title: string
+        time?: string
+        description?: string
+        npcs?: PlannedSceneNpc[]
+        clues?: PlannedSceneClueBody[]
+      },
+    ) =>
+      request<PlannedScene>(`/api/campaigns/${id}/planned-scenes`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    updatePlannedScene: (
+      id: number,
+      sceneId: number,
+      body: { title?: string; time?: string; description?: string; npcs?: PlannedSceneNpc[]; clues?: PlannedSceneClueBody[]; done?: boolean },
+    ) =>
+      request<PlannedScene>(`/api/campaigns/${id}/planned-scenes/${encodeURIComponent(sceneId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    deletePlannedScene: (id: number, sceneId: number) =>
+      request<SceneState>(`/api/campaigns/${id}/planned-scenes/${encodeURIComponent(sceneId)}`, {
+        method: 'DELETE',
+      }),
+    playPlannedScene: (id: number, sceneId: number) =>
+      request<SceneState>(`/api/campaigns/${id}/planned-scenes/${encodeURIComponent(sceneId)}/play`, {
+        method: 'POST',
+      }),
+    stopPlannedScene: (id: number, sceneId: number) =>
+      request<SceneState>(`/api/campaigns/${id}/planned-scenes/${encodeURIComponent(sceneId)}/stop`, {
+        method: 'POST',
       }),
   },
 

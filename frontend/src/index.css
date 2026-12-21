@@ -1339,6 +1339,17 @@ button.kob-die-btn:not(:disabled):active {
   }
 }
 
+/* Cartao levantado: uma area invisivel cobre o lugar de onde ele saiu. Sem ela, o mouse parado na borda
+   ficava fora do cartao que subiu, o cartao descia, o mouse voltava a ficar em cima e ele subia de novo,
+   piscando sem parar. O translate do hover cria o contexto de empilhamento que segura o z-index. */
+.kob-lift:hover::after,
+.kob-member-card:hover::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+}
+
 /* ==========================================================================
    Login: onda nas letras da logo, uma letra depois da outra, sem pausa entre as passadas.
    Cada letra e um <path>; o atraso (negativo) vem do style de cada uma. A duracao (1800 ms) e
@@ -1737,5 +1748,287 @@ body.kob-no-select * {
   .kob-die-btn:hover .kob-die-jiggle,
   .kob-die-btn:focus-visible .kob-die-jiggle {
     animation: none;
+  }
+}
+
+/* ============================================================
+   Impressão do caderno (salvar como PDF): folha própria, só monta quando o caderno é exportado.
+   ============================================================ */
+.kob-nbprint {
+  display: none;
+}
+
+@media print {
+  .kob-nbprint {
+    display: block;
+    background: #fffdf7;
+    color: #17111f;
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .kob-nbprint-cover {
+    page: kob-cover;
+    position: relative;
+    width: 210mm;
+    height: 296mm;
+    overflow: hidden;
+    background: #111111;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .kob-nbprint-marble {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .kob-nbprint-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 15mm;
+    background: #000000;
+    border-right: 0.5mm solid #2b2b2b;
+  }
+
+  /* Etiqueta: branco por fora, friso preto e branco por dentro. */
+  .kob-nbprint-label {
+    position: absolute;
+    left: 45mm;
+    right: 30mm;
+    top: 58mm;
+    box-sizing: border-box;
+    padding: 2.4mm;
+    background: #ffffff;
+    border-radius: 7mm;
+  }
+
+  .kob-nbprint-label-inner {
+    box-sizing: border-box;
+    padding: 8mm 9mm 9mm;
+    border: 1.5mm solid #0d0d0d;
+    border-radius: 5mm;
+  }
+
+  .kob-nbprint-cover-title {
+    margin: 0 0 7mm;
+    font-family: "Londrina Solid", Impact, sans-serif;
+    font-weight: 900;
+    font-size: 44pt;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #0d0d0d;
+  }
+
+  .kob-nbprint-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4mm;
+  }
+
+  .kob-nbprint-line {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 3mm;
+    text-align: left;
+  }
+
+  .kob-nbprint-line-label {
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 9pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #0d0d0d;
+  }
+
+  .kob-nbprint-line-value {
+    flex: 1;
+    min-width: 0;
+    padding: 0 1mm 0.8mm;
+    border-bottom: 0.35mm solid #0d0d0d;
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 14pt;
+    line-height: 1.2;
+    color: #17111f;
+    overflow-wrap: anywhere;
+  }
+
+  /* Foto: quadro branco de cantos redondos, reto, no canto de baixo. */
+  .kob-nbprint-photo {
+    position: absolute;
+    right: 30mm;
+    bottom: 34mm;
+    width: 44mm;
+    box-sizing: border-box;
+    padding: 2.2mm;
+    background: #ffffff;
+    border-radius: 5.5mm;
+  }
+
+  .kob-nbprint-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    box-sizing: border-box;
+    border: 0.5mm solid #0d0d0d;
+    border-radius: 3.4mm;
+  }
+
+  .kob-nbprint-page {
+    page: kob-notebook;
+    break-before: page;
+  }
+
+  .kob-nbprint-title {
+    margin: 0 0 6mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 3px solid #b51766;
+    font-family: "Londrina Solid", Impact, sans-serif;
+    font-weight: 400;
+    font-size: 26pt;
+    line-height: 1.1;
+    color: #17111f;
+    break-after: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  .kob-nbprint-body p,
+  .kob-nbprint-body li,
+  .kob-nbprint-body blockquote {
+    margin: 0;
+    min-height: 1em;
+    orphans: 3;
+    widows: 3;
+    overflow-wrap: anywhere;
+  }
+
+  .kob-nbprint-body p + p {
+    margin-top: 1mm;
+  }
+
+  .kob-nbprint-heading {
+    font-weight: 700;
+    line-height: 1.2;
+    margin-top: 3mm !important;
+    break-after: avoid;
+  }
+
+  .kob-nbprint-body ul {
+    list-style: disc;
+    padding-left: 6mm;
+    margin: 1mm 0;
+  }
+
+  .kob-nbprint-body ol {
+    list-style: decimal;
+    padding-left: 6mm;
+    margin: 1mm 0;
+  }
+
+  .kob-nbprint-body blockquote {
+    border-left: 3px solid #6b3fa0;
+    padding-left: 4mm;
+    color: #322640;
+  }
+
+  .kob-nbprint-body img {
+    max-width: 100%;
+    break-inside: avoid;
+  }
+}
+
+/* Guia Cenas: bilhete amarelo, polaroid, carimbo, visor e pulso */
+.kob-scene-note {
+  background: #fff3bf;
+  border: 1px solid rgba(23, 17, 31, 0.55);
+  box-shadow: 2px 2px 0 rgba(23, 17, 31, 0.85);
+  border-radius: 4px;
+  padding-top: 1.1rem !important;
+}
+.kob-scene-note-found {
+  background: #e6f4f1;
+}
+.kob-scene-polaroid {
+  background: #fffdf7;
+  border: 1px solid rgba(23, 17, 31, 0.55);
+  box-shadow: 2px 2px 0 rgba(23, 17, 31, 0.85);
+  border-radius: 3px;
+  padding-top: 1.1rem !important;
+  padding-bottom: 0.9rem !important;
+}
+.kob-scene-strip {
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1rem;
+  transform: translateX(-50%) rotate(-2deg);
+  pointer-events: none;
+}
+.kob-scene-tilt-a {
+  transform: rotate(-0.6deg);
+}
+.kob-scene-tilt-b {
+  transform: rotate(0.6deg);
+}
+.kob-scene-tilt-a:hover,
+.kob-scene-tilt-b:hover,
+.kob-scene-tilt-a:focus-within,
+.kob-scene-tilt-b:focus-within {
+  transform: none;
+}
+.kob-scene-stamp {
+  transform: rotate(-3deg);
+  margin-bottom: 0.2rem;
+}
+.kob-scene-visor {
+  display: inline-block;
+  background: #17111f;
+  color: #f2c230;
+  border: 2px solid #17111f;
+  border-radius: 6px;
+  padding: 0 0.4rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.kob-scene-pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #fffdf7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kob-scene-pulse {
+    animation: kob-scene-pulse 1.4s ease-in-out infinite;
+  }
+  .kob-scene-tilt-a,
+  .kob-scene-tilt-b {
+    transition: transform 0.15s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kob-scene-tilt-a,
+  .kob-scene-tilt-b {
+    transform: none;
+  }
+}
+@keyframes kob-scene-pulse {
+  50% {
+    opacity: 0.25;
   }
 }

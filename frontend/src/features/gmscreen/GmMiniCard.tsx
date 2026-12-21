@@ -228,7 +228,7 @@ export function GmMiniCard({ campaignId, member, canOpen }: GmMiniCardProps) {
               to={`/campaigns/${campaignId}/sheets/${encodeURIComponent(sheet.id)}`}
               state={{ from: `/campaigns/${campaignId}/escudo` }}
               data-testid="gm-mini-open"
-              className="min-h-[36px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 py-1 text-sm font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              className="min-h-[36px] max-[70rem]:min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 py-1 text-sm font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Abrir ficha</span>

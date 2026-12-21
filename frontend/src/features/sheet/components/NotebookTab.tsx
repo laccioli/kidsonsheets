@@ -17,6 +17,7 @@ import {
   Heading3,
   Highlighter,
   Italic,
+  FileDown,
   List,
   ListOrdered,
   Plus,
@@ -24,7 +25,6 @@ import {
   Underline as UnderlineIcon,
 } from 'lucide-react'
 import {
-  MAX_NOTEBOOK_PAGES,
   type Notebook,
   type NotebookPage,
   type TiptapDocument,
@@ -40,10 +40,15 @@ import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
 } from './fontSize'
+import { useSessionIndex } from '../../../lib/sessionChoice'
 
 interface NotebookTabProps {
   notebook: Notebook
   onChange: (notebook: Notebook) => void
+  /** Abre a impressão do caderno (salvar como PDF). */
+  onExport?: () => void
+  /** Chave para lembrar a página aberta ao trocar de guia ou recarregar. */
+  pageKey?: string | null
 }
 
 export const FONT_OPTIONS = [
@@ -767,13 +772,15 @@ function PageEditor({
   )
 }
 
-export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
+export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: NotebookTabProps) {
   const pages = notebook.pages
   const count = Math.max(1, pages.length)
-  const [rawIndex, setIndex] = useState(0)
+  const [rawIndex, setIndex] = useSessionIndex(pageKey)
   const [turn, setTurn] = useState<'next' | 'prev' | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const index = Math.min(rawIndex, count - 1)
+  const [jumpValue, setJumpValue] = useState<string | null>(null)
+  const canExport = pages.some((p) => pageHasContent(p))
 
   // Caderno sem páginas = uma página em branco; ela só passa a existir ao escrever.
   const virtualPage = useRef<NotebookPage>({ id: 'page-1', title: '', content: null })
@@ -800,7 +807,6 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
   }
 
   const addPage = () => {
-    if (count >= MAX_NOTEBOOK_PAGES) return
     const base = pages.length === 0 ? [virtualPage.current] : pages
     onChange({ pages: [...base, { id: newPageId(), title: '', content: null }] })
     setTurn('next')
@@ -826,13 +832,20 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
     }
   }
 
+  const commitJump = (raw: string) => {
+    setJumpValue(null)
+    const n = Number.parseInt(raw, 10)
+    if (!Number.isFinite(n)) return
+    goTo(Math.max(1, Math.min(count, n)) - 1)
+  }
+
   const navBtn =
-    'min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-35 disabled:cursor-not-allowed text-[#17111F] cursor-pointer shadow-[2px_2px_0_#17111F]'
+    'min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-35 disabled:cursor-not-allowed text-[#17111F] cursor-pointer shadow-[2px_2px_0_#17111F]'
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-2">
       <div className="shrink-0 flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5">
+        <div className="inline-flex items-center gap-1.5 max-sm:w-full max-sm:justify-between">
           <button
             type="button"
             data-testid="notebook-page-prev"
@@ -846,9 +859,36 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
           <span
             data-testid="notebook-page-indicator"
             aria-live="polite"
-            className="font-display text-lg tracking-wide text-[#17111F] px-1 whitespace-nowrap"
+            className="font-display text-lg tracking-wide text-[#17111F] px-1 whitespace-nowrap inline-flex items-center gap-1.5"
           >
-            Página {index + 1} de {count}
+            Página
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              data-testid="notebook-page-jump"
+              aria-label="Ir para a página"
+              maxLength={4}
+              value={jumpValue ?? String(index + 1)}
+              onChange={(e) => setJumpValue(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={(e) => {
+                if (jumpValue !== null) commitJump(e.currentTarget.value)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  commitJump(e.currentTarget.value)
+                  e.currentTarget.blur()
+                } else if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setJumpValue(null)
+                  e.currentTarget.blur()
+                }
+              }}
+              className="kob-ink-field w-[4.25ch] max-lg:min-w-[44px] max-lg:min-h-[44px] box-content px-1 py-0.5 text-center font-display text-lg text-[#17111F]"
+            />
+            de {count}
           </span>
           <button
             type="button"
@@ -862,27 +902,29 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
           </button>
         </div>
 
-        <div className="ml-auto inline-flex flex-wrap items-center justify-end gap-1.5">
-          {count >= MAX_NOTEBOOK_PAGES && (
-            <span
-              data-testid="notebook-page-limit"
-              className="text-sm font-bold text-[#7A181D] whitespace-nowrap"
-            >
-              {MAX_NOTEBOOK_PAGES} de {MAX_NOTEBOOK_PAGES} páginas
-            </span>
-          )}
+        <div className="ml-auto max-sm:ml-0 max-sm:w-full inline-flex flex-wrap items-center justify-end gap-1.5">
           <button
             type="button"
             data-testid="notebook-page-add"
-            disabled={count >= MAX_NOTEBOOK_PAGES}
-            aria-label={count >= MAX_NOTEBOOK_PAGES ? `Nova página (limite de ${MAX_NOTEBOOK_PAGES} páginas)` : undefined}
-            title={count >= MAX_NOTEBOOK_PAGES ? `Limite de ${MAX_NOTEBOOK_PAGES} páginas` : undefined}
             onClick={addPage}
-            className="min-h-[40px] inline-flex items-center gap-1 px-3 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-40 disabled:cursor-not-allowed font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+            className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
           >
-            <Plus className="w-4 h-4" aria-hidden="true" />
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Nova página</span>
           </button>
+          {onExport && (
+            <button
+              type="button"
+              data-testid="notebook-export"
+              disabled={!canExport}
+              title={canExport ? 'Exportar o caderno em PDF' : 'Escreva algo para poder exportar'}
+              onClick={onExport}
+              className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#E0B020] disabled:opacity-40 disabled:cursor-not-allowed font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+            >
+              <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Exportar PDF</span>
+            </button>
+          )}
           <button
             type="button"
             data-testid="notebook-page-remove"
@@ -890,7 +932,7 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
             title="Apagar esta página"
             disabled={pages.length === 0}
             onClick={removePage}
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#FDECEB] disabled:opacity-35 disabled:cursor-not-allowed text-[#B8282E] cursor-pointer"
+            className="min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#FDECEB] disabled:opacity-35 disabled:cursor-not-allowed text-[#B8282E] cursor-pointer"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -911,35 +953,6 @@ export function NotebookTab({ notebook, onChange }: NotebookTabProps) {
           Esta página tem anotações. Apagar mesmo?
         </ConfirmDialog>
       )}
-
-      <div
-        role="tablist"
-        aria-label="Páginas do caderno"
-        className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1"
-      >
-        {Array.from({ length: count }, (_, i) => {
-          const active = i === index
-          const title = pages[i]?.title.trim()
-          return (
-            <button
-              key={pages[i]?.id ?? 'virtual'}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              data-testid={`notebook-page-${i + 1}`}
-              title={title ? `${i + 1}. ${title}` : `Página ${i + 1}`}
-              onClick={() => goTo(i)}
-              className={`min-h-[36px] min-w-[36px] px-2 rounded-md border-2 font-display text-base shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-                active
-                  ? 'bg-[#26153F] text-[#F2C230] border-[#17111F] shadow-[2px_2px_0_#E5348B]'
-                  : 'bg-[#FAF5EC] text-[#17111F] border-[#8E7D9E] hover:bg-[#F3EADB]'
-              }`}
-            >
-              {i + 1}
-            </button>
-          )
-        })}
-      </div>
 
       <input
         type="text"

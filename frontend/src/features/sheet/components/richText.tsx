@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 
-const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|rgba?([ds.,%]+)|hsla?([ds.,%]+))$/
+const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\))$/
 
 export function renderTiptapNode(node: Record<string, unknown>, key: number): ReactNode {
   const type = node.type as string | undefined
@@ -23,7 +23,7 @@ export function renderTiptapNode(node: Record<string, unknown>, key: number): Re
         const a = m.attrs ?? {}
         if (typeof a.color === 'string' && SAFE_COLOR.test(a.color)) style.color = a.color
         if (typeof a.fontSize === 'number' && a.fontSize >= 8 && a.fontSize <= 96) style.fontSize = `${a.fontSize}px`
-        if (typeof a.fontFamily === 'string' && /^[ws,'"-]+$/.test(a.fontFamily)) style.fontFamily = a.fontFamily
+        if (typeof a.fontFamily === 'string' && /^[\w\s,'"-]+$/.test(a.fontFamily)) style.fontFamily = a.fontFamily
       }
       if (m.type === 'highlight') {
         const c = m.attrs?.color

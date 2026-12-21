@@ -1,7 +1,11 @@
-"""Retratos: formato detectado pelos bytes iniciais, gravados como `{sheet_id}.{ext}`."""
+"""Retratos e imagens da cena: formato detectado pelos bytes iniciais.
+
+Retratos gravados como `{sheet_id}.{ext}` (fichas) ou `npc-{npc_id}.{ext}` (NPCs da mesa);
+imagens da cena como `{campaign_id}-{aleatório}.{ext}`, nome que nunca se repete."""
 
 import asyncio
 import os
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -81,12 +85,20 @@ def _write_file(directory: Path, filename: str, content: bytes) -> None:
     os.replace(tmp, directory / filename)
 
 
-async def save_portrait(media_dir: Path, sheet_id: str, content: bytes) -> str:
-    """Valida o formato e grava; devolve o nome do arquivo (nada do nome enviado vai para o disco)."""
+def npc_stem(npc_id: int) -> str:
+    """Nome-base da foto de NPC; o prefixo não colide com o UUID das fichas."""
+    return f"npc-{npc_id}"
+
+
+async def save_portrait(media_dir: Path, stem: str, content: bytes) -> str:
+    """Valida o formato e grava como `{stem}.{ext}`; devolve o nome do arquivo.
+
+    `stem` é o id da ficha ou `npc_stem(id)`; nada do nome enviado vai para o disco.
+    """
     fmt = detect_format(content[:16])
     if fmt is None:
         raise ApiError(415, "unsupported_image", "Formato de imagem não aceito. Use JPEG, PNG ou WebP.")
-    filename = f"{sheet_id}.{fmt.ext}"
+    filename = f"{stem}.{fmt.ext}"
     await asyncio.to_thread(_write_file, portraits_dir(media_dir), filename, content)
     return filename
 
@@ -94,7 +106,7 @@ async def save_portrait(media_dir: Path, sheet_id: str, content: bytes) -> str:
 def remove_portrait_file(media_dir: Path, filename: str | None) -> None:
     if not filename:
         return
-    # O nome vem do banco e é sempre `{uuid}.{ext}`; `name` impede sair da pasta mesmo assim.
+    # O nome vem do banco (`{uuid}.{ext}` ou `npc-{id}.{ext}`); `name` impede sair da pasta mesmo assim.
     path = portraits_dir(media_dir) / Path(filename).name
     try:
         path.unlink()
@@ -108,3 +120,33 @@ def portrait_path(media_dir: Path, filename: str) -> Path:
 
 def media_type_for(filename: str) -> str:
     return MEDIA_TYPES.get(Path(filename).suffix.lstrip("."), "application/octet-stream")
+
+
+# --- imagens da cena (pistas), guardadas como vieram ---------------------------------------
+
+
+def scene_images_dir(media_dir: Path) -> Path:
+    return media_dir / "scene-images"
+
+
+async def save_scene_image(media_dir: Path, campaign_id: int, content: bytes) -> str:
+    """Valida o formato e grava com nome que nunca se repete; devolve o nome do arquivo."""
+    fmt = detect_format(content[:16])
+    if fmt is None:
+        raise ApiError(415, "unsupported_image", "Formato de imagem não aceito. Use JPEG, PNG ou WebP.")
+    filename = f"{campaign_id}-{secrets.token_hex(12)}.{fmt.ext}"
+    await asyncio.to_thread(_write_file, scene_images_dir(media_dir), filename, content)
+    return filename
+
+
+def scene_image_path(media_dir: Path, filename: str) -> Path:
+    return scene_images_dir(media_dir) / Path(filename).name
+
+
+def remove_scene_image_file(media_dir: Path, filename: str | None) -> None:
+    if not filename:
+        return
+    try:
+        scene_image_path(media_dir, filename).unlink()
+    except FileNotFoundError:
+        pass
