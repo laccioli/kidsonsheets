@@ -19,6 +19,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.27',
+    date: '2026-12-22',
+    items: [
+      {
+        title: 'Expandir e recolher no escudo do mestre',
+        text: 'Cenas planejadas, notas secretas, pistas, NPCs da cena, rumores e ameaças ganharam um botão que abre o cartão na altura toda da coluna. Nas cenas planejadas, a descrição aparece inteira. Clicar de novo volta ao tamanho normal.',
+      },
+    ],
+  },
+  {
     version: '1.26',
     date: '2026-12-20',
     sections: [

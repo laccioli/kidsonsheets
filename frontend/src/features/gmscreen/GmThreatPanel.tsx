@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Minus, Plus, Skull } from 'lucide-react'
+import { GmExpandButton } from './GmExpandButton'
+import { EXPANDED_LIST } from './sceneSupport'
 import { GmSceneTitle } from './GmSceneTitle'
 import { api, ApiError } from '../../lib/api'
 import type { Threat } from '../../types/campaign'
@@ -11,6 +13,8 @@ interface GmThreatPanelProps {
   threats: Threat[]
   setThreats: Dispatch<SetStateAction<Threat[]>>
   onAuthError: (err: unknown) => boolean
+  expanded: boolean
+  onToggleExpand: () => void
 }
 
 const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
@@ -241,7 +245,7 @@ function ThreatCard({
 }
 
 /** Cartões de ameaça: nome, psique opcional e regras especiais. */
-export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAuthError }: GmThreatPanelProps) {
+export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAuthError, expanded, onToggleExpand }: GmThreatPanelProps) {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [focusId, setFocusId] = useState<number | null>(null)
@@ -273,6 +277,7 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
         <GmSceneTitle id="gm-threats-h" icon={<Skull aria-hidden="true" />} seal="text-[#B8282E]">
           Personagens poderosos e ameaças
         </GmSceneTitle>
+        <div className="flex items-center gap-2 shrink-0">
         {!archived && (
           <button
             type="button"
@@ -285,6 +290,8 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
             Adicionar
           </button>
         )}
+        <GmExpandButton label="Personagens poderosos e ameaças" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
+        </div>
       </div>
       {error && (
         <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
@@ -294,7 +301,7 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
       {threats.length === 0 ? (
         <p className="m-0 font-brush text-xl leading-tight text-[#5E4E70] mt-3">Nenhuma ameaça nesta sessão.</p>
       ) : (
-        <div className="mt-3 flex flex-col gap-2 min-[44rem]:max-h-80 min-[44rem]:overflow-y-auto min-[44rem]:pr-1.5 min-[44rem]:pb-1 min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0">
+        <div className={`mt-3 flex flex-col gap-2 min-[44rem]:max-h-80 min-[44rem]:overflow-y-auto min-[44rem]:pr-1.5 min-[44rem]:pb-1 min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0 ${expanded ? EXPANDED_LIST : ''}`}>
           {threats.map((t) => (
             <ThreatCard
               key={t.id}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Dices, MessageCircle, Pin, Plus, Trash2 } from 'lucide-react'
+import { GmExpandButton } from './GmExpandButton'
+import { EXPANDED_LIST } from './sceneSupport'
 import { GmSceneTitle } from './GmSceneTitle'
 import { api, ApiError } from '../../lib/api'
 import { hookSceneDraft, isInScene, pinToScene, unpinFromScene, type SetSceneCards } from './sceneCards'
@@ -82,6 +84,8 @@ interface GmHooksTableProps {
   onAuthError: (err: unknown) => boolean
   sceneCards: SceneCard[]
   setSceneCards: SetSceneCards
+  expanded: boolean
+  onToggleExpand: () => void
 }
 
 const STATUS_NEXT: Record<HookStatus, HookStatus> = { open: 'heard', heard: 'debunked', debunked: 'open' }
@@ -108,6 +112,8 @@ export function GmHooksTable({
   onAuthError,
   sceneCards,
   setSceneCards,
+  expanded,
+  onToggleExpand,
 }: GmHooksTableProps) {
   const [text, setText] = useState('')
   const [adding, setAdding] = useState(false)
@@ -194,6 +200,7 @@ export function GmHooksTable({
         <GmSceneTitle id="gm-hooks-h" icon={<MessageCircle aria-hidden="true" />} seal="text-[#B51766]">
           Rumores, boatos e ganchos
         </GmSceneTitle>
+        <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           data-testid="gm-hook-draw"
@@ -204,6 +211,8 @@ export function GmHooksTable({
           <Dices className="w-4 h-4" aria-hidden="true" />
           Sortear
         </button>
+        <GmExpandButton label="Rumores, boatos e ganchos" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
+        </div>
       </div>
 
       {!archived && (
@@ -244,7 +253,7 @@ export function GmHooksTable({
         </p>
       )}
 
-      <div ref={listRef} className="mt-3 max-h-72 max-[44rem]:max-h-none min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0 overflow-y-auto max-[44rem]:overflow-visible pr-1 max-[44rem]:pr-0">
+      <div ref={listRef} className={`mt-3 max-h-72 max-[44rem]:max-h-none min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0 overflow-y-auto max-[44rem]:overflow-visible pr-1 max-[44rem]:pr-0 ${expanded ? EXPANDED_LIST : ''}`}>
         {hooks === null ? (
           loadError ? (
             <p role="alert" className="m-0 text-sm font-medium text-[#B8282E]">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { api } from '../../lib/api'
+import { GmExpandButton } from './GmExpandButton'
 import { GmSceneTitle } from './GmSceneTitle'
 
 interface GmSecretNotesProps {
@@ -8,6 +9,8 @@ interface GmSecretNotesProps {
   archived: boolean
   initial: string
   onAuthError: (err: unknown) => boolean
+  expanded: boolean
+  onToggleExpand: () => void
 }
 
 const MAX_NOTES = 20000
@@ -18,7 +21,7 @@ type Status = 'idle' | 'saving' | 'saved' | 'error'
 /** Bloco de texto puro, salvo sozinho no banco da mesa. */
 const SCROLL = 'min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto max-[70rem]:min-[44rem]:max-h-80 max-[70rem]:min-[44rem]:overflow-y-auto pr-2 pb-1 pt-2'
 
-export function GmSecretNotes({ campaignId, archived, initial, onAuthError }: GmSecretNotesProps) {
+export function GmSecretNotes({ campaignId, archived, initial, onAuthError, expanded, onToggleExpand }: GmSecretNotesProps) {
   const [text, setText] = useState(initial)
   const [status, setStatus] = useState<Status>('idle')
   const [savedAt, setSavedAt] = useState<string | null>(null)
@@ -114,6 +117,7 @@ export function GmSecretNotes({ campaignId, archived, initial, onAuthError }: Gm
             )}
           </span>
         )}
+        <GmExpandButton label="Notas secretas" expanded={expanded} onToggle={onToggleExpand} className="ml-auto min-[70rem]:-my-2 max-[70rem]:hidden" />
       </div>
       {archived ? (
         <p className={`m-0 mt-2 text-[15px] leading-snug whitespace-pre-wrap break-words ${SCROLL}`}>{text}</p>

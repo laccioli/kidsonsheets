@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useSessionChoice } from '../../lib/sessionChoice'
 import { api, ApiError } from '../../lib/api'
 import type {
   AtmosphereClock,
@@ -13,6 +14,11 @@ import { GmSceneClues, GmSceneNpcs } from './GmSceneBoard'
 import { GmSecretNotes } from './GmSecretNotes'
 import { GmSessionClock } from './GmSessionClock'
 import { GmPlannedScenes } from './GmPlannedScenes'
+
+/** Em tela larga, o cartão expandido toma a coluna e os vizinhos somem (sem desmontar). */
+const HIDDEN = 'min-[70rem]:!hidden'
+const LEFT = ['none', 'plan', 'notes'] as const
+const RIGHT = ['none', 'clues', 'npcs'] as const
 
 interface GmAtmosphereTabProps {
   campaignId: number
@@ -44,6 +50,9 @@ export function GmAtmosphereTab({
   const [scenes, setScenes] = useState<PlannedScene[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  // Um cartão expandido por coluna; o relógio continua à vista.
+  const [left, setLeft] = useSessionChoice<(typeof LEFT)[number]>(`kob:gm-scenes-left:${campaignId}`, LEFT, 'none')
+  const [right, setRight] = useSessionChoice<(typeof RIGHT)[number]>(`kob:gm-scenes-right:${campaignId}`, RIGHT, 'none')
 
   useEffect(() => {
     let cancelled = false
@@ -117,8 +126,10 @@ export function GmAtmosphereTab({
             onAuthError={onAuthError}
           />
         </div>
-        <div className="order-2 min-w-0 min-[70rem]:flex-[2_1_0] min-[70rem]:min-h-0">
+        <div className={`order-2 min-w-0 min-[70rem]:flex-[2_1_0] min-[70rem]:min-h-0 ${left !== 'none' && left !== 'plan' ? HIDDEN : ''}`}>
           <GmPlannedScenes
+            expanded={left === 'plan'}
+            onToggleExpand={() => setLeft(left === 'plan' ? 'none' : 'plan')}
             campaignId={campaignId}
             archived={archived}
             scenes={scenes}
@@ -128,8 +139,10 @@ export function GmAtmosphereTab({
             onNpcCreated={onNpcCreated}
           />
         </div>
-        <div className="order-5 min-w-0 min-[70rem]:flex-[3_1_0] min-[70rem]:min-h-0">
+        <div className={`order-5 min-w-0 min-[70rem]:flex-[3_1_0] min-[70rem]:min-h-0 ${left !== 'none' && left !== 'notes' ? HIDDEN : ''}`}>
           <GmSecretNotes
+            expanded={left === 'notes'}
+            onToggleExpand={() => setLeft(left === 'notes' ? 'none' : 'notes')}
             campaignId={campaignId}
             archived={archived}
             initial={data.notes}
@@ -138,8 +151,10 @@ export function GmAtmosphereTab({
         </div>
       </div>
       <div className="contents min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:gap-3 min-[70rem]:min-w-0 min-[70rem]:min-h-0">
-        <div className="order-3 min-w-0 min-[70rem]:flex-[6_1_0] min-[70rem]:min-h-0">
+        <div className={`order-3 min-w-0 min-[70rem]:flex-[6_1_0] min-[70rem]:min-h-0 ${right !== 'none' && right !== 'clues' ? HIDDEN : ''}`}>
           <GmSceneClues
+            expanded={right === 'clues'}
+            onToggleExpand={() => setRight(right === 'clues' ? 'none' : 'clues')}
             campaignId={campaignId}
             archived={archived}
             cards={cards}
@@ -147,8 +162,10 @@ export function GmAtmosphereTab({
             onAuthError={onAuthError}
           />
         </div>
-        <div className="order-4 min-w-0 min-[70rem]:flex-[7_1_0] min-[70rem]:min-h-0">
+        <div className={`order-4 min-w-0 min-[70rem]:flex-[7_1_0] min-[70rem]:min-h-0 ${right !== 'none' && right !== 'npcs' ? HIDDEN : ''}`}>
           <GmSceneNpcs
+            expanded={right === 'npcs'}
+            onToggleExpand={() => setRight(right === 'npcs' ? 'none' : 'npcs')}
             campaignId={campaignId}
             archived={archived}
             cards={cards}

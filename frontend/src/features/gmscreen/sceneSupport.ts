@@ -142,6 +142,9 @@ export const BTN_ACTION =
 export const BTN_SQUARE =
   'h-9 w-9 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 
+/** Lista de cartão expandido: abaixo de 70rem, perde o teto de altura e cresce com a página. */
+export const EXPANDED_LIST = 'max-[70rem]:!max-h-none'
+
 /** Campo ao lado de botão: a mesma altura dos botões. */
 export const FIELD_BESIDE =
   'w-full min-w-0 min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 text-sm max-[70rem]:text-[16px] text-[#17111F] placeholder:text-[#8A7B9B] focus:outline-none focus:border-[#6B3FA0]'

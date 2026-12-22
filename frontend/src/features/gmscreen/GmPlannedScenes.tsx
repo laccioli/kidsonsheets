@@ -3,8 +3,9 @@ import { Check, Clapperboard, Pencil, Play, Plus, Square } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import type { CampaignNpc, PlannedScene, SceneState } from '../../types/campaign'
 import { ConfirmDeleteButton } from './GmHooksTable'
+import { GmExpandButton } from './GmExpandButton'
 import { GmSceneTitle } from './GmSceneTitle'
-import { formatElapsed } from './sceneSupport'
+import { EXPANDED_LIST, formatElapsed } from './sceneSupport'
 import { GmPlannedSceneDialog } from './GmPlannedSceneDialog'
 
 interface GmPlannedScenesProps {
@@ -16,13 +17,15 @@ interface GmPlannedScenesProps {
   onState: (state: SceneState) => void
   onAuthError: (err: unknown) => boolean
   onNpcCreated: (npc: CampaignNpc) => void
+  expanded: boolean
+  onToggleExpand: () => void
 }
 
 const ICON_BTN =
   'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg cursor-pointer text-[#6B3FA0] hover:bg-[#F3EADB] focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 
 /** Cartão "Cenas planejadas": lista com tocar, parar, feita, editar e excluir. */
-export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onState, onAuthError, onNpcCreated }: GmPlannedScenesProps) {
+export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onState, onAuthError, onNpcCreated, expanded, onToggleExpand }: GmPlannedScenesProps) {
   const [dialog, setDialog] = useState<{ scene?: PlannedScene } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -66,6 +69,9 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
     }
   }
 
+  // Expandido, o texto da cena aparece inteiro e maior.
+  const detail = expanded ? 'mt-1 text-sm whitespace-pre-line' : 'text-xs line-clamp-2'
+
   const saved = (scene: PlannedScene) =>
     setScenes((prev) =>
       prev.some((s) => s.id === scene.id) ? prev.map((s) => (s.id === scene.id ? scene : s)) : [...prev, scene],
@@ -81,6 +87,7 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
         <GmSceneTitle id="gm-plan-h" icon={<Clapperboard aria-hidden="true" />} seal="text-[#B51766]">
           Cenas planejadas
         </GmSceneTitle>
+        <div className="flex items-center gap-2 shrink-0">
         {!archived && (
           <button
             type="button"
@@ -92,6 +99,8 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
             Nova cena
           </button>
         )}
+        <GmExpandButton label="Cenas planejadas" expanded={expanded} onToggle={onToggleExpand} className="" />
+        </div>
       </div>
 
       {error && (
@@ -103,7 +112,7 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
       {scenes.length === 0 ? (
         <p className="m-0 mt-3 font-brush text-xl leading-tight text-[#5E4E70]">Nenhuma cena planejada.</p>
       ) : (
-        <ul className="m-0 mt-3 list-none flex flex-col gap-2 min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto max-[70rem]:min-[44rem]:max-h-80 max-[70rem]:min-[44rem]:overflow-y-auto pr-2 pb-1 pt-0 ">
+        <ul className={`m-0 mt-3 list-none flex flex-col gap-2 min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto max-[70rem]:min-[44rem]:max-h-80 max-[70rem]:min-[44rem]:overflow-y-auto pr-2 pb-1 pt-0 ${expanded ? EXPANDED_LIST : ''}`}>
           {scenes.map((scene) => {
             const meta = [scene.time, scene.description].filter(Boolean).join(' · ')
             const clues = scene.clues.map((c) => c.title || c.text || 'Foto').join(' · ')
@@ -160,8 +169,8 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
                       </span>
                     )}
                   </p>
-                  {meta && <p className="m-0 text-xs text-[#4A3B5C] leading-snug line-clamp-2 break-words">{meta}</p>}
-                  {clues && <p className="m-0 text-xs text-[#4A3B5C] leading-snug line-clamp-2 break-words">{clues}</p>}
+                  {meta && <p className={`m-0 text-[#4A3B5C] leading-snug break-words ${detail}`}>{meta}</p>}
+                  {clues && <p className={`m-0 text-[#4A3B5C] leading-snug break-words ${detail}`}>{clues}</p>}
                 </div>
                 {!archived && (
                   <div className="flex items-center gap-0.5 shrink-0">

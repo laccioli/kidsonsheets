@@ -21,9 +21,10 @@ import type { CampaignNpc, SceneCard } from '../../types/campaign'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { ConfirmDeleteButton } from './GmHooksTable'
 import { GmNpcPicker } from './GmNpcPicker'
+import { GmExpandButton } from './GmExpandButton'
 import { GmSceneTitle } from './GmSceneTitle'
 import { isInScene, npcSceneDraft, pinToScene } from './sceneCards'
-import { BTN_ACTION, BTN_SQUARE, FIELD_BESIDE, copyImageToClipboard, fileTitle, rollSceneName } from './sceneSupport'
+import { BTN_ACTION, BTN_SQUARE, EXPANDED_LIST, FIELD_BESIDE, copyImageToClipboard, fileTitle, rollSceneName } from './sceneSupport'
 
 interface BoardProps {
   campaignId: number
@@ -31,6 +32,8 @@ interface BoardProps {
   cards: SceneCard[]
   setCards: Dispatch<SetStateAction<SceneCard[]>>
   onAuthError: (err: unknown) => boolean
+  expanded: boolean
+  onToggleExpand: () => void
 }
 
 const SCROLL =
@@ -357,7 +360,7 @@ interface ListProps extends BoardProps {
 }
 
 /** Lista de cartões ativos em colunas independentes e a seção de arquivados. */
-function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthError }: ListProps) {
+function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthError, expanded }: ListProps) {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const mine = cards.filter((c) => c.kind === kind)
@@ -384,7 +387,7 @@ function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthEr
   }
 
   return (
-    <div className={`mt-3 ${SCROLL}`}>
+    <div className={`mt-3 ${SCROLL} ${expanded ? EXPANDED_LIST : ''}`}>
       {error && (
         <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
           {error}
@@ -466,7 +469,7 @@ function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthEr
 
 /** Cartão "Pistas da cena": pistas em texto ou foto. */
 export function GmSceneClues(props: BoardProps) {
-  const { campaignId, archived, setCards, onAuthError } = props
+  const { campaignId, archived, setCards, onAuthError, expanded, onToggleExpand } = props
   const [title, setTitle] = useState('')
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -499,9 +502,12 @@ export function GmSceneClues(props: BoardProps) {
       aria-labelledby="gm-scene-clues-h"
       className={SECTION}
     >
-      <GmSceneTitle id="gm-scene-clues-h" icon={<Search aria-hidden="true" />} seal="text-[#0F6B60]">
-        Pistas da cena
-      </GmSceneTitle>
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <GmSceneTitle id="gm-scene-clues-h" icon={<Search aria-hidden="true" />} seal="text-[#0F6B60]">
+          Pistas da cena
+        </GmSceneTitle>
+        <GmExpandButton label="Pistas da cena" expanded={expanded} onToggle={onToggleExpand} className="min-[70rem]:-my-2 max-[44rem]:hidden" />
+      </div>
 
       {!archived && (
         <form
@@ -576,7 +582,7 @@ interface NpcsProps extends BoardProps {
 
 /** Cartão "NPCs da cena": nome escrito ou NPC da lista da mesa. */
 export function GmSceneNpcs(props: NpcsProps) {
-  const { campaignId, archived, cards, setCards, onAuthError, onNpcCreated } = props
+  const { campaignId, archived, cards, setCards, onAuthError, onNpcCreated, expanded, onToggleExpand } = props
   const [name, setName] = useState('')
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -613,9 +619,12 @@ export function GmSceneNpcs(props: NpcsProps) {
       aria-labelledby="gm-scene-npcs-h"
       className={SECTION}
     >
-      <GmSceneTitle id="gm-scene-npcs-h" icon={<Users aria-hidden="true" />} seal="text-[#6B3FA0]">
-        NPCs da cena
-      </GmSceneTitle>
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <GmSceneTitle id="gm-scene-npcs-h" icon={<Users aria-hidden="true" />} seal="text-[#6B3FA0]">
+          NPCs da cena
+        </GmSceneTitle>
+        <GmExpandButton label="NPCs da cena" expanded={expanded} onToggle={onToggleExpand} className="min-[70rem]:-my-2 max-[44rem]:hidden" />
+      </div>
 
       {!archived && (
         <form
