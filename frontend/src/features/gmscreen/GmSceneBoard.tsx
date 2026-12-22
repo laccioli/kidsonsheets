@@ -506,7 +506,7 @@ export function GmSceneClues(props: BoardProps) {
         <GmSceneTitle id="gm-scene-clues-h" icon={<Search aria-hidden="true" />} seal="text-[#0F6B60]">
           Pistas da cena
         </GmSceneTitle>
-        <GmExpandButton label="Pistas da cena" expanded={expanded} onToggle={onToggleExpand} className="min-[70rem]:-my-2 max-[44rem]:hidden" />
+        <GmExpandButton label="Pistas da cena" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
       </div>
 
       {!archived && (
@@ -623,7 +623,7 @@ export function GmSceneNpcs(props: NpcsProps) {
         <GmSceneTitle id="gm-scene-npcs-h" icon={<Users aria-hidden="true" />} seal="text-[#6B3FA0]">
           NPCs da cena
         </GmSceneTitle>
-        <GmExpandButton label="NPCs da cena" expanded={expanded} onToggle={onToggleExpand} className="min-[70rem]:-my-2 max-[44rem]:hidden" />
+        <GmExpandButton label="NPCs da cena" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
       </div>
 
       {!archived && (
