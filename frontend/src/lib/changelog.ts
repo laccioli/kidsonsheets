@@ -19,6 +19,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.28',
+    date: '2026-12-22',
+    items: [
+      {
+        title: 'Cartões em pilha no escudo do mestre',
+        text: 'O cartão expandido agora cresce do próprio lugar e cobre os vizinhos, que ficam atrás como numa pilha. No topo aparecem marca-páginas coloridos para trocar de cartão sem recolher, incluindo o gerador de nomes.',
+      },
+    ],
+  },
+  {
     version: '1.27',
     date: '2026-12-22',
     items: [

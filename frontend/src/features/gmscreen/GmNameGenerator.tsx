@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, Copy, Dices, Plus, Settings } from 'lucide-react'
+import { GmExpandButton } from './GmExpandButton'
 import { GmSceneTitle } from './GmSceneTitle'
 import {
   DEFAULT_NAME_OPTIONS,
@@ -74,10 +75,13 @@ function saveOptions(options: NameOptions, trait: boolean) {
 interface GmNameGeneratorProps {
   /** Ausente em mesa arquivada: some o atalho `+ NPC`. */
   onCreateNpc?: (name: string, note?: string) => void
+  /** Na frente da pilha; o cartão só mostra o botão de recolher nesse caso. */
+  expanded: boolean
+  onCollapse: () => void
 }
 
 /** Gerador de nome e sobrenome, sorteado no navegador. */
-export function GmNameGenerator({ onCreateNpc }: GmNameGeneratorProps) {
+export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGeneratorProps) {
   const [options, setOptions] = useState<NameOptions>(loadOptions)
   const [withTrait, setWithTrait] = useState<boolean>(loadTrait)
   const [names, setNames] = useState<string[]>(() => randomNames(COUNT, options))
@@ -133,9 +137,14 @@ export function GmNameGenerator({ onCreateNpc }: GmNameGeneratorProps) {
       aria-labelledby="gm-names-h"
       className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
-      <GmSceneTitle id="gm-names-h" icon={<Dices aria-hidden="true" />} seal="text-[#6B3FA0]">
-        Gerador de nomes
-      </GmSceneTitle>
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <GmSceneTitle id="gm-names-h" icon={<Dices aria-hidden="true" />} seal="text-[#6B3FA0]">
+          Gerador de nomes
+        </GmSceneTitle>
+        {expanded && (
+          <GmExpandButton label="Gerador de nomes" expanded onToggle={onCollapse} className="max-[70rem]:hidden" />
+        )}
+      </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div role="radiogroup" aria-label="Gênero do nome" className="flex flex-wrap gap-1.5">
@@ -183,12 +192,12 @@ export function GmNameGenerator({ onCreateNpc }: GmNameGeneratorProps) {
         </div>
       </div>
 
-      <div className="min-[70rem]:flex-[0_1_auto] min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto">
+      <div className={`mt-3 min-[70rem]:flex-[0_1_auto] min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto ${panelOpen ? 'min-[70rem]:pr-2' : ''}`}>
       {panelOpen && (
         <div
           id={panelId}
           data-testid="gm-names-options"
-          className="mt-3 rounded-lg border border-[#17111F]/70 bg-[#FFFDF7] p-3 flex flex-col gap-2.5"
+          className="rounded-lg border border-[#17111F]/70 bg-[#FFFDF7] p-3 flex flex-col gap-2.5"
         >
           <button
             type="button"
@@ -256,7 +265,7 @@ export function GmNameGenerator({ onCreateNpc }: GmNameGeneratorProps) {
       )}
 
       <ul
-        className={`mt-3 m-0 p-0 list-none grid grid-cols-1 gap-1.5 ${
+        className={`m-0 p-0 list-none grid grid-cols-1 gap-1.5 ${panelOpen ? '!mt-3 ' : ''}${
           options.middleName ? '' : 'min-[44rem]:grid-cols-2'
         }`}
       >

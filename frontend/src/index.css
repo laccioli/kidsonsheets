@@ -2032,3 +2032,139 @@ body.kob-no-select * {
     opacity: 0.25;
   }
 }
+
+/* Marca-páginas da pilha: só com um cartão expandido, em tela larga */
+.kob-pile-tabs {
+  display: none;
+}
+
+/* Escudo: cartão expandido cobre a coluna e os vizinhos ficam atrás, com as bordas aparecendo embaixo */
+@media (min-width: 70rem) {
+  .kob-pile {
+    position: relative;
+  }
+  .kob-pile > * > section {
+    position: relative;
+  }
+  .kob-pile::before,
+  .kob-pile::after {
+    content: '';
+    position: absolute;
+    height: 3rem;
+    border: 2.5px solid #17111f;
+    border-radius: 0.75rem;
+    opacity: 0;
+    transform: translateY(-0.75rem);
+    pointer-events: none;
+  }
+  .kob-pile::before {
+    z-index: 1;
+    inset: auto 0.75rem 0.8rem;
+    background: #e3d7c0;
+  }
+  .kob-pile::after {
+    z-index: 0;
+    inset: auto 1.5rem 0;
+    background: #cdbfa5;
+  }
+  .kob-pile-open::before,
+  .kob-pile-open::after {
+    opacity: 1;
+    transform: none;
+  }
+  .kob-pile > .kob-pile-front > section {
+    position: absolute;
+    inset: 2rem 0 1.75rem;
+    z-index: 2;
+    height: auto;
+  }
+  .kob-pile-tabs {
+    display: flex;
+    gap: 0.375rem;
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    height: 2.75rem;
+    z-index: 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  .kob-pile-open > .kob-pile-tabs {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  /* A base do marcador fica escondida atrás do cartão */
+  .kob-pile-tab {
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    padding: 0.3rem 0.875rem 0;
+    border: 2.5px solid #17111f;
+    border-radius: 0.5rem 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateY(0.25rem);
+  }
+  .kob-pile-tab:hover,
+  .kob-pile-tab:focus-visible {
+    transform: translateY(0.125rem);
+  }
+  .kob-pile-tab[aria-pressed='true'] {
+    transform: none;
+  }
+  .kob-pile-tab[aria-pressed='false']:not(:hover, :focus-visible) {
+    filter: brightness(0.88);
+  }
+  .kob-pile-tab:focus-visible {
+    outline: 2px solid #e5348b;
+    outline-offset: 1px;
+  }
+  /* Diálogo aberto dentro do cartão passa por cima da outra coluna */
+  .kob-pile > .kob-pile-front > section:has([role='dialog']) {
+    z-index: 60;
+  }
+  .kob-pile > .kob-pile-back {
+    visibility: hidden;
+    transform: scale(0.96);
+  }
+}
+@media (min-width: 70rem) and (prefers-reduced-motion: no-preference) {
+  /* As folhas só aparecem quando o cartão já cobriu os vizinhos; ao recolher, somem na hora */
+  .kob-pile-open::before {
+    transition:
+      opacity 0.08s 0.2s,
+      transform 0.22s 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kob-pile-open::after {
+    transition:
+      opacity 0.08s 0.26s,
+      transform 0.22s 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kob-pile-tab {
+    transition:
+      transform 0.16s,
+      filter 0.16s;
+  }
+  .kob-pile > *:not(.kob-pile-tabs) {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kob-pile-open > .kob-pile-tabs {
+    transition:
+      opacity 0.08s 0.2s,
+      transform 0.24s 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Sem transição no da frente: um transform no invólucro mudaria a referência do cartão */
+  .kob-pile > .kob-pile-front:not(.kob-pile-tabs) {
+    transition: none;
+  }
+  /* O vizinho só some depois de coberto */
+  .kob-pile > .kob-pile-back {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 0.32s;
+  }
+}

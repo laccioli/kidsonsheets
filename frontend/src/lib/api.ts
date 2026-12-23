@@ -75,7 +75,7 @@ export interface PlannedSceneClueBody {
   image_id: number | null
 }
 
-export const EXPECTED_API = '1.27'
+export const EXPECTED_API = '1.28'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
