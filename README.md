@@ -8,6 +8,7 @@ O que já tem:
 
 - **Ficha completa:** atributos com dados, tokens, forças, bicicleta, mochila, relações, retrato e caderno de anotações.
 - **Mesas:** o mestre cria a mesa e passa um código; os jogadores entram e vinculam uma ficha. O mestre abre, lê (caderno incluído) e edita as fichas vinculadas à mesa dele; os jogadores veem dos outros só o cartão público.
+- **Quadro de investigação:** todos da mesa prendem notas, fotos e textos e ligam uma peça à outra com barbante vermelho. Cada um vê em tempo real o ponteiro de quem mais está no quadro e em que peça a pessoa está mexendo.
 - **Relato de bug:** botão de inseto na barra de topo; os relatos ficam no painel do administrador.
 - **Linhas e véus:** texto da mesa visível para todos os membros. As linhas e véus de cada ficha ficam só com o dono e com o mestre.
 - **Contas:** login por sessão, cadastro por código de convite (o site pode ser aberto ou fechado) e painel do administrador para redefinir senha e excluir conta.
@@ -65,4 +66,3 @@ scripts/    atalhos PowerShell
 
 - **Cenas e batalhas com NPCs:** o mestre monta a cena, põe NPCs e conduz o confronto pela mesa.
 - **Integração com o Abaddon:** ligar a mesa ao [bot de Discord](https://github.com/laccioli/abaddon-bot) (iniciativa e rolagens). O modelo de dados já reserva os campos para isso (`kind`, `discord_id`).
-- **Quadro de investigação da mesa** (o *criminal board*): pistas, fotos e ligações num quadro que todos da mesa editam ao mesmo tempo.

@@ -1,5 +1,6 @@
 """Erros da API no formato {"detail": {"code", "message", ...}}."""
 
+import math
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -43,6 +44,17 @@ def _unhandled_exception_handler(request: Request, exc: Exception) -> JSONRespon
     )
 
 
+def _json_safe(value: Any) -> Any:
+    """NaN e infinito viram texto: o JSON da resposta não os aceita e o 422 sairia como 500."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def _validation_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """422 no formato padrão do FastAPI, sem devolver o que foi digitado nas rotas de login.
 
@@ -50,7 +62,7 @@ def _validation_exception_handler(request: Request, exc: Exception) -> JSONRespo
     falta um campo). Nas rotas de autenticação esse campo é removido.
     """
     assert isinstance(exc, RequestValidationError)
-    errors = jsonable_encoder(exc.errors())
+    errors = _json_safe(jsonable_encoder(exc.errors()))
     if request.url.path.startswith("/api/auth/"):
         for error in errors:
             error.pop("input", None)

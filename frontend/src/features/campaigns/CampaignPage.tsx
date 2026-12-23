@@ -17,6 +17,7 @@ import {
   Shield,
   ShieldCheck,
   Trash2,
+  Waypoints,
 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import type { SheetSummary } from '../../types/api'
@@ -382,6 +383,14 @@ export function CampaignPage() {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <Link
+                  to={`/campaigns/${campaign.id}/quadro`}
+                  data-testid="campaign-board"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-line bg-[#EF5B5B] hover:bg-[#D94343] text-[15px] font-bold text-ink shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                >
+                  <Waypoints className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="whitespace-nowrap">Quadro de investigação</span>
+                </Link>
                 {isGm && (
                   <Link
                     to={`/campaigns/${campaign.id}/escudo`}

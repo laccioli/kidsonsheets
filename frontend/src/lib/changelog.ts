@@ -19,6 +19,72 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.29',
+    date: '2026-12-23',
+    items: [
+      {
+        title: 'Quadro de investigação',
+        text: 'Toda mesa ganhou um quadro de investigação, aberto pelo botão "Quadro de investigação" na página da mesa. Mestre e jogadores mexem no mesmo quadro, e o que um faz aparece para os outros sem recarregar. Em mesa arquivada, dá só para olhar.',
+      },
+      {
+        title: 'Ponteiros ao vivo',
+        text: 'Você vê o ponteiro de quem mais está no quadro, cada um numa cor, com o nome do personagem embaixo (ou o nome de usuário, sem ficha na mesa). No celular, ele aparece onde o dedo toca. Peças e linhas criadas, editadas ou apagadas aparecem logo em seguida; uma peça arrastada muda de lugar quando a pessoa solta.',
+      },
+      {
+        title: 'Quem está mexendo',
+        text: 'A peça que alguém seleciona, arrasta, redimensiona ou escreve ganha um contorno na cor da pessoa, com o nome no canto de cima e um lápis se ela estiver escrevendo. É só um aviso: a peça não fica travada.',
+      },
+      {
+        title: 'O que dá para prender',
+        text: 'Nota em post-it de cinco cores, foto com legenda e texto em etiqueta. As peças podem ser arrastadas, redimensionadas, inclinadas, editadas e excluídas.',
+      },
+      {
+        title: 'Escrever direto na peça',
+        text: 'O texto é digitado na própria nota, na etiqueta e na legenda da foto. No computador, dê dois cliques na peça ou aperte Enter. No celular, dê dois toques ou use o botão "Editar". Esc ou um clique fora terminam.',
+      },
+      {
+        title: 'Letra da peça',
+        text: 'Nota, texto e legenda começam na fonte Simples. O botão "A", na barra da peça, troca entre Simples, Pincel, Caneta, Jornal, Máquina e Cartaz e liga negrito, itálico e sublinhado, no texto todo. A fonte escolhida vale para as próximas peças que você criar, e o nome do autor não muda.',
+      },
+      {
+        title: 'Tamanho das peças',
+        text: 'A nota nasce maior. A alça de uma peça aumenta ou diminui a peça inteira, com a letra junto. Com várias selecionadas, a alça da moldura muda todas de uma vez, na mesma proporção.',
+      },
+      {
+        title: 'Autor da nota',
+        text: 'O botão "Autor", na barra da nota, mostra ou esconde no canto de baixo o nome de quem a criou: o do personagem naquela mesa ou, sem ficha na mesa, o nome de usuário. A nota nova segue a sua última escolha.',
+      },
+      {
+        title: 'Colar e arrastar para dentro',
+        text: 'Ctrl+V com uma imagem copiada cria uma foto, e com um texto copiado cria uma nota. Imagens arrastadas do computador para o quadro viram fotos onde forem soltas, até 6 por vez.',
+      },
+      {
+        title: 'Selecionar várias peças',
+        text: 'No computador, arraste o fundo para desenhar um retângulo de seleção, ou use Shift + clique para pôr ou tirar uma peça. No celular, segure o dedo parado no fundo para abrir o retângulo. As selecionadas se movem juntas e podem ser excluídas de uma vez.',
+      },
+      {
+        title: 'Duplicar peças',
+        text: 'Ctrl+D copia as peças selecionadas, inclusive fotos, com texto, cor, tamanho, inclinação e letra. A cópia já fica selecionada, um pouco ao lado, e as linhas não vão junto.',
+      },
+      {
+        title: 'Barbante vermelho',
+        text: 'Com o botão "Conectar" da barra ligado, clique em qualquer ponto de uma peça e depois em qualquer ponto de outra, ou arraste de uma até a outra, e a linha é criada. A peça que vai receber a linha fica destacada, e o botão continua ligado para fazer várias em seguida. Esc ou um clique no fundo cancela. A linha pende e balança quando uma das peças é movida, pode levar uma etiqueta pequena, e dá para cortar.',
+      },
+      {
+        title: 'Mover e dar zoom',
+        text: 'No celular, um dedo arrasta e dois dedos dão zoom. No computador, para mover o quadro, segure a barra de espaço (aparece a mãozinha) ou use o botão do meio do mouse, e o zoom é na roda. O botão "Enquadrar tudo" mostra o quadro inteiro. Com o botão "Mão", o primeiro da barra de baixo, arrastar de qualquer lugar move o quadro sem mexer nas peças, o que ajuda no celular. O botão ganha cor quando ligado, e também enquanto você segura a barra de espaço.',
+      },
+      {
+        title: 'Atalhos de teclado',
+        text: 'No computador, N cria uma nota, T um texto, F uma foto, C liga o "Conectar", H a "Mão" (V volta ao ponteiro) e Ctrl+D duplica, entre outros. O botão "i", ao lado do zoom, mostra a lista completa.',
+      },
+      {
+        title: 'Visual',
+        text: 'As peças têm o traço de quadrinho do site, com cor chapada, contorno escuro e sombra dura. O fundo é liso, cor de cortiça no modo claro e roxo no escuro. O botão de tema do site agora também fica na barra do quadro, ao lado do zoom.',
+      },
+    ],
+  },
+  {
     version: '1.28',
     date: '2026-12-22',
     items: [

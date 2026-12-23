@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, MetaData, Text, text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, MetaData, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.core.clock import utcnow
@@ -309,4 +309,68 @@ class CampaignImage(Base):
         Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
     )
     filename: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignBoard(Base):
+    """Revisão do quadro de investigação. Uma linha por mesa, criada na primeira gravação."""
+
+    __tablename__ = "campaign_boards"
+
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), primary_key=True
+    )
+    rev: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+
+
+class CampaignBoardItem(Base):
+    """Peça do quadro: 'note' | 'photo' | 'text' | 'clipping'. Some junto com a mesa."""
+
+    __tablename__ = "campaign_board_items"
+    # O id nunca é reaproveitado: a tela junta as mudanças pelo id.
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    x: Mapped[float] = mapped_column(Float, nullable=False)
+    y: Mapped[float] = mapped_column(Float, nullable=False)
+    w: Mapped[float] = mapped_column(Float, nullable=False)
+    rotation: Mapped[float] = mapped_column(Float, nullable=False)
+    z: Mapped[int] = mapped_column(Integer, nullable=False)
+    color: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    title: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    body: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    image_file: Mapped[str | None] = mapped_column(Text, nullable=True)  # só em 'photo'
+    rev: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)  # users.id, sem FK
+    # Nome à mostra na peça, achado pelo servidor; vazio = sem autor.
+    author: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    # Letra da peça inteira; `font` vazio = a letra padrão do tipo.
+    font: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    bold: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("0"))
+    italic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("0"))
+    underline: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("0")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
+
+
+class CampaignBoardLink(Base):
+    """Linha entre duas peças do quadro (`a_id` e `b_id`, sem FK: a integridade é do serviço)."""
+
+    __tablename__ = "campaign_board_links"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    a_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    b_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    label: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    rev: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)

@@ -1,7 +1,7 @@
 """Retratos e imagens da cena: formato detectado pelos bytes iniciais.
 
 Retratos gravados como `{sheet_id}.{ext}` (fichas) ou `npc-{npc_id}.{ext}` (NPCs da mesa);
-imagens da cena como `{campaign_id}-{aleatório}.{ext}`, nome que nunca se repete."""
+imagens da cena e fotos do quadro como `{campaign_id}-{aleatório}.{ext}`, nome que nunca se repete."""
 
 import asyncio
 import os
@@ -129,14 +129,18 @@ def scene_images_dir(media_dir: Path) -> Path:
     return media_dir / "scene-images"
 
 
-async def save_scene_image(media_dir: Path, campaign_id: int, content: bytes) -> str:
+async def _save_random(directory: Path, campaign_id: int, content: bytes) -> str:
     """Valida o formato e grava com nome que nunca se repete; devolve o nome do arquivo."""
     fmt = detect_format(content[:16])
     if fmt is None:
         raise ApiError(415, "unsupported_image", "Formato de imagem não aceito. Use JPEG, PNG ou WebP.")
     filename = f"{campaign_id}-{secrets.token_hex(12)}.{fmt.ext}"
-    await asyncio.to_thread(_write_file, scene_images_dir(media_dir), filename, content)
+    await asyncio.to_thread(_write_file, directory, filename, content)
     return filename
+
+
+async def save_scene_image(media_dir: Path, campaign_id: int, content: bytes) -> str:
+    return await _save_random(scene_images_dir(media_dir), campaign_id, content)
 
 
 def scene_image_path(media_dir: Path, filename: str) -> Path:
@@ -148,5 +152,29 @@ def remove_scene_image_file(media_dir: Path, filename: str | None) -> None:
         return
     try:
         scene_image_path(media_dir, filename).unlink()
+    except FileNotFoundError:
+        pass
+
+
+# --- fotos do quadro de investigação -------------------------------------------------------
+
+
+def board_images_dir(media_dir: Path) -> Path:
+    return media_dir / "board-images"
+
+
+async def save_board_image(media_dir: Path, campaign_id: int, content: bytes) -> str:
+    return await _save_random(board_images_dir(media_dir), campaign_id, content)
+
+
+def board_image_path(media_dir: Path, filename: str) -> Path:
+    return board_images_dir(media_dir) / Path(filename).name
+
+
+def remove_board_image_file(media_dir: Path, filename: str | None) -> None:
+    if not filename:
+        return
+    try:
+        board_image_path(media_dir, filename).unlink()
     except FileNotFoundError:
         pass

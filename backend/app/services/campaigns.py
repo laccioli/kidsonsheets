@@ -21,6 +21,9 @@ from app.core.security import LoginRateLimiter
 from app.db.models import (
     Campaign,
     CampaignAtmosphere,
+    CampaignBoard,
+    CampaignBoardItem,
+    CampaignBoardLink,
     CampaignHook,
     CampaignImage,
     CampaignMember,
@@ -378,8 +381,11 @@ async def rotate_invite(db: AsyncSession, campaign: Campaign) -> str:
     return campaign.invite_code
 
 
-async def delete_campaign(db: AsyncSession, campaign: Campaign) -> tuple[list[str], list[str]]:
-    """Apaga a mesa e devolve `(fotos dos NPCs, imagens da cena)`, para remover depois do `commit`."""
+async def delete_campaign(
+    db: AsyncSession, campaign: Campaign
+) -> tuple[list[str], list[str], list[str]]:
+    """Apaga a mesa e devolve os arquivos para remover depois do `commit`:
+    `(fotos dos NPCs, imagens da cena, fotos do quadro)`."""
     linked = list(await db.scalars(select(Sheet.id).where(Sheet.campaign_id == campaign.id)))
     await sheets_service.detach_sheets(db, campaign.id, linked)
     npc_files = list(
@@ -407,9 +413,25 @@ async def delete_campaign(db: AsyncSession, campaign: Campaign) -> tuple[list[st
     await db.execute(
         delete(CampaignPlannedScene).where(CampaignPlannedScene.campaign_id == campaign.id)
     )
+    # Com a trava de escrita já na mão: nenhuma foto do quadro entra entre a leitura e o DELETE.
+    board_files = list(
+        await db.scalars(
+            select(CampaignBoardItem.image_file).where(
+                CampaignBoardItem.campaign_id == campaign.id,
+                CampaignBoardItem.image_file.is_not(None),
+            )
+        )
+    )
+    await db.execute(delete(CampaignBoardLink).where(CampaignBoardLink.campaign_id == campaign.id))
+    await db.execute(delete(CampaignBoardItem).where(CampaignBoardItem.campaign_id == campaign.id))
+    await db.execute(delete(CampaignBoard).where(CampaignBoard.campaign_id == campaign.id))
     await db.execute(delete(CampaignMember).where(CampaignMember.campaign_id == campaign.id))
     await db.execute(delete(Campaign).where(Campaign.id == campaign.id))
-    return [name for name in npc_files if name], [name for name in image_files if name]
+    return (
+        [name for name in npc_files if name],
+        [name for name in image_files if name],
+        [name for name in board_files if name],
+    )
 
 
 async def remove_member(

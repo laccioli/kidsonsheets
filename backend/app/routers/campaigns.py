@@ -128,11 +128,13 @@ async def delete_campaign(
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     campaign = await svc.get_gm_campaign(db, user, campaign_id)
-    npc_files, image_files = await svc.delete_campaign(db, campaign)
+    npc_files, image_files, board_files = await svc.delete_campaign(db, campaign)
     await db.commit()
     for filename in npc_files:
         portraits.remove_portrait_file(_media_dir(request), filename)
     _remove_images(request, image_files)
+    for filename in board_files:
+        portraits.remove_board_image_file(_media_dir(request), filename)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

@@ -4,6 +4,7 @@ import { ApiVersionBanner } from './components/ApiVersionBanner'
 import { AuthProvider, useAuth } from './features/auth/AuthContext'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
+import { BoardPage } from './features/board/BoardPage'
 import { GuestSheetPage } from './features/guest/GuestSheetPage'
 import { LandingPage } from './features/landing/LandingPage'
 import { CampaignPage } from './features/campaigns/CampaignPage'
@@ -65,6 +66,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <GmScreenPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campaigns/:id/quadro"
+            element={
+              <ProtectedRoute>
+                <BoardPage />
               </ProtectedRoute>
             }
           />

@@ -19,5 +19,8 @@ if __name__ == "__main__":
         port=int(os.environ.get("PORT", "8080")),
         proxy_headers=True,
         forwarded_allow_ips="*",
+        # A conexão ao vivo do quadro só troca mensagens curtas: teto baixo e sem compressão.
+        ws_max_size=4096,
+        ws_per_message_deflate=False,
         log_level="info",
     )

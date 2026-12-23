@@ -29,6 +29,14 @@ import type {
   CampaignRollCreate,
   CampaignSummary,
 } from '../types/campaign'
+import type {
+  BoardItem,
+  BoardItemCreate,
+  BoardItemPatch,
+  BoardLink,
+  BoardPhotoCreate,
+  BoardSnapshot,
+} from '../types/board'
 import type { Presets } from '../types/presets'
 import type { AgeGroupId, SheetData } from '../types/sheet'
 
@@ -75,7 +83,7 @@ export interface PlannedSceneClueBody {
   image_id: number | null
 }
 
-export const EXPECTED_API = '1.28'
+export const EXPECTED_API = '1.29'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -458,6 +466,51 @@ export const api = {
     stopPlannedScene: (id: number, sceneId: number) =>
       request<SceneState>(`/api/campaigns/${id}/planned-scenes/${encodeURIComponent(sceneId)}/stop`, {
         method: 'POST',
+      }),
+  },
+
+  board: {
+    get: (id: number, since = 0) =>
+      request<BoardSnapshot>(`/api/campaigns/${id}/board?since=${encodeURIComponent(since)}`),
+    addItem: (id: number, body: BoardItemCreate) =>
+      request<{ rev: number; item: BoardItem }>(`/api/campaigns/${id}/board/items`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    addPhoto: (id: number, file: Blob, place: BoardPhotoCreate, filename = 'foto.jpg') => {
+      const form = new FormData()
+      form.append('file', file, filename)
+      form.append('x', String(place.x))
+      form.append('y', String(place.y))
+      form.append('w', String(place.w))
+      form.append('rotation', String(place.rotation))
+      return request<{ rev: number; item: BoardItem }>(`/api/campaigns/${id}/board/photos`, {
+        method: 'POST',
+        body: form,
+      })
+    },
+    updateItem: (id: number, itemId: number, body: BoardItemPatch) =>
+      request<{ rev: number; item: BoardItem }>(
+        `/api/campaigns/${id}/board/items/${encodeURIComponent(itemId)}`,
+        { method: 'PATCH', body: JSON.stringify(body) },
+      ),
+    removeItem: (id: number, itemId: number) =>
+      request<{ rev: number }>(`/api/campaigns/${id}/board/items/${encodeURIComponent(itemId)}`, {
+        method: 'DELETE',
+      }),
+    addLink: (id: number, body: { a_id: number; b_id: number; label?: string }) =>
+      request<{ rev: number; link: BoardLink }>(`/api/campaigns/${id}/board/links`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    updateLink: (id: number, linkId: number, label: string) =>
+      request<{ rev: number; link: BoardLink }>(
+        `/api/campaigns/${id}/board/links/${encodeURIComponent(linkId)}`,
+        { method: 'PATCH', body: JSON.stringify({ label }) },
+      ),
+    removeLink: (id: number, linkId: number) =>
+      request<{ rev: number }>(`/api/campaigns/${id}/board/links/${encodeURIComponent(linkId)}`, {
+        method: 'DELETE',
       }),
   },
 
