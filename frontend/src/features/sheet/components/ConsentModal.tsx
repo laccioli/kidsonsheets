@@ -66,7 +66,7 @@ export function ConsentModal({
     >
       <div className="w-full max-w-2xl max-h-[94dvh] sm:max-h-[90vh] flex flex-col kob-paper-sheet rounded-xl max-sm:rounded-b-none overflow-hidden kob-pop-in">
         {/* Cabeçalho noturno ilustrado */}
-        <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-[#17111F] flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-line flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <ConsentBlockIcon className="w-8 h-8 shrink-0" />
             <div>
@@ -93,23 +93,23 @@ export function ConsentModal({
 
         <div className="p-4 sm:p-5 overflow-y-auto space-y-6 min-h-0 flex-1">
           {/* Bloco principal: Intimidade (regra da seção 4.1) */}
-          <section className="rounded-xl bg-[#FAF5EC] border-2 border-[#17111F] p-4 shadow-[3px_3px_0_#17111F]">
+          <section className="rounded-xl bg-sheet border-2 border-line p-4 shadow-[3px_3px_0_#17111F]">
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-              <h3 className="font-display text-xl uppercase tracking-wide text-[#17111F]">
+              <h3 className="font-display text-xl uppercase tracking-wide text-ink">
                 Intimidade e Romance
               </h3>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#26153F] text-[#F2C230]">
                 Visível na campanha
               </span>
             </div>
-            <p className="text-[15px] text-[#4A3B5C] mb-3 leading-snug">
+            <p className="text-[15px] text-muted mb-3 leading-snug">
               Escolha no máximo uma opção por grupo; você pode trocar quando quiser. Os outros jogadores da campanha verão este resumo; se nada estiver marcado, aparecerá <strong>"{emptyLabel}"</strong>.
             </p>
 
             {noBand && (
               <p
                 data-testid="consent-need-age"
-                className="mb-3 rounded-lg border-2 border-[#C98A2C] bg-[#FDE8B8] px-3 py-2 text-[15px] font-semibold text-[#6B3E04] leading-snug"
+                className="mb-3 rounded-lg border-2 border-[#C98A2C] bg-honey px-3 py-2 text-[15px] font-semibold text-amber-deep leading-snug"
               >
                 Defina a idade ou a faixa do personagem para liberar mais opções. Por enquanto só Crush está disponível.
               </p>
@@ -119,10 +119,10 @@ export function ConsentModal({
               {rules.groups.map((group, gi) => (
                 <fieldset key={gi} className="min-w-0">
                   <legend className="mb-1.5 flex flex-wrap items-baseline gap-2">
-                    <span className="font-display text-lg uppercase tracking-wide text-[#17111F]">
+                    <span className="font-display text-lg uppercase tracking-wide text-ink">
                       {gi === 0 ? 'Cenas' : 'Romance'}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#5E4E70]">escolha uma</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-subtle">escolha uma</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {group.map((optId) => {
@@ -139,20 +139,20 @@ export function ConsentModal({
                           aria-disabled={reason ? 'true' : undefined}
                           title={reason ?? undefined}
                           onClick={() => toggleIntimacy(opt.id)}
-                          className={`min-h-[44px] inline-flex flex-col items-start justify-center gap-0 px-3.5 py-1.5 rounded-lg border-2 text-[15px] transition-[translate,box-shadow] focus-visible:outline-3 focus-visible:outline-[#6B3FA0] ${
+                          className={`min-h-[44px] inline-flex flex-col items-start justify-center gap-0 px-3.5 py-1.5 rounded-lg border-2 text-[15px] transition-[translate,box-shadow] focus-visible:outline-3 focus-visible:outline-grape ${
                             reason
-                              ? 'bg-[#EAE0CE]/70 text-[#6E5D80] border-[#B8A990] border-dashed cursor-not-allowed font-bold'
+                              ? 'bg-well/70 text-faint border-rule border-dashed cursor-not-allowed font-bold'
                               : active
-                                ? 'bg-[#E5348B] text-[#FFFDF7] border-[#17111F] shadow-[3px_3px_0_#17111F] font-extrabold cursor-pointer -translate-y-px kob-bump-soft'
-                                : 'bg-[#FFFDF7] text-[#17111F] border-[#9E8C72] hover:border-[#17111F] hover:bg-[#F3EADB] cursor-pointer font-bold'
+                                ? 'bg-[#E5348B] text-[#FFFDF7] border-line shadow-[3px_3px_0_#17111F] font-extrabold cursor-pointer -translate-y-px kob-bump-soft'
+                                : 'bg-card text-ink border-rule-deep hover:border-line hover:bg-paper cursor-pointer font-bold'
                           }`}
                         >
                           <span className="inline-flex items-center gap-2">
                             <span
                               className={`w-5 h-5 rounded-full flex items-center justify-center border ${
                                 active
-                                  ? 'bg-[#FFFDF7] text-[#E5348B] border-[#17111F]'
-                                  : 'bg-[#EAE0CE] border-[#7D6E8F]'
+                                  ? 'bg-card text-[#E5348B] border-line'
+                                  : 'bg-well border-[#7D6E8F]'
                               }`}
                               aria-hidden="true"
                             >
@@ -165,7 +165,7 @@ export function ConsentModal({
                             <span>{opt.label}</span>
                           </span>
                           {reason && (
-                            <span className="text-xs font-semibold text-[#6E5D80] pl-7">{reason}</span>
+                            <span className="text-xs font-semibold text-faint pl-7">{reason}</span>
                           )}
                         </button>
                       )
@@ -175,9 +175,9 @@ export function ConsentModal({
               ))}
             </div>
 
-            <div className="mt-3 pt-2.5 border-t border-dashed border-[#C7B9A1] text-sm text-[#17111F]">
-              <span className="font-bold text-[#4A3B5C]">Resumo atual na ficha: </span>
-              <strong className="text-[#B51766]">{summaryText}</strong>
+            <div className="mt-3 pt-2.5 border-t border-dashed border-rule text-sm text-ink">
+              <span className="font-bold text-muted">Resumo atual na ficha: </span>
+              <strong className="text-berry">{summaryText}</strong>
             </div>
           </section>
 
@@ -186,7 +186,7 @@ export function ConsentModal({
             <div>
               <label
                 htmlFor="consent-notes"
-                className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
+                className="block text-xs font-bold uppercase tracking-wider text-muted mb-1"
               >
                 Observações de segurança
               </label>
@@ -197,17 +197,17 @@ export function ConsentModal({
                 value={consent.notes}
                 onChange={(e) => onChange({ notes: e.target.value })}
                 placeholder="Combinados extras, fobias ou sinais de pausa..."
-                className="w-full rounded-lg border-2 border-[#C7B9A1] focus:border-[#6B3FA0] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus:outline-none resize-none"
+                className="w-full rounded-lg border-2 border-rule focus:border-[#6B3FA0] bg-card px-3 py-2 text-[15px] text-ink focus:outline-none resize-none"
               />
             </div>
           </div>
         </div>
 
-        <div className="shrink-0 px-4 sm:px-5 pt-3 bg-[#EAE0CE] border-t-2 border-[#17111F] flex justify-end kob-dialog-footer">
+        <div className="shrink-0 px-4 sm:px-5 pt-3 bg-well border-t-2 border-line flex justify-end kob-dialog-footer">
           <button
             type="button"
             onClick={onClose}
-            className="max-sm:w-full min-h-[48px] px-6 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+            className="max-sm:w-full min-h-[48px] px-6 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wider text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
           >
             Concluir
           </button>

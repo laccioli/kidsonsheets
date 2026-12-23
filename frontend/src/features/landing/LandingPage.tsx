@@ -1,3 +1,4 @@
+import { useLightOnly } from '../../lib/theme'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Play } from 'lucide-react'
 import { KidsOnSheetsLogo } from '../../components/KidsOnSheetsLogo'
@@ -11,7 +12,7 @@ import { RevealBlock } from './RevealBlock'
 import { handleSpotlightMove } from './spotlight'
 
 const PRIMARY_CTA_CLASS =
-  'min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F] font-display text-xl uppercase tracking-wider px-5 py-2 shadow-[3px_3px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]'
+  'min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] text-ink font-display text-xl uppercase tracking-wider px-5 py-2 shadow-[3px_3px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]'
 
 const SECONDARY_CTA_CLASS =
   'min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#FFFDF7]/35 bg-[#26153F]/85 hover:bg-[#351D57] hover:border-[#FFFDF7]/60 text-[#FFFDF7] font-display text-xl uppercase tracking-wider px-5 py-2 shadow-[3px_3px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#F2C230]'
@@ -26,7 +27,7 @@ function MarqueeGroup() {
     <div className="flex shrink-0 items-center">
       {[...MARQUEE_WORDS, ...MARQUEE_WORDS].map((word, index) => (
         <span key={index} className="flex shrink-0 items-center">
-          <span className="whitespace-nowrap px-5 font-display text-2xl uppercase leading-none tracking-wider text-[#17111F] sm:px-7 sm:text-3xl">
+          <span className="whitespace-nowrap px-5 font-display text-2xl uppercase leading-none tracking-wider text-ink sm:px-7 sm:text-3xl">
             {word}
           </span>
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#17111F] sm:h-3 sm:w-3" />
@@ -56,6 +57,7 @@ const TABLE_STEPS = [
  * com as telas do site, as peças para mexer, as mesas e os caminhos de entrada e de convidado.
  */
 export function LandingPage() {
+  useLightOnly()
   usePageTitle()
 
   return (
@@ -84,7 +86,7 @@ export function LandingPage() {
           <Link
             to="/convidado"
             data-testid="landing-guest"
-            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border-2 border-[#17111F] bg-[#F2C230] px-3 text-[13px] font-extrabold text-[#17111F] hover:bg-[#F7CF52] focus-visible:outline-2 focus-visible:outline-[#E5348B] sm:px-4 sm:text-[15px]"
+            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border-2 border-line bg-[#F2C230] px-3 text-[13px] font-extrabold text-ink hover:bg-[#F7CF52] focus-visible:outline-2 focus-visible:outline-[#E5348B] sm:px-4 sm:text-[15px]"
           >
             Testar a ficha
           </Link>
@@ -134,7 +136,7 @@ export function LandingPage() {
 
           {/* Faixa em movimento, de ponta a ponta */}
           <div aria-hidden="true" className="kob-marquee-wrap mt-14 py-3 sm:mt-16 lg:pb-9">
-            <div className="kob-marquee-band border-y-[3px] border-[#17111F] bg-[#F2C230] py-2.5 shadow-[0_10px_30px_-8px_rgba(6,2,16,0.7)] sm:py-3">
+            <div className="kob-marquee-band border-y-[3px] border-line bg-[#F2C230] py-2.5 shadow-[0_10px_30px_-8px_rgba(6,2,16,0.7)] sm:py-3">
               <div className="kob-marquee-track">
                 <MarqueeGroup />
                 <MarqueeGroup />
@@ -174,7 +176,7 @@ export function LandingPage() {
                     >
                       <span
                         aria-hidden="true"
-                        className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#17111F] bg-[#F2C230] font-display text-3xl leading-none text-[#17111F] shadow-[3px_3px_0_#11081F]"
+                        className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-line bg-[#F2C230] font-display text-3xl leading-none text-ink shadow-[3px_3px_0_#11081F]"
                       >
                         {index + 1}
                       </span>

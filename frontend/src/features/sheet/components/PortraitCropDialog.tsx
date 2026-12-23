@@ -423,7 +423,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
             data-testid="portrait-crop-cancel"
             disabled={saving}
             onClick={onCancel}
-            className="min-h-[42px] px-4 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#FFFDF7] disabled:opacity-50 text-[15px] font-bold text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[42px] px-4 py-1.5 rounded-lg border-2 border-line bg-sheet hover:bg-card disabled:opacity-50 text-[15px] font-bold text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             Cancelar
           </button>
@@ -433,7 +433,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
               data-testid="portrait-crop-save"
               disabled={saving || !loaded.url}
               onClick={() => void handleConfirm()}
-              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-50 font-display text-lg uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-1.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-50 font-display text-lg uppercase tracking-wider text-ink shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               <span>{saving ? 'Enviando...' : 'Usar foto'}</span>
@@ -446,9 +446,9 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
         {loaded.error ? (
           <div
             role="alert"
-            className="w-full flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3.5 py-3 text-[15px] font-semibold text-[#7A181D]"
+            className="w-full flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-blush px-3.5 py-3 text-[15px] font-semibold text-cherry-ink"
           >
-            <AlertCircle className="w-5 h-5 mt-0.5 shrink-0 text-[#B8282E]" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 mt-0.5 shrink-0 text-cherry" aria-hidden="true" />
             <span>{loaded.error}</span>
           </div>
         ) : (
@@ -506,7 +506,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
                 title="Diminuir zoom"
                 disabled={!loaded.url || saving || view.zoom <= MIN_CROP_ZOOM}
                 onClick={() => stepZoomByDelta(-0.2)}
-                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-40 text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-40 text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -537,7 +537,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
                 title="Aumentar zoom"
                 disabled={!loaded.url || saving || view.zoom >= MAX_CROP_ZOOM}
                 onClick={() => stepZoomByDelta(0.2)}
-                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-40 text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-40 text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -549,7 +549,7 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
                 title="Girar 90°"
                 disabled={!loaded.url || saving}
                 onClick={handleRotate}
-                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-40 text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-40 text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 <RotateCw className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -561,14 +561,14 @@ export function PortraitCropDialog({ file, onCancel, onConfirm }: PortraitCropDi
                 title="Recomeçar"
                 disabled={!loaded.url || saving}
                 onClick={handleReset}
-                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-40 text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="h-[34px] w-[34px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-40 text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 <RefreshCcw className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {saveErr && (
-              <p role="alert" className="text-xs font-bold text-[#B8282E] text-center">
+              <p role="alert" className="text-xs font-bold text-cherry text-center">
                 {saveErr}
               </p>
             )}

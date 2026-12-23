@@ -62,9 +62,9 @@ interface GmDatePickerProps {
 }
 
 const ARROW =
-  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-line bg-card hover:bg-paper text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 const TRIGGER =
-  'min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-2.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F3EADB] text-sm font-bold text-[#17111F] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-2.5 rounded-lg border-2 border-line bg-card hover:bg-paper text-sm font-bold text-ink whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 
 /** Botão de data com calendário próprio, aberto logo abaixo dele (opcional). */
 export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
@@ -132,7 +132,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
     <div ref={wrapRef} className="relative max-[44rem]:w-full">
       {value ? (
         <div className="flex flex-col gap-0.5">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]">Data</span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">Data</span>
           <button
             type="button"
             data-testid="gm-clock-date"
@@ -141,7 +141,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
             onClick={() => (open ? setOpen(false) : openCalendar())}
             className={TRIGGER}
           >
-            <CalendarDays className="w-4 h-4 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
+            <CalendarDays className="w-4 h-4 shrink-0 text-grape" aria-hidden="true" />
             {formatDate(value)}
           </button>
         </div>
@@ -154,7 +154,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
           onClick={() => (open ? setOpen(false) : openCalendar())}
           className={TRIGGER}
         >
-          <CalendarDays className="w-4 h-4 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
+          <CalendarDays className="w-4 h-4 shrink-0 text-grape" aria-hidden="true" />
           Adicionar data
         </button>
       )}
@@ -164,7 +164,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
           data-testid="gm-datepicker"
           role="dialog"
           aria-label="Escolher data"
-          className="absolute left-0 top-full z-30 mt-1.5 w-[20rem] max-[44rem]:w-full max-w-full rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] p-3 shadow-[2px_2px_0_#17111F]"
+          className="absolute left-0 top-full z-30 mt-1.5 w-[20rem] max-[44rem]:w-full max-w-full rounded-xl border-2 border-line bg-card p-3 shadow-[2px_2px_0_#17111F]"
         >
           <div className="flex items-center gap-1.5">
             <button type="button" aria-label="Mês anterior" onClick={() => step(-1)} className={ARROW}>
@@ -188,7 +188,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
                   commitYear()
                 }
               }}
-              className="w-[4.25rem] min-h-[32px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] text-center text-[15px] max-[70rem]:text-[16px] font-bold focus:outline-none focus:border-[#6B3FA0]"
+              className="w-[4.25rem] min-h-[32px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card text-center text-[15px] max-[70rem]:text-[16px] font-bold focus:outline-none focus:border-[#6B3FA0]"
             />
             <button type="button" aria-label="Próximo mês" onClick={() => step(1)} className={ARROW}>
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
 
           <div className="mt-2 grid grid-cols-7 gap-1" role="grid" aria-label={`${MONTHS[view.m]} de ${view.y}`}>
             {WEEK_HEAD.map((w, i) => (
-              <span key={i} aria-hidden="true" className="text-center text-[11px] font-bold text-[#5E4E70]">
+              <span key={i} aria-hidden="true" className="text-center text-[11px] font-bold text-subtle">
                 {w}
               </span>
             ))}
@@ -215,11 +215,11 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
                     onPick(toIso({ y: view.y, m: view.m, d: day }), WEEKDAYS[weekdayOf(view.y, view.m, day)])
                     setOpen(false)
                   }}
-                  className={`h-9 max-[70rem]:h-11 rounded-lg text-sm font-bold text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+                  className={`h-9 max-[70rem]:h-11 rounded-lg text-sm font-bold text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
                     isPicked
-                      ? 'bg-[#F2C230] border-2 border-[#17111F]'
-                      : `border-2 border-transparent hover:bg-[#F3EADB] ${
-                          isToday ? 'ring-1 ring-[#6B3FA0] ring-inset' : ''
+                      ? 'bg-[#F2C230] border-2 border-line'
+                      : `border-2 border-transparent hover:bg-paper ${
+                          isToday ? 'ring-1 ring-grape ring-inset' : ''
                         }`
                   }`}
                 >
@@ -238,7 +238,7 @@ export function GmDatePicker({ value, onPick, onClear }: GmDatePickerProps) {
                   onClear()
                   setOpen(false)
                 }}
-                className="min-h-[36px] max-[70rem]:min-h-[44px] px-3 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F3EADB] text-sm font-bold text-[#8E2A2A] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="min-h-[36px] max-[70rem]:min-h-[44px] px-3 rounded-lg border-2 border-line bg-card hover:bg-paper text-sm font-bold text-cherry-deep cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 Tirar data
               </button>

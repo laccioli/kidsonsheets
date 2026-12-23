@@ -69,9 +69,9 @@ export function DiePickerPopover({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-xl max-sm:rounded-b-none max-sm:border-b-0 bg-[#F3EADB] text-[#17111F] border-[3px] border-[#17111F] shadow-[6px_6px_0_#17111F] kob-pop-in"
+        className="w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-xl max-sm:rounded-b-none max-sm:border-b-0 bg-paper text-ink border-[3px] border-line shadow-[6px_6px_0_#17111F] kob-pop-in"
       >
-        <div className="sticky top-0 z-10 px-4 py-3 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-[#17111F] flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-10 px-4 py-3 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-line flex items-center justify-between gap-3">
           <div>
             <span className="font-brush text-sm text-[#F2C230] block leading-none">
               Escolher dado
@@ -92,7 +92,7 @@ export function DiePickerPopover({
 
         <div className="p-4 pb-5">
           {hint && (
-            <p data-testid="die-picker-hint" className="mb-3 text-[15px] leading-snug text-[#322640]">
+            <p data-testid="die-picker-hint" className="mb-3 text-[15px] leading-snug text-ink-soft">
               <strong>{ATTRIBUTE_LABELS[attributeId]}:</strong> {hint}
             </p>
           )}
@@ -113,30 +113,30 @@ export function DiePickerPopover({
                   style={{ animationDelay: `${di * 45}ms` }}
                   className={`kob-slide-up relative rounded-lg p-2.5 flex flex-col items-center gap-1 border-2 transition-transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                     selected
-                      ? 'bg-[#FFFDF7] border-[#E5348B] shadow-[3px_3px_0_#E5348B]'
+                      ? 'bg-card border-[#E5348B] shadow-[3px_3px_0_#E5348B]'
                       : usedElsewhere
-                        ? 'bg-[#EAE0CE]/85 border-[#9E8C72] hover:border-[#17111F]'
-                        : 'bg-[#FAF5EC] border-[#17111F] shadow-[2px_2px_0_#17111F]'
+                        ? 'bg-well/85 border-rule-deep hover:border-line'
+                        : 'bg-sheet border-line shadow-[2px_2px_0_#17111F]'
                   }`}
                 >
                   <PolyhedralDie die={d} className="w-16 h-16" />
-                  <span className="font-display text-lg uppercase tracking-wider text-[#17111F] leading-none">
+                  <span className="font-display text-lg uppercase tracking-wider text-ink leading-none">
                     {d}
                   </span>
                   {usedElsewhere ? (
-                    <span className="text-xs font-semibold text-[#8A4F08] bg-[#FDE8B8] border border-[#C98A2C] rounded px-1.5 py-0.5 leading-tight">
+                    <span className="text-xs font-semibold text-amber-ink bg-honey border border-[#C98A2C] rounded px-1.5 py-0.5 leading-tight">
                       Em {usedElsewhere.join(', ')}
                     </span>
                   ) : (
-                    <span className="text-xs font-medium text-[#166960]">Disponível</span>
+                    <span className="text-xs font-medium text-teal">Disponível</span>
                   )}
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-3 pt-3 border-t-2 border-dashed border-[#C7B9A1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 kob-safe-bottom">
-            <span className="text-xs text-[#4A3B5C]">
+          <div className="mt-3 pt-3 border-t-2 border-dashed border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3 kob-safe-bottom">
+            <span className="text-xs text-muted">
               Dados já usados continuam escolhíveis (geram aviso âmbar discreto).
             </span>
             <button
@@ -147,7 +147,7 @@ export function DiePickerPopover({
                 onSelect(null)
                 onClose()
               }}
-              className="min-h-[48px] px-4 py-2 rounded-lg border-2 border-[#17111F] bg-[#EAE0CE] hover:bg-[#DDD0B8] text-[15px] font-bold text-[#17111F] shrink-0 cursor-pointer"
+              className="min-h-[48px] px-4 py-2 rounded-lg border-2 border-line bg-well hover:bg-well-deep text-[15px] font-bold text-ink shrink-0 cursor-pointer"
             >
               Sem dado
             </button>

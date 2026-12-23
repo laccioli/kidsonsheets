@@ -310,15 +310,15 @@ function GmScreenView({
             className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
             aria-hidden="true"
           />
-          <h1 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
+          <h1 className="font-display text-3xl uppercase tracking-wide text-ink">
             Mesa não encontrada
           </h1>
-          <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
+          <p className="mt-2 text-[15px] text-muted leading-relaxed">
             Ela não existe mais ou você não faz parte dela.
           </p>
           <Link
             to="/campaigns"
-            className="mt-6 min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="mt-6 min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-ink shadow-[3px_3px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             Voltar às mesas
           </Link>
@@ -385,7 +385,7 @@ function GmScreenView({
       <div
         role="tablist"
         aria-label="Submenus do escudo do mestre"
-        className="mb-4 self-start max-[44rem]:self-stretch inline-flex max-[44rem]:flex flex-wrap max-[44rem]:flex-nowrap rounded-xl bg-[#26153F] border-[2.5px] border-[#17111F] shadow-[3px_3px_0_#11081F] overflow-hidden max-[44rem]:overflow-x-auto max-[44rem]:[scrollbar-width:none] max-[44rem]:[&::-webkit-scrollbar]:hidden max-w-full"
+        className="mb-4 self-start max-[44rem]:self-stretch inline-flex max-[44rem]:flex flex-wrap max-[44rem]:flex-nowrap rounded-xl bg-[#26153F] border-[2.5px] border-line shadow-[3px_3px_0_#11081F] overflow-hidden max-[44rem]:overflow-x-auto max-[44rem]:[scrollbar-width:none] max-[44rem]:[&::-webkit-scrollbar]:hidden max-w-full"
       >
         {GM_SUBMENUS.map((tab) => {
           const active = activeTab === tab.id
@@ -400,9 +400,9 @@ function GmScreenView({
               aria-selected={active}
               aria-controls={`gm-panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[48px] px-5 max-[44rem]:px-2.5 max-[44rem]:flex-1 max-[44rem]:shrink-0 py-2 flex items-center justify-center gap-2 max-[44rem]:gap-1.5 border-r last:border-r-0 border-[#17111F] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F2C230] ${
+              className={`min-h-[48px] px-5 max-[44rem]:px-2.5 max-[44rem]:flex-1 max-[44rem]:shrink-0 py-2 flex items-center justify-center gap-2 max-[44rem]:gap-1.5 border-r last:border-r-0 border-line transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F2C230] ${
                 active
-                  ? 'bg-[#F3EADB] text-[#17111F] shadow-[inset_0_4px_0_#E5348B]'
+                  ? 'bg-paper text-ink shadow-[inset_0_4px_0_#E5348B]'
                   : 'text-[#E4D6F8] hover:bg-[#372059] hover:text-[#FFFDF7]'
               }`}
             >

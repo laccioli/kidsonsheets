@@ -5,9 +5,9 @@ import { api, ApiError } from '../lib/api'
 import { MenuDialog } from '../features/sheet/components/MenuDialog'
 
 const BTN_LIGHT =
-  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_GOLD =
-  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 
 /** Relato de bug: texto livre; a tela em que o botão foi usado vai junto. */
 export function BugDialog({ onClose }: { onClose: () => void }) {
@@ -76,12 +76,12 @@ export function BugDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="p-4 flex flex-col gap-3">
         {sent ? (
-          <p data-testid="bug-sent" role="status" className="m-0 text-[15px] font-semibold text-[#17111F]">
+          <p data-testid="bug-sent" role="status" className="m-0 text-[15px] font-semibold text-ink">
             Recebido. Obrigado por avisar!
           </p>
         ) : (
           <>
-            <label htmlFor="bug-text" className="block text-sm font-bold text-[#4A3B5C]">
+            <label htmlFor="bug-text" className="block text-sm font-bold text-muted">
               O que você fez, o que esperava e o que aconteceu?
             </label>
             <textarea
@@ -92,10 +92,10 @@ export function BugDialog({ onClose }: { onClose: () => void }) {
               maxLength={2000}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="w-full resize-y rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+              className="w-full resize-y rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
             />
             {error && (
-              <p data-testid="bug-error" role="alert" className="m-0 text-sm font-semibold text-[#B8282E]">
+              <p data-testid="bug-error" role="alert" className="m-0 text-sm font-semibold text-cherry">
                 {error}
               </p>
             )}

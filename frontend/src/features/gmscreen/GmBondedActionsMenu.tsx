@@ -39,13 +39,13 @@ export function GmBondedActionsMenu({ onClose }: GmBondedActionsMenuProps) {
       widthClass="max-w-4xl"
     >
       <div className="p-4 space-y-3">
-        <p className="text-[13px] leading-snug text-[#5E4E70]">
+        <p className="text-[13px] leading-snug text-subtle">
           FA = Ficha de Adversidade (os tokens)
         </p>
         <label className="relative block">
           <span className="sr-only">Buscar ação conjunta</span>
           <Search
-            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B3FA0]"
+            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-grape"
             aria-hidden="true"
           />
           <input
@@ -55,12 +55,12 @@ export function GmBondedActionsMenu({ onClose }: GmBondedActionsMenuProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome ou texto..."
-            className="w-full min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-9 pr-3 text-[15px] max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]"
+            className="w-full min-h-[44px] rounded-lg border-2 border-line bg-card pl-9 pr-3 text-[15px] max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]"
           />
         </label>
 
         {filtered.length === 0 ? (
-          <p className="text-[15px] text-[#5E4E70] italic py-4 text-center">
+          <p className="text-[15px] text-subtle italic py-4 text-center">
             Nenhuma ação conjunta com esse nome.
           </p>
         ) : (
@@ -73,19 +73,19 @@ export function GmBondedActionsMenu({ onClose }: GmBondedActionsMenuProps) {
                 data-testid="gm-bonded-item"
                 data-id={action.id}
                 style={{ order: i }}
-                className="list-none rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2"
+                className="list-none rounded-lg border-2 border-line bg-card px-3 py-2"
               >
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h3 className="m-0 font-display text-lg uppercase tracking-wide text-[#17111F] leading-tight">
+                  <h3 className="m-0 font-display text-lg uppercase tracking-wide text-ink leading-tight">
                     {action.name}
                   </h3>
                   {action.attribute && (
-                    <span className="rounded-full border border-[#17111F] bg-[#F2C230] px-2 py-0.5 text-xs font-bold leading-none whitespace-nowrap">
+                    <span className="rounded-full border border-line bg-[#F2C230] px-2 py-0.5 text-xs font-bold leading-none whitespace-nowrap">
                       {ATTRIBUTE_LABELS[action.attribute]} +3
                     </span>
                   )}
                 </div>
-                <p className="mt-1 mb-0 text-sm leading-snug text-[#17111F]">{action.text}</p>
+                <p className="mt-1 mb-0 text-sm leading-snug text-ink">{action.text}</p>
               </li>
                 ))}
               </ul>

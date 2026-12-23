@@ -26,7 +26,7 @@ export function ScenePinButton({ testId, inScene, onPin, onUnpin, className }: S
       aria-label={label}
       title={label}
       onClick={() => (inScene ? onUnpin() : onPin())}
-      className={`${className} ${inScene ? '!text-[#0F4D46]' : ''}`}
+      className={`${className} ${inScene ? '!text-pine' : ''}`}
     >
       <Pin className="w-4 h-4" fill={inScene ? 'currentColor' : 'none'} aria-hidden="true" />
     </button>
@@ -65,8 +65,8 @@ export function ConfirmDeleteButton({ label, disabled, onConfirm }: ConfirmDelet
       onBlur={() => setArmed(false)}
       className={`shrink-0 inline-flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] disabled:opacity-40 disabled:cursor-not-allowed ${
         armed
-          ? 'min-h-[28px] max-[70rem]:min-h-[44px] px-2.5 max-[70rem]:px-3 whitespace-nowrap text-sm font-bold border-2 border-[#17111F] bg-[#EF5B5B] text-[#17111F]'
-          : 'h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 text-[#8E2A2A] hover:bg-[#FBE3E1]'
+          ? 'min-h-[28px] max-[70rem]:min-h-[44px] px-2.5 max-[70rem]:px-3 whitespace-nowrap text-sm font-bold border-2 border-line bg-[#EF5B5B] text-ink'
+          : 'h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 text-cherry-deep hover:bg-blush'
       }`}
     >
       {armed ? 'Excluir?' : <Trash2 className="w-4 h-4" aria-hidden="true" />}
@@ -96,7 +96,7 @@ const STATUS_LONG: Record<HookStatus, string> = {
   debunked: 'Desmentido',
 }
 const STATUS_STYLE: Record<HookStatus, string> = {
-  open: 'bg-[#FFFDF7]',
+  open: 'bg-card',
   heard: 'bg-[#3FB5A8]',
   debunked: 'bg-[#EF5B5B]',
 }
@@ -194,10 +194,10 @@ export function GmHooksTable({
     <section
       data-testid="gm-hooks"
       aria-labelledby="gm-hooks-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
       <div className="flex items-center justify-between gap-2">
-        <GmSceneTitle id="gm-hooks-h" icon={<MessageCircle aria-hidden="true" />} seal="text-[#B51766]">
+        <GmSceneTitle id="gm-hooks-h" icon={<MessageCircle aria-hidden="true" />} seal="text-berry">
           Rumores, boatos e ganchos
         </GmSceneTitle>
         <div className="flex items-center gap-2 shrink-0">
@@ -206,7 +206,7 @@ export function GmHooksTable({
           data-testid="gm-hook-draw"
           disabled={!(hooks ?? []).some((h) => h.status === 'open')}
           onClick={draw}
-          className="min-h-[36px] max-[70rem]:min-h-[44px] shrink-0 inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+          className="min-h-[36px] max-[70rem]:min-h-[44px] shrink-0 inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
         >
           <Dices className="w-4 h-4" aria-hidden="true" />
           Sortear
@@ -232,14 +232,14 @@ export function GmHooksTable({
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Novo rumor, boato ou gancho"
-              className="w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 text-sm max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]"
+              className="w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card px-3 text-sm max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]"
             />
           </label>
           <button
             type="submit"
             data-testid="gm-hook-add"
             disabled={adding || !text.trim()}
-            className="min-h-[36px] max-[70rem]:min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 text-sm font-bold text-[#17111F] whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[36px] max-[70rem]:min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] px-3 text-sm font-bold text-ink whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Adicionar</span>
@@ -248,7 +248,7 @@ export function GmHooksTable({
       )}
 
       {error && (
-        <p role="alert" className="mt-2 mb-0 text-sm font-medium text-[#B8282E]">
+        <p role="alert" className="mt-2 mb-0 text-sm font-medium text-cherry">
           {error}
         </p>
       )}
@@ -256,7 +256,7 @@ export function GmHooksTable({
       <div ref={listRef} className={`mt-3 max-h-72 max-[44rem]:max-h-none min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0 overflow-y-auto max-[44rem]:overflow-visible pr-1 max-[44rem]:pr-0 ${expanded ? EXPANDED_LIST : ''}`}>
         {hooks === null ? (
           loadError ? (
-            <p role="alert" className="m-0 text-sm font-medium text-[#B8282E]">
+            <p role="alert" className="m-0 text-sm font-medium text-cherry">
               {loadError}{' '}
               <button
                 type="button"
@@ -267,10 +267,10 @@ export function GmHooksTable({
               </button>
             </p>
           ) : (
-            <p className="m-0 text-sm text-[#4A3B5C]">Carregando...</p>
+            <p className="m-0 text-sm text-muted">Carregando...</p>
           )
         ) : hooks.length === 0 ? (
-          <p className="m-0 font-brush text-xl leading-tight text-[#5E4E70]">Nenhum rumor anotado ainda.</p>
+          <p className="m-0 font-brush text-xl leading-tight text-subtle">Nenhum rumor anotado ainda.</p>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col">
             {hooks.map((hook) => (
@@ -279,11 +279,11 @@ export function GmHooksTable({
                 data-testid="gm-hook-item"
                 data-id={hook.id}
                 data-used={hook.used}
-                className={`flex items-start gap-2 rounded py-1.5 max-[70rem]:py-2 max-[70rem]:min-h-[44px] border-t border-dashed border-[#C7B9A1] first:border-t-0 ${
+                className={`flex items-start gap-2 rounded py-1.5 max-[70rem]:py-2 max-[70rem]:min-h-[44px] border-t border-dashed border-rule first:border-t-0 ${
                   highlightId === hook.id
-                    ? 'outline-2 outline-[#E5348B] bg-[#FBE3EF]'
+                    ? 'outline-2 outline-[#E5348B] bg-petal'
                     : hook.status !== 'open'
-                      ? 'bg-[#F3EADB]/70'
+                      ? 'bg-paper/70'
                       : ''
                 }`}
               >
@@ -294,13 +294,13 @@ export function GmHooksTable({
                   title="Clique para mudar"
                   disabled={archived}
                   onClick={() => void cycle(hook)}
-                  className={`shrink-0 whitespace-nowrap min-h-[24px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-[#17111F] text-[11px] font-bold text-[#17111F] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#E5348B] ${STATUS_STYLE[hook.status]}`}
+                  className={`shrink-0 whitespace-nowrap min-h-[24px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-line text-[11px] font-bold text-ink cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#E5348B] ${STATUS_STYLE[hook.status]}`}
                 >
                   {STATUS_SHORT[hook.status]}
                 </button>
                 <p
                   className={`m-0 flex-1 min-w-0 text-sm leading-snug break-words ${
-                    hook.status !== 'open' ? 'line-through text-[#8A7B99]' : ''
+                    hook.status !== 'open' ? 'line-through text-fainter' : ''
                   }`}
                 >
                   {hook.text}
@@ -317,7 +317,7 @@ export function GmHooksTable({
                       setError(null)
                       void unpinFromScene(campaignId, sceneCards, 'hook', hook.id, setSceneCards).catch(fail)
                     }}
-                    className="shrink-0 h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded-full cursor-pointer text-[#6B3FA0] hover:bg-[#F3EADB] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                    className="shrink-0 h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded-full cursor-pointer text-grape hover:bg-paper focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                   />
                 )}
                 {!archived && (

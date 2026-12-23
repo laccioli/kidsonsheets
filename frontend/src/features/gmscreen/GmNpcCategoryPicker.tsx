@@ -12,8 +12,8 @@ interface GmNpcCategoryPickerProps {
 
 const CHIP =
   'min-h-[28px] max-[70rem]:min-h-[44px] max-w-full truncate inline-flex items-center whitespace-nowrap px-2.5 max-[70rem]:px-3 rounded-full border-2 text-xs font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]'
-const ON = 'bg-[#F2C230] border-[#17111F] text-[#17111F]'
-const OFF = 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
+const ON = 'bg-[#F2C230] border-line text-ink'
+const OFF = 'bg-card border-line/40 text-muted hover:border-line'
 
 /** Seletor de categoria: pílulas prontas e o `+` que dá lugar a um campo para escrever outra. */
 export function GmNpcCategoryPicker({ categories, value, onChange, idPrefix }: GmNpcCategoryPickerProps) {
@@ -41,7 +41,7 @@ export function GmNpcCategoryPicker({ categories, value, onChange, idPrefix }: G
     >
       <span
         id={`${idPrefix}-label`}
-        className="max-[44rem]:basis-full text-xs font-bold uppercase tracking-wide text-[#5E4E70] mr-1"
+        className="max-[44rem]:basis-full text-xs font-bold uppercase tracking-wide text-subtle mr-1"
       >
         Categoria
       </span>
@@ -93,7 +93,7 @@ export function GmNpcCategoryPicker({ categories, value, onChange, idPrefix }: G
             }
           }}
           placeholder="Comerciantes, vizinhos..."
-          className="kob-ink-field min-w-0 w-40 max-[70rem]:flex-1 max-[70rem]:w-auto max-[70rem]:min-h-[44px] px-1.5 py-0.5 text-sm max-[70rem]:text-[16px] text-[#322640]"
+          className="kob-ink-field min-w-0 w-40 max-[70rem]:flex-1 max-[70rem]:w-auto max-[70rem]:min-h-[44px] px-1.5 py-0.5 text-sm max-[70rem]:text-[16px] text-ink-soft"
         />
       ) : (
         <button

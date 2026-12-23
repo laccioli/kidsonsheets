@@ -53,7 +53,7 @@ export function ApiVersionBanner() {
       ref={ref}
       role="alert"
       data-testid="api-outdated"
-      className="relative z-[60] w-full bg-[#F2C230] text-[#17111F] border-b-[3px] border-[#17111F] px-4 py-2 flex items-start gap-2.5 text-[15px] font-bold leading-snug print:hidden"
+      className="relative z-[60] w-full bg-[#F2C230] text-ink border-b-[3px] border-line px-4 py-2 flex items-start gap-2.5 text-[15px] font-bold leading-snug print:hidden"
     >
       <TriangleAlert className="w-5 h-5 mt-0.5 shrink-0" aria-hidden="true" />
       <span>

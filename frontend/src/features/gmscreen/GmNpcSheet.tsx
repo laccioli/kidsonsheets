@@ -41,10 +41,10 @@ const ATTRIBUTE_SHORT: Record<AttributeId, string> = {
 }
 
 
-const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
-const INK = 'kob-ink-field min-w-0 px-1.5 py-0.5 text-[#17111F]'
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
+const INK = 'kob-ink-field min-w-0 px-1.5 py-0.5 text-ink'
 const AGE_STEP =
-  'h-[22px] w-[22px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded border-[1.5px] border-[#17111F] bg-[#EAE0CE] hover:bg-[#F2C230] text-[#17111F] cursor-pointer disabled:opacity-35 disabled:cursor-default disabled:hover:bg-[#EAE0CE] focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-[22px] w-[22px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded border-[1.5px] border-line bg-well hover:bg-[#F2C230] text-ink cursor-pointer disabled:opacity-35 disabled:cursor-default disabled:hover:bg-well focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 const MAX_AGE = 120
 
 function formatBonus(n: number): string {
@@ -64,12 +64,12 @@ function Avatar({ url, name, size }: { url: string | null; name: string; size: s
     <img
       src={url}
       alt=""
-      className={`${size} shrink-0 rounded-full object-cover border-2 border-[#17111F] bg-[#26153F]`}
+      className={`${size} shrink-0 rounded-full object-cover border-2 border-line bg-[#26153F]`}
     />
   ) : (
     <span
       aria-hidden="true"
-      className={`${size} shrink-0 rounded-full border-2 border-[#17111F] bg-[#EAE0CE] text-[#6B3FA0] inline-flex items-center justify-center font-display uppercase leading-none`}
+      className={`${size} shrink-0 rounded-full border-2 border-line bg-well text-grape inline-flex items-center justify-center font-display uppercase leading-none`}
     >
       {name.trim().charAt(0) || <UserRound className="w-1/2 h-1/2" />}
     </span>
@@ -321,7 +321,7 @@ export function GmNpcCard({
       data-testid="gm-npc-item"
       data-id={npc.id}
       data-open={open}
-      className="rounded-lg border border-[#17111F]/70 bg-[#FFFDF7] p-2.5 min-w-0"
+      className="rounded-lg border border-line/70 bg-card p-2.5 min-w-0"
     >
       <div
         className={`flex items-center gap-2 cursor-pointer ${canEdit ? 'max-[70rem]:flex-wrap' : ''}`}
@@ -348,7 +348,7 @@ export function GmNpcCard({
                 {npc.name}
               </h4>
               {subtitle && (
-                <p className="m-0 text-xs text-[#4A3B5C] leading-snug break-words">{subtitle}</p>
+                <p className="m-0 text-xs text-muted leading-snug break-words">{subtitle}</p>
               )}
             </>
           )}
@@ -366,7 +366,7 @@ export function GmNpcCard({
                 onUnpin={() =>
                   void unpinFromScene(campaignId, sceneCards, 'npc', npc.id, setSceneCards).catch(fail)
                 }
-                className={`${iconBtn} text-[#6B3FA0] hover:bg-[#F3EADB]`}
+                className={`${iconBtn} text-grape hover:bg-paper`}
               />
               <button
                 type="button"
@@ -385,8 +385,8 @@ export function GmNpcCard({
                 }}
                 className={`${iconBtn} ${
                   editing
-                    ? 'border-2 border-[#17111F] bg-[#F2C230] text-[#17111F]'
-                    : 'text-[#6B3FA0] hover:bg-[#F3EADB]'
+                    ? 'border-2 border-line bg-[#F2C230] text-ink'
+                    : 'text-grape hover:bg-paper'
                 }`}
               >
                 {editing ? (
@@ -405,7 +405,7 @@ export function GmNpcCard({
             aria-controls={bodyId}
             aria-label={open ? `Recolher ${npc.name}` : `Abrir ficha de ${npc.name}`}
             onClick={() => setOpen((v) => !v)}
-            className={`${iconBtn} text-[#6B3FA0] hover:bg-[#F3EADB]`}
+            className={`${iconBtn} text-grape hover:bg-paper`}
           >
             <ChevronDown
               className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -416,7 +416,7 @@ export function GmNpcCard({
       </div>
 
       {open && (
-        <div id={bodyId} className="mt-2.5 pt-2.5 border-t border-dashed border-[#C7B9A1] flex flex-col gap-3">
+        <div id={bodyId} className="mt-2.5 pt-2.5 border-t border-dashed border-rule flex flex-col gap-3">
           <div className="flex max-[70rem]:flex-col items-start max-[70rem]:items-stretch gap-3">
             <div className="shrink-0 w-24 max-[70rem]:self-start flex flex-col items-center">
               <div className="relative">
@@ -437,7 +437,7 @@ export function GmNpcCard({
                   disabled={archived || uploading}
                   onClick={() => fileRef.current?.click()}
                   aria-label={`Trocar a foto de ${npc.name}`}
-                  className="relative h-24 w-24 bg-[#FFFDF7] p-1 border-2 border-[#17111F] shadow-[2px_2px_0_#17111F] flex items-center justify-center overflow-hidden cursor-pointer disabled:cursor-default focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                  className="relative h-24 w-24 bg-card p-1 border-2 border-line shadow-[2px_2px_0_#17111F] flex items-center justify-center overflow-hidden cursor-pointer disabled:cursor-default focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                 >
                   {npc.portrait_url ? (
                     <img
@@ -446,8 +446,8 @@ export function GmNpcCard({
                       className="w-full h-full object-cover bg-[#26153F]"
                     />
                   ) : (
-                    <span className="w-full h-full bg-[#EAE0CE] flex flex-col items-center justify-center gap-1 text-[#5E4E70]">
-                      <Camera className="w-6 h-6 text-[#6B3FA0]" aria-hidden="true" />
+                    <span className="w-full h-full bg-well flex flex-col items-center justify-center gap-1 text-subtle">
+                      <Camera className="w-6 h-6 text-grape" aria-hidden="true" />
                       <span className="text-[11px] font-bold">Colar foto</span>
                     </span>
                   )}
@@ -466,7 +466,7 @@ export function GmNpcCard({
                     onClick={() => void copyPhoto()}
                     className="group absolute -top-1.5 -right-1.5 max-[70rem]:-top-4 max-[70rem]:-right-4 h-6 w-6 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                   >
-                    <span className="h-6 w-6 inline-flex items-center justify-center rounded-full border-2 border-[#17111F] bg-[#F2C230] group-hover:bg-[#F7CF52]">
+                    <span className="h-6 w-6 inline-flex items-center justify-center rounded-full border-2 border-line bg-[#F2C230] group-hover:bg-[#F7CF52]">
                       {copyState === 'done' ? (
                         <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
                       ) : (
@@ -480,7 +480,7 @@ export function GmNpcCard({
                 <button
                   type="button"
                   onClick={() => void removePhoto()}
-                  className="mt-1.5 max-[70rem]:mt-0.5 max-[70rem]:min-h-[44px] max-[70rem]:px-2 inline-flex items-center justify-center text-xs font-bold text-[#B8282E] hover:underline cursor-pointer"
+                  className="mt-1.5 max-[70rem]:mt-0.5 max-[70rem]:min-h-[44px] max-[70rem]:px-2 inline-flex items-center justify-center text-xs font-bold text-cherry hover:underline cursor-pointer"
                 >
                   Remover foto
                 </button>
@@ -502,7 +502,7 @@ export function GmNpcCard({
                           disabled={!presets}
                           onClick={() => setTropeMenu(true)}
                           title="Escolher da lista"
-                          className="relative h-[22px] px-2.5 rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[11px] font-bold uppercase tracking-wide text-[#17111F] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#E5348B] max-[70rem]:after:absolute max-[70rem]:after:-inset-3"
+                          className="relative h-[22px] px-2.5 rounded-full border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] text-[11px] font-bold uppercase tracking-wide text-ink whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#E5348B] max-[70rem]:after:absolute max-[70rem]:after:-inset-3"
                         >
                           Lista
                         </button>
@@ -522,7 +522,7 @@ export function GmNpcCard({
                       <span className={`${LABEL} flex items-center min-h-[22px]`}>Idade</span>
                       <div
                         data-testid="gm-npc-age"
-                        className="h-[30px] max-[70rem]:h-auto max-[70rem]:p-0.5 shrink-0 inline-flex items-center gap-0.5 rounded-md border-2 border-[#17111F] bg-[#FAF5EC] px-0.5 focus-within:border-[#6B3FA0]"
+                        className="h-[30px] max-[70rem]:h-auto max-[70rem]:p-0.5 shrink-0 inline-flex items-center gap-0.5 rounded-md border-2 border-line bg-sheet px-0.5 focus-within:border-[#6B3FA0]"
                       >
                         <button
                           type="button"
@@ -544,7 +544,7 @@ export function GmNpcCard({
                           onBlur={commitAge}
                           placeholder="0"
                           aria-label="Idade"
-                          className="w-9 max-[70rem]:w-11 min-w-0 bg-transparent border-0 p-0 text-center text-[15px] max-[70rem]:text-[16px] font-bold text-[#17111F] placeholder:text-[#6E5D80] focus:outline-none"
+                          className="w-9 max-[70rem]:w-11 min-w-0 bg-transparent border-0 p-0 text-center text-[15px] max-[70rem]:text-[16px] font-bold text-ink placeholder:text-faint focus:outline-none"
                         />
                         <button
                           type="button"
@@ -562,7 +562,7 @@ export function GmNpcCard({
                   {shownGroup && (
                     <p
                       data-testid="gm-npc-age-bonus"
-                      className="m-0 min-w-0 text-xs font-bold text-[#0F4D46] leading-snug"
+                      className="m-0 min-w-0 text-xs font-bold text-pine leading-snug"
                     >
                       {AGE_GROUP_LABELS[shownGroup.id]}{shownBonus ? ` · ${shownBonus}` : ''}
                     </p>
@@ -573,18 +573,18 @@ export function GmNpcCard({
                   <div className="min-w-0">
                     <span className={LABEL}>Tropo</span>
                     <p className="m-0 text-[15px] font-bold leading-snug break-words">
-                      {npc.trope || <span className="font-normal text-[#6E5D80]">Sem tropo</span>}
+                      {npc.trope || <span className="font-normal text-faint">Sem tropo</span>}
                     </p>
                   </div>
                   <div className="min-w-0">
                     <span className={LABEL}>Idade</span>
                     <p className="m-0 text-[15px] font-bold leading-snug">
-                      {ageLine || <span className="font-normal text-[#6E5D80]">Sem idade</span>}
+                      {ageLine || <span className="font-normal text-faint">Sem idade</span>}
                     </p>
                     {group && (
                       <p
                         data-testid="gm-npc-age-bonus"
-                        className="m-0 mt-1 text-xs font-bold text-[#0F4D46] leading-snug"
+                        className="m-0 mt-1 text-xs font-bold text-pine leading-snug"
                       >
                         {AGE_GROUP_LABELS[group.id]}{bonusText ? ` · ${bonusText}` : ''}
                       </p>
@@ -596,7 +596,7 @@ export function GmNpcCard({
           </div>
 
           {copyState === 'fail' && (
-            <p role="alert" className="m-0 text-xs font-medium text-[#B8282E]">
+            <p role="alert" className="m-0 text-xs font-medium text-cherry">
               Não deu para copiar. Clique com o botão direito na foto e escolha Copiar imagem.
             </p>
           )}
@@ -627,10 +627,10 @@ export function GmNpcCard({
                           : `Rolar ${ATTRIBUTE_LABELS[id]}${die ? ` (${die})` : ''}`
                       }
                       onClick={() => (canEdit ? setPicker(id) : rollAttribute(id))}
-                      className="w-full flex flex-col items-center gap-0.5 rounded-md hover:bg-[#F3EADB] px-0.5 py-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                      className="w-full flex flex-col items-center gap-0.5 rounded-md hover:bg-paper px-0.5 py-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                     >
                       <span
-                        className="text-[10px] font-bold uppercase tracking-wide text-[#5E4E70]"
+                        className="text-[10px] font-bold uppercase tracking-wide text-subtle"
                         aria-hidden="true"
                       >
                         {ATTRIBUTE_SHORT[id]}
@@ -638,7 +638,7 @@ export function GmNpcCard({
                       <span className={`block ${canEdit ? 'kob-die-jiggle' : ''}`}>
                         <PolyhedralDie die={die} className="w-8 h-8" />
                       </span>
-                      <span aria-hidden="true" className="text-xs font-bold leading-none text-[#17111F]">
+                      <span aria-hidden="true" className="text-xs font-bold leading-none text-ink">
                         {formatBonus(bonusOf(id))}
                       </span>
                     </button>
@@ -647,7 +647,7 @@ export function GmNpcCard({
               })}
             </ul>
             {!canEdit && !hasDie && (
-              <p className="m-0 mt-1 text-xs text-[#6E5D80]">
+              <p className="m-0 mt-1 text-xs text-faint">
                 Defina os dados no lápis ou pela Lista de tropos.
               </p>
             )}
@@ -656,18 +656,18 @@ export function GmNpcCard({
               <p
                 data-testid="gm-npc-roll-result"
                 aria-live="polite"
-                className="mt-2 mb-0 flex items-baseline justify-between gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/30 px-2.5 py-1.5 text-sm"
+                className="mt-2 mb-0 flex items-baseline justify-between gap-2 rounded-lg border-2 border-line bg-[#F2C230]/30 px-2.5 py-1.5 text-sm"
               >
                 <span className="min-w-0 break-words">
                   <span className="font-display uppercase tracking-wide">{ATTRIBUTE_LABELS[result.attr]}</span>{' '}
-                  <span className="text-xs font-semibold text-[#4A3B5C]">
+                  <span className="text-xs font-semibold text-muted">
                     {result.die}
                     {result.faces.length > 1 || result.bonus !== 0
                       ? ` · ${formatBreakdown(result.faces, result.bonus)}`
                       : ''}
                   </span>
                 </span>
-                <span className="shrink-0 font-display text-2xl leading-none tabular-nums text-[#6B3FA0]">
+                <span className="shrink-0 font-display text-2xl leading-none tabular-nums text-grape">
                   {result.faces.reduce((a, b) => a + b, 0) + result.bonus}
                 </span>
               </p>
@@ -680,7 +680,7 @@ export function GmNpcCard({
               aria-expanded={relationsOpen}
               aria-controls={relationsId}
               onClick={() => setRelationsOpen((v) => !v)}
-              className="max-[70rem]:min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#5E4E70] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
+              className="max-[70rem]:min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-subtle cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
             >
               Relações
               <ChevronDown
@@ -691,9 +691,9 @@ export function GmNpcCard({
             {relationsOpen && (
               <div id={relationsId} className="mt-1.5">
                 {characters.length === 0 ? (
-                  <p className="m-0 text-sm text-[#4A3B5C]">Nenhum personagem na mesa ainda.</p>
+                  <p className="m-0 text-sm text-muted">Nenhum personagem na mesa ainda.</p>
                 ) : relationRows.length === 0 ? (
-                  <p className="m-0 text-sm text-[#4A3B5C]">Nenhuma relação anotada.</p>
+                  <p className="m-0 text-sm text-muted">Nenhuma relação anotada.</p>
                 ) : (
                   <ul className="m-0 p-0 list-none flex flex-col gap-2">
                     {relationRows.map((c) => {
@@ -754,7 +754,7 @@ export function GmNpcCard({
                                   aria-label={next === 'skull' ? 'Trocar para caveira' : 'Trocar para coração'}
                                   title={next === 'skull' ? 'Trocar para caveira' : 'Trocar para coração'}
                                   onClick={() => saveRelation({ ...rel, icon: next })}
-                                  className="h-[30px] w-[30px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FFFDF7] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                                  className="h-[30px] w-[30px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-card shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                                 >
                                   {swapIcon}
                                 </button>

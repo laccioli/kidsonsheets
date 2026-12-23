@@ -90,10 +90,10 @@ export function GmSecretNotes({ campaignId, archived, initial, onAuthError, expa
     <section
       data-testid="gm-secret-notes"
       aria-labelledby="gm-notes-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <GmSceneTitle id="gm-notes-h" icon={<Lock className="w-4 h-4" aria-hidden="true" />} seal="text-[#17111F]">
+        <GmSceneTitle id="gm-notes-h" icon={<Lock className="w-4 h-4" aria-hidden="true" />} seal="text-ink">
           Notas secretas
         </GmSceneTitle>
         {!archived && (
@@ -101,7 +101,7 @@ export function GmSecretNotes({ campaignId, archived, initial, onAuthError, expa
             data-testid="gm-notes-status"
             aria-live="polite"
             className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-              status === 'error' ? 'text-[#B8282E]' : 'text-[#5E4E70]'
+              status === 'error' ? 'text-cherry' : 'text-subtle'
             }`}
           >
             <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
@@ -110,7 +110,7 @@ export function GmSecretNotes({ campaignId, archived, initial, onAuthError, expa
               <button
                 type="button"
                 onClick={() => void save()}
-                className="ml-2 min-h-[28px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-[#17111F] bg-[#F2C230] text-xs font-bold text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="ml-2 min-h-[28px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-line bg-[#F2C230] text-xs font-bold text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 Tentar de novo
               </button>
@@ -130,7 +130,7 @@ export function GmSecretNotes({ campaignId, archived, initial, onAuthError, expa
           onBlur={() => void save()}
           aria-label="Notas secretas"
           placeholder="Consequências, segredos, o que os jogadores não sabem..."
-          className="kob-ink-field mt-2 w-full min-h-[14rem] min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:resize-none resize-y px-1.5 py-1 text-[15px] max-[70rem]:text-[16px] leading-snug text-[#17111F]"
+          className="kob-ink-field mt-2 w-full min-h-[14rem] min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:resize-none resize-y px-1.5 py-1 text-[15px] max-[70rem]:text-[16px] leading-snug text-ink"
         />
       )}
     </section>

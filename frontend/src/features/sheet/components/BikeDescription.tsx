@@ -9,7 +9,7 @@ interface BikeDescriptionProps {
   fieldRef: RefObject<HTMLTextAreaElement | null>
 }
 
-const FIELD_CLASS = 'kob-ink-field w-full px-1.5 py-0.5 text-[15px] leading-snug text-[#17111F]'
+const FIELD_CLASS = 'kob-ink-field w-full px-1.5 py-0.5 text-[15px] leading-snug text-ink'
 
 /**
  * Descrição da bicicleta: recolhida em até 2 linhas quando fechada; aberta pelo botão de seta no

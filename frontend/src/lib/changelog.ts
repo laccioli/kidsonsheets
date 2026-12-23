@@ -23,6 +23,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-22',
     items: [
       {
+        title: 'Modo escuro',
+        text: 'A barra do topo ganhou uma chave com um sol que vira uma lua dormindo. No modo escuro, o papel das fichas, das mesas, do escudo e do caderno fica cor de ameixa, com estrelas no fundo. A escolha fica guardada no navegador, e a impressão continua clara. No celular, a chave fica no menu.',
+      },
+      {
         title: 'Cartões em pilha no escudo do mestre',
         text: 'O cartão expandido agora cresce do próprio lugar e cobre os vizinhos, que ficam atrás como numa pilha. No topo aparecem marca-páginas coloridos para trocar de cartão sem recolher, incluindo o gerador de nomes.',
       },

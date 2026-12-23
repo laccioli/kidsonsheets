@@ -84,7 +84,7 @@ function ItemNameField({ name, onName }: { name: string; onName: (name: string) 
         if (draft.before !== name) onName(draft.before)
         setDraft(null)
       }}
-      className="kob-ink-field flex-1 min-w-0 truncate px-1.5 py-0.5 text-[16px] font-bold text-[#17111F]"
+      className="kob-ink-field flex-1 min-w-0 truncate px-1.5 py-0.5 text-[16px] font-bold text-ink"
     />
   )
 }
@@ -110,7 +110,7 @@ function MoneyField({ money, onMoney }: { money: number; onMoney: (n: number) =>
   return (
     <label
       data-testid="backpack-wallet"
-      className="shrink-0 inline-flex items-center gap-1.5 h-11 pl-2 pr-1.5 rounded-lg border-2 border-[#17111F] bg-[#5DBB73] shadow-[2px_2px_0_#17111F] text-[#17111F] cursor-text"
+      className="shrink-0 inline-flex items-center gap-1.5 h-11 pl-2 pr-1.5 rounded-lg border-2 border-line bg-[#5DBB73] shadow-[2px_2px_0_#17111F] text-ink cursor-text"
     >
       <DollarSign className="w-5 h-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
       <input
@@ -130,7 +130,7 @@ function MoneyField({ money, onMoney }: { money: number; onMoney: (n: number) =>
         }}
         // O alvo de toque é o retângulo inteiro (o rótulo); o campo fica menor que ele, com verde em volta.
         style={{ minHeight: 0 }}
-        className="w-[6.2rem] h-[30px] rounded border-2 border-[#17111F] bg-[#FFFDF7] px-1.5 py-0 text-right font-display text-base tabular-nums text-[#17111F] focus:outline-none focus:border-[#6B3FA0]"
+        className="w-[6.2rem] h-[30px] rounded border-2 border-line bg-card px-1.5 py-0 text-right font-display text-base tabular-nums text-ink focus:outline-none focus:border-[#6B3FA0]"
       />
     </label>
   )
@@ -211,15 +211,15 @@ export function BackpackTab({
       <div
         ref={barRef}
         data-testid="backpack-bar"
-        className="sticky -top-4 max-lg:top-[62px] z-10 -mx-3.5 sm:-mx-4 -mt-3.5 sm:-mt-4 px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-2 bg-[#F3EADB] border-b-2 border-[#17111F]/15 flex flex-col gap-2 max-sm:gap-1.5"
+        className="sticky -top-4 max-lg:top-[62px] z-10 -mx-3.5 sm:-mx-4 -mt-3.5 sm:-mt-4 px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-2 bg-paper border-b-2 border-line/15 flex flex-col gap-2 max-sm:gap-1.5"
       >
         {/* 8 itens rápidos com ícones ilustrados (fileira horizontal no celular, 4 colunas no desktop) */}
         <div>
           <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-2 mb-1.5 max-sm:mb-1">
-            <h3 className="font-display text-lg uppercase tracking-wide text-[#17111F] leading-none">
+            <h3 className="font-display text-lg uppercase tracking-wide text-ink leading-none">
               Bolso Rápido Anos 80
             </h3>
-            <span className="max-sm:hidden text-xs font-medium text-[#5E4E70]">
+            <span className="max-sm:hidden text-xs font-medium text-subtle">
               1 clique adiciona · repetir soma
             </span>
           </div>
@@ -230,7 +230,7 @@ export function BackpackTab({
                 type="button"
                 data-testid={`backpack-quick-${preset.id}`}
                 onClick={() => onQuickAdd(preset.name)}
-                className="min-h-[44px] max-sm:shrink-0 max-sm:snap-start flex items-center gap-2 px-2.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230]/40 text-left text-xs font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="min-h-[44px] max-sm:shrink-0 max-sm:snap-start flex items-center gap-2 px-2.5 py-1.5 rounded-lg border-2 border-line bg-sheet hover:bg-[#F2C230]/40 text-left text-xs font-bold text-ink shadow-[2px_2px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 <QuickItemIcon itemId={preset.id} className="w-6 h-6 shrink-0" />
                 <span className="leading-tight whitespace-nowrap sm:whitespace-normal sm:line-clamp-2">{preset.name}</span>
@@ -249,13 +249,13 @@ export function BackpackTab({
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Outro item..."
             aria-label="Nome do novo item"
-            className="flex-1 min-w-0 min-h-[40px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-1.5 text-[15px] text-[#17111F] placeholder:text-[#6E5D80] focus:outline-none focus:border-[#6B3FA0]"
+            className="flex-1 min-w-0 min-h-[40px] rounded-lg border-2 border-line bg-card px-3 py-1.5 text-[15px] text-ink placeholder:text-faint focus:outline-none focus:border-[#6B3FA0]"
           />
           <button
             type="submit"
             data-testid="backpack-add"
             disabled={!newName.trim() || items.length >= 60}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Guardar</span>
@@ -264,7 +264,7 @@ export function BackpackTab({
 
         {/* Linha 1 da mochila: título (encolhe) e carteira (não quebra). */}
         <div className="flex items-center justify-between gap-2">
-          <h3 className="min-w-0 flex-1 truncate font-display text-lg uppercase tracking-wide text-[#17111F]">
+          <h3 className="min-w-0 flex-1 truncate font-display text-lg uppercase tracking-wide text-ink">
             <span className="max-sm:hidden">Dentro da </span>Mochila ({items.length}/60)
           </h3>
           <MoneyField money={money} onMoney={onMoney} />
@@ -276,7 +276,7 @@ export function BackpackTab({
             data-testid="backpack-collapse-all"
             disabled={items.length === 0}
             onClick={() => updateCollapsed(allCollapsed ? new Set() : new Set(items.map((i) => i.id)))}
-            className="w-[40px] sm:w-[10.5rem] min-h-[40px] inline-flex items-center justify-center gap-1.5 px-0 sm:px-2 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+            className="w-[40px] sm:w-[10.5rem] min-h-[40px] inline-flex items-center justify-center gap-1.5 px-0 sm:px-2 py-1.5 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 text-sm font-bold text-ink cursor-pointer shrink-0"
           >
             {allCollapsed ? <ChevronsUpDown className="w-4 h-4" aria-hidden="true" /> : <ChevronsDownUp className="w-4 h-4" aria-hidden="true" />}
             <span className="max-sm:sr-only">{allCollapsed ? 'Abrir todos' : 'Recolher todos'}</span>
@@ -289,7 +289,7 @@ export function BackpackTab({
               title="Favoritos primeiro"
               disabled={items.length < 2}
               onClick={() => applySort('favorite')}
-              className="h-[40px] w-[40px] inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 cursor-pointer text-[#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+              className="h-[40px] w-[40px] inline-flex items-center justify-center rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 cursor-pointer text-ink focus-visible:outline-3 focus-visible:outline-[#E5348B]"
             >
               <Star className="w-5 h-5 fill-[#F2C230]" aria-hidden="true" />
             </button>
@@ -301,7 +301,7 @@ export function BackpackTab({
               aria-label={nameNext === 'name' ? 'Organizar de A a Z' : 'Organizar de Z a A'}
               disabled={items.length < 2}
               onClick={() => applySort(nameNext)}
-              className="min-h-[40px] min-w-[4.6rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+              className="min-h-[40px] min-w-[4.6rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 text-sm font-bold text-ink cursor-pointer shrink-0"
             >
               {nameNext === 'name' ? <ArrowDownAZ className="w-4 h-4" aria-hidden="true" /> : <ArrowDownZA className="w-4 h-4" aria-hidden="true" />}
               <span>{nameNext === 'name' ? 'A–Z' : 'Z–A'}</span>
@@ -310,7 +310,7 @@ export function BackpackTab({
         </div>
         {/* Linha 3: busca na largura toda. */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E4E70]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
           <input
             type="text"
             data-testid="backpack-search"
@@ -318,7 +318,7 @@ export function BackpackTab({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome ou anotação..."
-            className="w-full min-h-[38px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 py-1 text-[15px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
+            className="w-full min-h-[38px] rounded-lg border-2 border-line bg-card pl-8 pr-9 py-1 text-[15px] text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0]"
           />
           {query && (
             <button
@@ -326,7 +326,7 @@ export function BackpackTab({
               data-testid="backpack-search-clear"
               aria-label="Limpar busca"
               onClick={() => setQuery('')}
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded text-muted hover:bg-well cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -335,16 +335,16 @@ export function BackpackTab({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-[#B8A990] bg-[#FAF5EC]/70 p-6 text-center">
+        <div className="rounded-xl border-2 border-dashed border-rule bg-sheet/70 p-6 text-center">
           <TabBackpackIcon className="w-10 h-10 mx-auto mb-2" />
-          <p className="text-[15px] font-medium text-[#5E4E70]">
+          <p className="text-[15px] font-medium text-subtle">
             Sua mochila está vazia. Pegue uma lanterna ou walkie-talkie antes de sair!
           </p>
         </div>
       ) : (
         <div ref={listRef} data-drag-to={dragTo ?? undefined} className="space-y-2">
           {visible.length === 0 && (
-            <p data-testid="backpack-search-empty" className="text-[15px] italic text-[#5E4E70] py-2">
+            <p data-testid="backpack-search-empty" className="text-[15px] italic text-subtle py-2">
               Nenhum item encontrado.
             </p>
           )}
@@ -361,7 +361,7 @@ export function BackpackTab({
                 data-favorite={fav ? 'true' : 'false'}
                 data-collapsed={isCollapsed ? 'true' : 'false'}
                 data-dragging={dragging ? 'true' : 'false'}
-                className={`relative kob-slide-in rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] px-3 py-2 ${
+                className={`relative kob-slide-in rounded-lg border-2 border-line bg-sheet px-3 py-2 ${
                   dragging ? 'shadow-[6px_8px_0_#17111F]' : 'shadow-[2px_2px_0_#17111F]'
                 }`}
               >
@@ -376,7 +376,7 @@ export function BackpackTab({
                           title="Mover para cima"
                           disabled={index <= 0}
                           onClick={() => onMove(item.id, index - 1)}
-                          className="min-h-[34px] min-w-[24px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          className="min-h-[34px] min-w-[24px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-ink hover:bg-well disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           <ArrowUp className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -387,7 +387,7 @@ export function BackpackTab({
                           title="Mover para baixo"
                           disabled={index >= items.length - 1}
                           onClick={() => onMove(item.id, index + 1)}
-                          className="min-h-[34px] min-w-[24px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          className="min-h-[34px] min-w-[24px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-ink hover:bg-well disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           <ArrowDown className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -402,7 +402,7 @@ export function BackpackTab({
                         onPointerCancel={(e) => endDrag(e, false)}
                         onLostPointerCapture={(e) => endDrag(e, false)}
                         style={{ touchAction: 'none' }}
-                        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[24px] lg:min-w-[22px] items-center justify-center rounded text-[#5E4E70] hover:bg-[#EAE0CE] cursor-grab active:cursor-grabbing"
+                        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[24px] lg:min-w-[22px] items-center justify-center rounded text-subtle hover:bg-well cursor-grab active:cursor-grabbing"
                       >
                         <GripVertical className="w-4 h-4" aria-hidden="true" />
                       </span>
@@ -415,7 +415,7 @@ export function BackpackTab({
                     aria-label={isCollapsed ? 'Abrir item' : 'Recolher item'}
                     title={isCollapsed ? 'Abrir' : 'Recolher'}
                     onClick={() => toggleOne(item.id)}
-                    className="min-h-[34px] min-w-[28px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="min-h-[34px] min-w-[28px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-ink hover:bg-well cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     <ChevronDown className={`w-5 h-5 kob-chevron ${isCollapsed ? '-rotate-90' : ''}`} aria-hidden="true" />
                   </button>
@@ -423,12 +423,12 @@ export function BackpackTab({
                   <ItemNameField name={item.name} onName={(name) => onUpdate(item.id, { name })} />
 
                   {/* Controle compacto de quantidade, imediatamente à esquerda da estrela. */}
-                  <div className="inline-flex items-center rounded-md border-2 border-[#17111F] bg-[#F2C230] shrink-0">
+                  <div className="inline-flex items-center rounded-md border-2 border-line bg-[#F2C230] shrink-0">
                     <button
                       type="button"
                       aria-label={`Diminuir quantidade de ${item.name}`}
                       onClick={() => onUpdate(item.id, { quantity: Math.max(1, item.quantity - 1) })}
-                      className="w-6 lg:w-7 h-7 inline-flex items-center justify-center text-[#17111F] hover:bg-[#E5B320] cursor-pointer"
+                      className="w-6 lg:w-7 h-7 inline-flex items-center justify-center text-ink hover:bg-[#E5B320] cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -441,7 +441,7 @@ export function BackpackTab({
                       type="button"
                       aria-label={`Aumentar quantidade de ${item.name}`}
                       onClick={() => onUpdate(item.id, { quantity: Math.min(99, item.quantity + 1) })}
-                      className="w-6 lg:w-7 h-7 inline-flex items-center justify-center text-[#17111F] hover:bg-[#E5B320] cursor-pointer"
+                      className="w-6 lg:w-7 h-7 inline-flex items-center justify-center text-ink hover:bg-[#E5B320] cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -454,7 +454,7 @@ export function BackpackTab({
                     aria-label={fav ? `Tirar ${item.name} dos favoritos` : `Favoritar ${item.name}`}
                     title={fav ? 'Favorito' : 'Favoritar'}
                     onClick={() => onUpdate(item.id, { favorite: !fav })}
-                    className="min-h-[34px] min-w-[28px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="min-h-[34px] min-w-[28px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-ink hover:bg-well cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     <Star className={`w-5 h-5 ${fav ? 'fill-[#F2C230]' : ''}`} aria-hidden="true" />
                   </button>
@@ -463,7 +463,7 @@ export function BackpackTab({
                       type="button"
                       aria-label={`Remover ${item.name}`}
                       onClick={() => onRemove(item.id)}
-                      className="min-h-[34px] min-w-[26px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer shrink-0"
+                      className="min-h-[34px] min-w-[26px] lg:min-w-[34px] inline-flex items-center justify-center rounded text-cherry hover:bg-blush cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -478,7 +478,7 @@ export function BackpackTab({
                     value={item.notes}
                     onChange={(e) => onUpdate(item.id, { notes: e.target.value })}
                     placeholder="Anotação (pilhas, onde achou...)"
-                    className="kob-ink-field w-full mt-1 px-1.5 py-0.5 text-[15px] text-[#4A3B5C]"
+                    className="kob-ink-field w-full mt-1 px-1.5 py-0.5 text-[15px] text-muted"
                   />
                 )}
               </div>
@@ -527,7 +527,7 @@ function QuantityInput({
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur()
         }}
-        className="w-7 lg:w-9 bg-transparent text-center font-display text-base text-[#17111F] focus:outline-none"
+        className="w-7 lg:w-9 bg-transparent text-center font-display text-base text-ink focus:outline-none"
       />
     </span>
   )

@@ -263,7 +263,7 @@ export function GlassSheetShowcase() {
           onPointerMove={handlePointerMove}
           onPointerDownCapture={handlePointerDown}
           onPointerLeave={handlePointerLeave}
-          className="kob-paper-sheet kob-glass-tilt kob-spotlight relative w-full min-w-0 rounded-xl p-3.5 sm:p-4.5 text-[#17111F]"
+          className="kob-paper-sheet kob-glass-tilt kob-spotlight relative w-full min-w-0 rounded-xl p-3.5 sm:p-4.5 text-ink"
         >
           <div
             aria-hidden="true"
@@ -272,7 +272,7 @@ export function GlassSheetShowcase() {
 
           {/* Cabeçalho da ficha: foto instantânea do Noah + identidade */}
           <div className="flex items-start gap-3 sm:gap-4">
-            <div className="shrink-0 w-[86px] h-[100px] sm:w-[98px] sm:h-[112px] bg-[#FFFDF7] p-1.5 pb-4 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.8deg] overflow-hidden">
+            <div className="shrink-0 w-[86px] h-[100px] sm:w-[98px] sm:h-[112px] bg-card p-1.5 pb-4 border-2 border-line shadow-[3px_3px_0_#17111F] -rotate-[1.8deg] overflow-hidden">
               <img
                 src={NOAH_PORTRAIT_URL}
                 width={720}
@@ -285,20 +285,20 @@ export function GlassSheetShowcase() {
 
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#FFFDF7] px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold text-[#17111F] whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full border-2 border-line bg-card px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold text-ink whitespace-nowrap">
                   {NOAH_SHEET.identity.age} anos · {ageGroupLabel}
                 </span>
               </div>
 
-              <p className="mt-1.5 font-display text-2xl sm:text-3xl uppercase tracking-wide text-[#17111F] leading-none truncate">
+              <p className="mt-1.5 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ink leading-none truncate">
                 {NOAH_SHEET.identity.name}
               </p>
 
-              <p className="mt-1 font-brush text-xl sm:text-2xl text-[#B51766] leading-tight truncate">
+              <p className="mt-1 font-brush text-xl sm:text-2xl text-berry leading-tight truncate">
                 {NOAH_SHEET.identity.archetype}
               </p>
 
-              <p className="mt-1 text-xs font-semibold text-[#4A3B5C]">
+              <p className="mt-1 text-xs font-semibold text-muted">
                 Clique num dado para rolar ou mexa nos tokens.
               </p>
             </div>
@@ -321,15 +321,15 @@ export function GlassSheetShowcase() {
                   data-testid={`landing-die-${die}`}
                   onClick={() => handleRollDie(attr)}
                   aria-label={`Rolar ${die.toUpperCase()} de ${ATTRIBUTE_LABELS[attr]}`}
-                  className={`kob-die-btn min-w-0 w-full min-h-[104px] rounded-xl border-2 border-[#17111F] px-1.5 py-2 flex flex-col items-center justify-start gap-1 shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
+                  className={`kob-die-btn min-w-0 w-full min-h-[104px] rounded-xl border-2 border-line px-1.5 py-2 flex flex-col items-center justify-start gap-1 shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
                     isExploded
-                      ? 'bg-[#FFF3BF]'
+                      ? 'bg-butter'
                       : isCurrent
-                        ? 'bg-[#FCEBF4]'
-                        : 'bg-[#FFFDF7] hover:bg-[#FAF3E4]'
+                        ? 'bg-petal'
+                        : 'bg-card hover:bg-sheet'
                   }`}
                 >
-                  <span className="font-display text-xs uppercase tracking-wide text-[#17111F] leading-[1.3] max-w-full">
+                  <span className="font-display text-xs uppercase tracking-wide text-ink leading-[1.3] max-w-full">
                     {ATTRIBUTE_LABELS[attr]}
                   </span>
 
@@ -345,7 +345,7 @@ export function GlassSheetShowcase() {
                       {die}
                     </span>
                     {bonus > 0 && (
-                      <span className="inline-flex items-center rounded border border-[#17111F] bg-[#F2C230] px-1 py-0.5 text-[10px] font-extrabold leading-none text-[#17111F] whitespace-nowrap">
+                      <span className="inline-flex items-center rounded border border-line bg-[#F2C230] px-1 py-0.5 text-[10px] font-extrabold leading-none text-ink whitespace-nowrap">
                         +{bonus}
                       </span>
                     )}
@@ -361,48 +361,48 @@ export function GlassSheetShowcase() {
             aria-live="polite"
             className={`mt-3 min-h-[44px] rounded-xl border-2 border-dashed px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-sm ${
               roll?.isMax && !rollingDie
-                ? 'border-[#17111F] bg-[#F2C230]/45 text-[#17111F]'
-                : 'border-[#6B3FA0]/55 bg-[#FFFDF7] text-[#17111F]'
+                ? 'border-line bg-[#F2C230]/45 text-ink'
+                : 'border-[#6B3FA0]/55 bg-card text-ink'
             }`}
           >
             {roll ? (
               <>
-                <span className="font-bold text-[#17111F]">
+                <span className="font-bold text-ink">
                   {ATTRIBUTE_LABELS[roll.attr]}{' '}
-                  <span className="text-[#4A3B5C] uppercase">
+                  <span className="text-muted uppercase">
                     ({roll.die}
                     {roll.bonus > 0 ? ` +${roll.bonus}` : ''})
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-2 font-display text-xl tracking-wide text-[#17111F]">
+                <span className="inline-flex items-center gap-2 font-display text-xl tracking-wide text-ink">
                   {roll.isMax && !rollingDie && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#17111F] bg-[#F2C230] px-2.5 py-0.5 font-sans text-xs font-extrabold uppercase text-[#17111F] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line bg-[#F2C230] px-2.5 py-0.5 font-sans text-xs font-extrabold uppercase text-ink whitespace-nowrap">
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       Máximo!
                     </span>
                   )}
-                  <span className="text-2xl tabular-nums text-[#6B3FA0]">
+                  <span className="text-2xl tabular-nums text-grape">
                     {roll.value + roll.bonus}
                   </span>
                   {roll.bonus > 0 && (
-                    <span className="font-sans text-xs font-bold text-[#4A3B5C] whitespace-nowrap">
+                    <span className="font-sans text-xs font-bold text-muted whitespace-nowrap">
                       ({roll.value}+{roll.bonus})
                     </span>
                   )}
                 </span>
               </>
             ) : (
-              <span className="text-xs sm:text-[13px] font-semibold text-[#4A3B5C]">
+              <span className="text-xs sm:text-[13px] font-semibold text-muted">
                 Toque em qualquer dado acima para rolar um teste do Noah.
               </span>
             )}
           </div>
 
           {/* Bloco TOKEN (sem contador numérico) */}
-          <div className="mt-3 rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2.5 shadow-[2px_2px_0_#17111F]">
+          <div className="mt-3 rounded-xl border-2 border-line bg-card px-3 py-2.5 shadow-[2px_2px_0_#17111F]">
             <div className="flex items-center gap-2 mb-1.5">
               <TokenBlockIcon className="w-5 h-5 shrink-0" />
-              <span className="font-display text-base uppercase tracking-wider text-[#17111F]">
+              <span className="font-display text-base uppercase tracking-wider text-ink">
                 Token
               </span>
               <span className="font-brush text-base text-[#E5348B] leading-none">

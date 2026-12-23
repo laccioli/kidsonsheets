@@ -17,13 +17,13 @@ interface GmThreatPanelProps {
   onToggleExpand: () => void
 }
 
-const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
 const FIELD =
-  'kob-ink-field w-full min-w-0 px-1.5 py-0.5 text-[15px] max-[70rem]:text-[16px] max-[70rem]:min-h-[44px] text-[#17111F]'
+  'kob-ink-field w-full min-w-0 px-1.5 py-0.5 text-[15px] max-[70rem]:text-[16px] max-[70rem]:min-h-[44px] text-ink'
 const STEP =
-  'h-[22px] w-[22px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded border-[1.5px] border-[#17111F] bg-[#EAE0CE] hover:bg-[#F2C230] text-[#17111F] cursor-pointer disabled:opacity-35 disabled:cursor-default disabled:hover:bg-[#EAE0CE] focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-[22px] w-[22px] max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded border-[1.5px] border-line bg-well hover:bg-[#F2C230] text-ink cursor-pointer disabled:opacity-35 disabled:cursor-default disabled:hover:bg-well focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 const SMALL_BTN =
-  'min-h-[26px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F3EADB] text-sm font-bold text-[#17111F] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'min-h-[26px] max-[70rem]:min-h-[44px] px-2.5 rounded-full border-2 border-line bg-card hover:bg-paper text-sm font-bold text-ink whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 const MAX_PSYCHE = 99
 
 function ThreatCard({
@@ -119,7 +119,7 @@ function ThreatCard({
     <div
       data-testid="gm-threat-card"
       data-id={threat.id}
-      className="rounded-lg border border-[#17111F]/70 border-l-[6px] border-l-[#B8282E] bg-[#FFFDF7] p-2.5 min-w-0"
+      className="rounded-lg border border-line/70 border-l-[6px] border-l-[#B8282E] bg-card p-2.5 min-w-0"
     >
       <div className="flex items-center gap-2 min-w-0">
         {readOnly ? (
@@ -138,7 +138,7 @@ function ThreatCard({
             onKeyDown={(e) => {
               if (e.key === 'Enter') e.currentTarget.blur()
             }}
-            className="kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-lg max-[70rem]:text-[18px] max-[70rem]:min-h-[44px] uppercase tracking-wide text-[#17111F]"
+            className="kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-lg max-[70rem]:text-[18px] max-[70rem]:min-h-[44px] uppercase tracking-wide text-ink"
           />
         )}
         {!readOnly && <ConfirmDeleteButton label="Excluir ameaça" onConfirm={() => void remove()} />}
@@ -166,7 +166,7 @@ function ThreatCard({
           <>
             <div
               data-testid="gm-threat-psyche"
-              className="h-[30px] max-[70rem]:h-auto max-[70rem]:p-0.5 shrink-0 inline-flex items-center gap-0.5 rounded-md border-2 border-[#17111F] bg-[#FAF5EC] px-0.5"
+              className="h-[30px] max-[70rem]:h-auto max-[70rem]:p-0.5 shrink-0 inline-flex items-center gap-0.5 rounded-md border-2 border-line bg-sheet px-0.5"
             >
               <button
                 type="button"
@@ -189,7 +189,7 @@ function ThreatCard({
                   setPsyche(digits === '' ? 0 : +digits)
                 }}
                 onBlur={() => void changePsyche(psyche)}
-                className="w-9 max-[70rem]:w-11 min-w-0 bg-transparent border-0 p-0 text-center text-[15px] max-[70rem]:text-[16px] font-bold text-[#17111F] focus:outline-none"
+                className="w-9 max-[70rem]:w-11 min-w-0 bg-transparent border-0 p-0 text-center text-[15px] max-[70rem]:text-[16px] font-bold text-ink focus:outline-none"
               />
               <button
                 type="button"
@@ -236,7 +236,7 @@ function ThreatCard({
       </div>
 
       {error && (
-        <p role="alert" className="m-0 mt-1 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-1 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
@@ -271,10 +271,10 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
     <section
       data-testid="gm-threats"
       aria-labelledby="gm-threats-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
       <div className="flex items-start justify-between gap-2">
-        <GmSceneTitle id="gm-threats-h" icon={<Skull aria-hidden="true" />} seal="text-[#B8282E]">
+        <GmSceneTitle id="gm-threats-h" icon={<Skull aria-hidden="true" />} seal="text-cherry">
           Personagens poderosos e ameaças
         </GmSceneTitle>
         <div className="flex items-center gap-2 shrink-0">
@@ -284,7 +284,7 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
             data-testid="gm-threat-new"
             disabled={creating}
             onClick={() => void create()}
-            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Adicionar
@@ -294,12 +294,12 @@ export function GmThreatPanel({ campaignId, archived, threats, setThreats, onAut
         </div>
       </div>
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
       {threats.length === 0 ? (
-        <p className="m-0 font-brush text-xl leading-tight text-[#5E4E70] mt-3">Nenhuma ameaça nesta sessão.</p>
+        <p className="m-0 font-brush text-xl leading-tight text-subtle mt-3">Nenhuma ameaça nesta sessão.</p>
       ) : (
         <div className={`mt-3 flex flex-col gap-2 min-[44rem]:max-h-80 min-[44rem]:overflow-y-auto min-[44rem]:pr-1.5 min-[44rem]:pb-1 min-[70rem]:max-h-none min-[70rem]:flex-1 min-[70rem]:min-h-0 ${expanded ? EXPANDED_LIST : ''}`}>
           {threats.map((t) => (

@@ -92,9 +92,9 @@ export function MenuDialog({
       <div
         ref={panelRef}
         data-testid={testId}
-        className={`w-full ${widthClass} max-h-[94dvh] sm:max-h-[92vh] flex flex-col rounded-xl max-sm:rounded-b-none max-sm:border-b-0 bg-[#F3EADB] text-[#17111F] border-[3px] border-[#17111F] shadow-[6px_6px_0_#17111F] overflow-hidden kob-pop-in`}
+        className={`w-full ${widthClass} max-h-[94dvh] sm:max-h-[92vh] flex flex-col rounded-xl max-sm:rounded-b-none max-sm:border-b-0 bg-paper text-ink border-[3px] border-line shadow-[6px_6px_0_#17111F] overflow-hidden kob-pop-in`}
       >
-        <div className="shrink-0 px-4 py-3 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-[#17111F] flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 py-3 bg-[#26153F] text-[#F3EADB] border-b-[3px] border-line flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="font-brush text-base text-[#F2C230] block leading-none">{kicker}</span>
             <h3
@@ -115,7 +115,7 @@ export function MenuDialog({
         </div>
         <div className={`flex-1 min-h-0 overflow-y-auto ${footer ? '' : 'kob-safe-bottom'}`}>{children}</div>
         {footer && (
-          <div className="shrink-0 px-4 pt-3 bg-[#EAE0CE] border-t-2 border-[#17111F] kob-dialog-footer">{footer}</div>
+          <div className="shrink-0 px-4 pt-3 bg-well border-t-2 border-line kob-dialog-footer">{footer}</div>
         )}
       </div>
     </div>

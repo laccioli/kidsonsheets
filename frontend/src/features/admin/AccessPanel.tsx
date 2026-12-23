@@ -5,11 +5,11 @@ import type { RegistrationAdmin } from '../../types/api'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 
 const BTN_LIGHT =
-  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_GOLD =
-  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_SMALL =
-  'min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 
 /** Bloco "Acesso ao site": interruptor aberto/fechado e código de convite. */
 export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) {
@@ -88,14 +88,14 @@ export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
     <section
       data-testid="admin-access"
       aria-label="Acesso ao site"
-      className="kob-paper-sheet rounded-xl px-4 py-4 mb-6 text-[#17111F] flex flex-col gap-4"
+      className="kob-paper-sheet rounded-xl px-4 py-4 mb-6 text-ink flex flex-col gap-4"
     >
       <h2 className="font-display text-3xl uppercase tracking-wide leading-none">Acesso ao site</h2>
 
       {info && !info.env_enabled && (
         <p
           data-testid="admin-access-env-disabled"
-          className="m-0 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3 py-2 text-sm font-semibold text-[#7A181D]"
+          className="m-0 rounded-lg border-2 border-[#B8282E] bg-blush px-3 py-2 text-sm font-semibold text-cherry-ink"
         >
           O cadastro está desligado na configuração do servidor (KOB_REGISTRATION_ENABLED). O código não tem
           efeito até religar.
@@ -111,8 +111,8 @@ export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
           data-testid="admin-access-mode"
           disabled={!info || busy}
           onClick={() => void toggle()}
-          className={`relative shrink-0 w-14 h-8 rounded-full border-2 border-[#17111F] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
-            open ? 'bg-[#F2C230]' : 'bg-[#C7B9A1]'
+          className={`relative shrink-0 w-14 h-8 rounded-full border-2 border-line transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
+            open ? 'bg-[#F2C230]' : 'bg-rule'
           }`}
         >
           <span
@@ -134,15 +134,15 @@ export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
 
       {info && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#4A3B5C]">Código de convite</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-muted">Código de convite</span>
           <p
             data-testid="admin-invite-code"
-            className="m-0 select-all break-all rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 font-mono text-xl font-bold tracking-wider"
+            className="m-0 select-all break-all rounded-lg border-2 border-line bg-card px-3 py-2 font-mono text-xl font-bold tracking-wider"
           >
             {info.invite_code}
           </p>
           {open && (
-            <p className="m-0 text-sm font-semibold text-[#5E4E70]">
+            <p className="m-0 text-sm font-semibold text-subtle">
               O site está aberto: o código só passa a valer quando você fechar.
             </p>
           )}
@@ -178,10 +178,10 @@ export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
               <span>Gerar novo código</span>
             </button>
           </div>
-          {copied === 'code' && <span className="text-sm font-semibold text-[#2E6B3A]">Código copiado.</span>}
-          {copied === 'link' && <span className="text-sm font-semibold text-[#2E6B3A]">Link copiado.</span>}
+          {copied === 'code' && <span className="text-sm font-semibold text-leaf">Código copiado.</span>}
+          {copied === 'link' && <span className="text-sm font-semibold text-leaf">Link copiado.</span>}
           {copied === 'fail' && (
-            <span className="text-sm font-semibold text-[#B8282E]">
+            <span className="text-sm font-semibold text-cherry">
               Não foi possível copiar. Selecione o texto e copie.
             </span>
           )}
@@ -189,7 +189,7 @@ export function AccessPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
       )}
 
       {error && (
-        <p data-testid="admin-access-error" role="alert" className="m-0 text-sm font-semibold text-[#B8282E]">
+        <p data-testid="admin-access-error" role="alert" className="m-0 text-sm font-semibold text-cherry">
           {error}
         </p>
       )}

@@ -175,7 +175,7 @@ export function ColorWheel({
           e.preventDefault()
         }
       }}
-      className={embedded ? 'space-y-2.5 pt-2.5' : "max-lg:fixed max-lg:inset-x-0 max-lg:mx-auto max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-0 lg:top-0 z-[45] w-[232px] max-w-[calc(100vw-1.5rem)] kob-pop-in rounded-xl bg-[#F3EADB] border-[3px] border-[#17111F] shadow-[5px_5px_0_#17111F] p-3 space-y-2.5"}
+      className={embedded ? 'space-y-2.5 pt-2.5' : "max-lg:fixed max-lg:inset-x-0 max-lg:mx-auto max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:absolute lg:right-0 lg:top-0 z-[45] w-[232px] max-w-[calc(100vw-1.5rem)] kob-pop-in rounded-xl bg-paper border-[3px] border-line shadow-[5px_5px_0_#17111F] p-3 space-y-2.5"}
     >
       <div
         ref={ringRef}
@@ -219,7 +219,7 @@ export function ColorWheel({
       <div className="flex items-center gap-2.5">
         <span
           data-testid="notebook-color-preview"
-          className="w-9 h-9 rounded-full border-[3px] border-[#17111F] shrink-0"
+          className="w-9 h-9 rounded-full border-[3px] border-line shrink-0"
           style={{ backgroundColor: hex }}
           aria-hidden="true"
         />
@@ -245,8 +245,8 @@ export function ColorWheel({
                 commit()
               }
             }}
-            className={`w-full h-9 rounded-md border-2 bg-[#FFFDF7] px-2 font-mono text-[15px] font-bold uppercase tabular-nums text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0] ${
-              hexError ? 'border-[#B8282E]' : 'border-[#17111F]'
+            className={`w-full h-9 rounded-md border-2 bg-card px-2 font-mono text-[15px] font-bold uppercase tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-grape ${
+              hexError ? 'border-[#B8282E]' : 'border-line'
             }`}
           />
         </div>
@@ -259,13 +259,13 @@ export function ColorWheel({
           id="color-wheel-hex-error"
           role="alert"
           data-testid="notebook-color-hex-error"
-          className="text-xs font-semibold text-[#B8282E]"
+          className="text-xs font-semibold text-cherry"
         >
           Código inválido. Use #RGB ou #RRGGBB.
         </p>
       )}
       <div>
-        <label htmlFor="color-wheel-light" className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70] mb-1">
+        <label htmlFor="color-wheel-light" className="block text-xs font-bold uppercase tracking-wider text-subtle mb-1">
           Escuro a claro
         </label>
         <input
@@ -276,7 +276,7 @@ export function ColorWheel({
           max={88}
           value={light}
           onChange={(e) => moveLight(Number(e.target.value))}
-          className="w-full h-3 rounded-full appearance-none cursor-pointer border-2 border-[#17111F] accent-[#6B3FA0]"
+          className="w-full h-3 rounded-full appearance-none cursor-pointer border-2 border-line accent-[#6B3FA0]"
           style={{
             background: `linear-gradient(90deg, hsl(${hue} 85% 12%), hsl(${hue} 85% 50%), hsl(${hue} 85% 88%))`,
             minHeight: 0,
@@ -293,7 +293,7 @@ export function ColorWheel({
             onReset()
             onClose()
           }}
-          className="min-h-[36px] px-2.5 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] text-xs font-bold text-[#4A3B5C] cursor-pointer"
+          className="min-h-[36px] px-2.5 rounded-md border border-[#8E7D9E] bg-card text-xs font-bold text-muted cursor-pointer"
         >
           {resetLabel}
         </button>
@@ -305,7 +305,7 @@ export function ColorWheel({
           data-testid="notebook-color-apply"
           onMouseDown={(e) => e.preventDefault()}
           onClick={commit}
-          className="min-h-[36px] px-3.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+          className="min-h-[36px] px-3.5 rounded-md border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-base uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
         >
           Aplicar
         </button>

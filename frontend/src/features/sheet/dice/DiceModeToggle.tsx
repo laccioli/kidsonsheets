@@ -32,7 +32,7 @@ export function DiceModeToggle({
         role="group"
         aria-label="Modo dos dados"
         data-testid="dice-mode-toggle"
-        className="shrink-0 inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#FFFDF7] p-0.5 shadow-[2px_2px_0_#11081F]"
+        className="shrink-0 inline-flex items-center rounded-full border-2 border-line bg-card p-0.5 shadow-[2px_2px_0_#11081F]"
       >
         <button
           type="button"
@@ -41,8 +41,8 @@ export function DiceModeToggle({
           onClick={() => onChange('edit')}
           className={`lg:h-[30px] px-2.5 sm:px-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-bold leading-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
             isEdit
-              ? 'bg-[#F2C230] text-[#17111F] shadow-[inset_0_0_0_1.5px_#17111F]'
-              : 'text-[#4A3B5C] hover:text-[#17111F] hover:bg-[#EAE0CE]'
+              ? 'bg-[#F2C230] text-ink shadow-[inset_0_0_0_1.5px_#17111F]'
+              : 'text-muted hover:text-ink hover:bg-well'
           }`}
         >
           <Pencil className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -56,8 +56,8 @@ export function DiceModeToggle({
           onClick={() => onChange('roll')}
           className={`lg:h-[30px] px-2.5 sm:px-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-bold leading-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
             isRoll
-              ? 'bg-[#F2C230] text-[#17111F] shadow-[inset_0_0_0_1.5px_#17111F]'
-              : 'text-[#4A3B5C] hover:text-[#17111F] hover:bg-[#EAE0CE]'
+              ? 'bg-[#F2C230] text-ink shadow-[inset_0_0_0_1.5px_#17111F]'
+              : 'text-muted hover:text-ink hover:bg-well'
           }`}
         >
           <Dices className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

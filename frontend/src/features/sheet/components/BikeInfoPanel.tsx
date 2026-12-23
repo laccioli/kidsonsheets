@@ -49,27 +49,27 @@ function Choice({
         onClick={onPick}
         className={`w-full flex items-start gap-2 text-left rounded-lg border-2 px-2.5 py-1.5 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
           active
-            ? `bg-[#FFFDF7] ${accent} shadow-[2px_2px_0_#17111F]`
-            : 'bg-[#FAF5EC] border-[#17111F]/35 hover:border-[#17111F] hover:bg-[#FFFDF7]'
+            ? `bg-card ${accent} shadow-[2px_2px_0_#17111F]`
+            : 'bg-sheet border-line/35 hover:border-line hover:bg-card'
         }`}
       >
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span
               className={`font-display text-lg tracking-wide leading-tight ${
-                muted ? 'text-[#5E4E70]' : 'text-[#17111F]'
+                muted ? 'text-subtle' : 'text-ink'
               }`}
             >
               {name}
             </span>
-            {trait && <span className="font-brush text-base leading-none text-[#B51766]">{trait}</span>}
+            {trait && <span className="font-brush text-base leading-none text-berry">{trait}</span>}
           </span>
-          {effect && <span className="block text-[14px] leading-snug text-[#322640]">{effect}</span>}
+          {effect && <span className="block text-[14px] leading-snug text-ink-soft">{effect}</span>}
         </span>
         <span
           aria-hidden="true"
           className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-            active ? 'border-[#17111F] bg-[#F2C230] text-[#17111F]' : 'border-transparent text-transparent'
+            active ? 'border-line bg-[#F2C230] text-ink' : 'border-transparent text-transparent'
           }`}
         >
           <Check className="h-3 w-3" strokeWidth={3.5} />
@@ -102,7 +102,7 @@ function Column({
   const inList = options.some((o) => same(o.name, current))
   return (
     <section aria-label={title} className="min-w-0 flex flex-col">
-      <h4 className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none mb-1.5">{title}</h4>
+      <h4 className="font-display text-xl uppercase tracking-wide text-ink leading-none mb-1.5">{title}</h4>
       <ul className="grid grid-cols-1 gap-1.5 overflow-y-auto pr-1 pb-1 max-h-[30vh] md:max-h-[52vh]">
         <Choice
           testId={`bike-${kind}-option-none`}
@@ -164,11 +164,11 @@ export function BikeInfoPanel({
       footer={
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 text-[13px] leading-snug">
-            <p data-testid="fa-legend" className="text-[#5E4E70]">
+            <p data-testid="fa-legend" className="text-subtle">
               FA = Ficha de Adversidade (os tokens) · MJ = Mestre de Jogo · PNJ = personagem do mestre
             </p>
             {incomplete && (
-              <p data-testid="bike-draft-warning" className="font-semibold text-[#8A4F08]">
+              <p data-testid="bike-draft-warning" className="font-semibold text-amber-ink">
                 Lista incompleta: faltam as opções do livro.
               </p>
             )}
@@ -176,7 +176,7 @@ export function BikeInfoPanel({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-6 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
+            className="min-h-[44px] px-6 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wider text-ink shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
           >
             Concluir
           </button>

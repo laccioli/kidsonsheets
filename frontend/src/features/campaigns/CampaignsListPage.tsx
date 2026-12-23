@@ -204,7 +204,7 @@ export function CampaignsListPage() {
               type="button"
               data-testid="campaign-new"
               onClick={openNew}
-              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#11081F] transition-transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-ink shadow-[3px_3px_0_#11081F] transition-transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               <Plus className="w-5 h-5" aria-hidden="true" />
               <span>Nova mesa</span>
@@ -238,13 +238,13 @@ export function CampaignsListPage() {
                   className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
                   aria-hidden="true"
                 />
-                <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
+                <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-line mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
                   <BikeBlockIcon className="w-12 h-12" />
                 </div>
-                <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
+                <h2 className="font-display text-3xl uppercase tracking-wide text-ink">
                   Você ainda não está em nenhuma mesa
                 </h2>
-                <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
+                <p className="mt-2 text-[15px] text-muted leading-relaxed">
                   Crie uma mesa para mestrar ou entre com o código que o mestre te passou.
                 </p>
               </div>
@@ -271,31 +271,31 @@ export function CampaignsListPage() {
                   />
                   <Link
                     to={`/campaigns/${c.id}`}
-                    className="block p-4 pt-6 rounded-xl focus-visible:outline-3 focus-visible:outline-inset focus-visible:outline-[#6B3FA0]"
+                    className="block p-4 pt-6 rounded-xl focus-visible:outline-3 focus-visible:outline-inset focus-visible:outline-grape"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2 py-0.5 text-xs font-bold text-[#17111F]">
+                      <span className="inline-flex items-center rounded-full border-2 border-line bg-[#F2C230] px-2 py-0.5 text-xs font-bold text-ink">
                         {c.role === 'gm' ? 'Mestre' : 'Jogador'}
                       </span>
                       {c.archived && (
-                        <span className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#C7B9A1] px-2 py-0.5 text-xs font-bold text-[#17111F]">
+                        <span className="inline-flex items-center rounded-full border-2 border-line bg-rule px-2 py-0.5 text-xs font-bold text-ink">
                           Arquivada
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-2 font-display text-2xl uppercase tracking-wide text-[#17111F] leading-tight break-words">
+                    <h2 className="mt-2 font-display text-2xl uppercase tracking-wide text-ink leading-tight break-words">
                       {c.name}
                     </h2>
-                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A3B5C]">
-                      <Users className="w-4 h-4 text-[#6B3FA0]" aria-hidden="true" />
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
+                      <Users className="w-4 h-4 text-grape" aria-hidden="true" />
                       {c.member_count} {c.member_count === 1 ? 'membro' : 'membros'}
                     </p>
-                    <p className="mt-1 text-[15px] font-bold text-[#B51766] break-words">
+                    <p className="mt-1 text-[15px] font-bold text-berry break-words">
                       {c.my_sheet_id
                         ? `Minha ficha: ${sheetName ?? 'ficha vinculada'}`
                         : 'Sem ficha vinculada'}
                     </p>
-                    <p className="mt-3 font-display text-lg uppercase tracking-wide text-[#6B3FA0]">
+                    <p className="mt-3 font-display text-lg uppercase tracking-wide text-grape">
                       Abrir mesa →
                     </p>
                   </Link>
@@ -327,7 +327,7 @@ export function CampaignsListPage() {
                 data-testid="campaign-new-cancel"
                 disabled={creating}
                 onClick={() => setNewOpen(false)}
-                className="min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer"
+                className="min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer"
               >
                 Cancelar
               </button>
@@ -336,7 +336,7 @@ export function CampaignsListPage() {
                 data-testid="campaign-new-submit"
                 disabled={creating}
                 onClick={() => void handleCreate()}
-                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer"
+                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer"
               >
                 {creating && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{creating ? 'Criando...' : 'Criar mesa'}</span>
@@ -353,7 +353,7 @@ export function CampaignsListPage() {
             }}
           >
             <div>
-              <label htmlFor="campaign-new-name" className="block text-sm font-bold text-[#4A3B5C] mb-1">
+              <label htmlFor="campaign-new-name" className="block text-sm font-bold text-muted mb-1">
                 Nome da mesa (3 a 60 caracteres)
               </label>
               <input
@@ -364,13 +364,13 @@ export function CampaignsListPage() {
                 maxLength={60}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                className="min-h-[44px] w-full rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
               />
             </div>
             <div>
               <label
                 htmlFor="campaign-new-description"
-                className="block text-sm font-bold text-[#4A3B5C] mb-1"
+                className="block text-sm font-bold text-muted mb-1"
               >
                 Descrição (opcional, até 500 caracteres)
               </label>
@@ -381,11 +381,11 @@ export function CampaignsListPage() {
                 maxLength={500}
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                className="w-full resize-y rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                className="w-full resize-y rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
               />
             </div>
             {newError && (
-              <p role="alert" className="text-sm font-semibold text-[#B8282E]">
+              <p role="alert" className="text-sm font-semibold text-cherry">
                 {newError}
               </p>
             )}

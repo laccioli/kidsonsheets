@@ -162,7 +162,7 @@ function DiceRollCard({
       role="group"
       aria-label={cardAriaLabel}
       className={`kob-paper-sheet kob-slide-up pointer-events-auto w-[min(19rem,calc(100vw-1.5rem))] rounded-xl px-3 py-2.5 flex items-center gap-2.5 ${
-        anim.explodedShown ? 'bg-[#FFF3BF]' : ''
+        anim.explodedShown ? 'bg-butter' : ''
       }`}
     >
       {/* Leitor de tela ouve só o resultado final, uma vez (os números que piscam ficam de fora) */}
@@ -180,7 +180,7 @@ function DiceRollCard({
       {/* Atributo, pílula do dado, total, conta e etiqueta de explosão */}
       <div aria-hidden="true" className="flex-1 min-w-0 flex flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="font-display text-base uppercase tracking-wide text-[#17111F] leading-tight">
+          <span className="font-display text-base uppercase tracking-wide text-ink leading-tight">
             {attrLabel}
           </span>
           <span className="px-2 py-0.5 rounded-full bg-[#26153F] text-[#FFFDF7] text-xs font-bold leading-none whitespace-nowrap">
@@ -191,13 +191,13 @@ function DiceRollCard({
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
           <span
             data-testid="dice-roll-total"
-            className="font-display text-4xl leading-none tabular-nums text-[#6B3FA0]"
+            className="font-display text-4xl leading-none tabular-nums text-grape"
           >
             {displayTotal}
           </span>
 
           {showBreakdown && (
-            <span className="text-xs font-bold tabular-nums text-[#4A3B5C]">
+            <span className="text-xs font-bold tabular-nums text-muted">
               {breakdownText}
             </span>
           )}
@@ -205,7 +205,7 @@ function DiceRollCard({
           {anim.explodedShown && (
             <span
               data-testid="dice-roll-exploded"
-              className="self-center inline-flex items-center gap-1 rounded-full border border-[#17111F] bg-[#F2C230] px-2 py-0.5 font-sans text-[11px] font-extrabold uppercase leading-none text-[#17111F] whitespace-nowrap"
+              className="self-center inline-flex items-center gap-1 rounded-full border border-line bg-[#F2C230] px-2 py-0.5 font-sans text-[11px] font-extrabold uppercase leading-none text-ink whitespace-nowrap"
             >
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
               Explodiu!
@@ -220,7 +220,7 @@ function DiceRollCard({
         data-testid="dice-roll-close"
         aria-label={`Fechar rolagem de ${attrLabel}`}
         onClick={() => onClose(roll.id)}
-        className="shrink-0 w-11 h-11 lg:w-8 lg:h-8 rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+        className="shrink-0 w-11 h-11 lg:w-8 lg:h-8 rounded-lg border-2 border-line bg-sheet hover:bg-[#F2C230] text-ink inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
       >
         <X className="w-4 h-4 shrink-0" aria-hidden="true" />
       </button>

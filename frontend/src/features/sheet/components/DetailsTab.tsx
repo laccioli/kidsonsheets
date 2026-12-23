@@ -104,9 +104,9 @@ export function DetailsTab({
       />
 
       {/* Perguntas do Tropo como cartões de leitura editáveis no lugar */}
-      <div className="pt-3 border-t-2 border-dashed border-[#C7B9A1]">
+      <div className="pt-3 border-t-2 border-dashed border-rule">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2.5 pl-3">
-          <h3 className="font-display text-lg uppercase tracking-wide text-[#17111F]">
+          <h3 className="font-display text-lg uppercase tracking-wide text-ink">
             Perguntas do Tropo
           </h3>
           <button
@@ -115,7 +115,7 @@ export function DetailsTab({
             disabled={details.questions.length >= 12}
             aria-haspopup="dialog"
             onClick={() => setMenuOpen(true)}
-            className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-50 text-sm font-bold whitespace-nowrap shrink-0 text-[#17111F] cursor-pointer"
+            className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1 rounded-lg border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-50 text-sm font-bold whitespace-nowrap shrink-0 text-ink cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Nova pergunta</span>
@@ -123,7 +123,7 @@ export function DetailsTab({
         </div>
 
         {details.questions.length === 0 ? (
-          <p className="pl-3 text-[15px] text-[#5E4E70] italic">
+          <p className="pl-3 text-[15px] text-subtle italic">
             Aplique um tropo ou crie perguntas para amarrar seu personagem ao grupo.
           </p>
         ) : (
@@ -131,7 +131,7 @@ export function DetailsTab({
             {details.questions.map((q, index) => (
               <div
                 key={q.id}
-                className="kob-slide-in rounded-lg border-2 border-[#17111F]/20 bg-[#FAF5EC] p-3 space-y-1"
+                className="kob-slide-in rounded-lg border-2 border-line/20 bg-sheet p-3 space-y-1"
               >
                 <div className="flex items-start gap-2">
                   <span className="font-brush text-lg text-[#E5348B] leading-none mt-1 shrink-0">
@@ -144,13 +144,13 @@ export function DetailsTab({
                     value={q.question}
                     onValueChange={(v) => onUpdateQuestion(q.id, { question: v })}
                     placeholder={`Escreva a pergunta ${index + 1}...`}
-                    className="kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 text-[15px] font-bold leading-snug text-[#17111F]"
+                    className="kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 text-[15px] font-bold leading-snug text-ink"
                   />
                   <button
                     type="button"
                     aria-label={`Remover pergunta ${index + 1}`}
                     onClick={() => onRemoveQuestion(q.id)}
-                    className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+                    className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-cherry hover:bg-blush cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -162,7 +162,7 @@ export function DetailsTab({
                   value={q.answer}
                   onValueChange={(v) => onUpdateQuestion(q.id, { answer: v })}
                   placeholder="Clique para escrever sua resposta..."
-                  className="kob-ink-field w-full px-1.5 py-1 text-[15px] text-[#322640]"
+                  className="kob-ink-field w-full px-1.5 py-1 text-[15px] text-ink-soft"
                 />
               </div>
             ))}
@@ -219,12 +219,12 @@ function DetailBlock({
     <div
       data-testid={`details-block-${id}`}
       style={{ borderLeftColor: color }}
-      className="rounded-lg bg-[#FAF5EC]/80 border-l-4 pl-3 pr-2.5 py-2 min-w-0"
+      className="rounded-lg bg-sheet/80 border-l-4 pl-3 pr-2.5 py-2 min-w-0"
     >
       <div className="h-6 flex items-baseline gap-2 min-w-0 overflow-hidden mb-0.5">
         <label
           htmlFor={`details-${id}`}
-          className="block font-display text-lg uppercase tracking-wide leading-none text-[#17111F] whitespace-nowrap shrink-0"
+          className="block font-display text-lg uppercase tracking-wide leading-none text-ink whitespace-nowrap shrink-0"
         >
           {title}
         </label>

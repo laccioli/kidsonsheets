@@ -189,11 +189,11 @@ export function RelationshipsTab({
       <div
         ref={barRef}
         data-testid="relationships-bar"
-        className="sticky -top-4 max-lg:top-[62px] z-10 -mx-3.5 sm:-mx-4 -mt-3.5 sm:-mt-4 px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-2 bg-[#F3EADB] border-b-2 border-[#17111F]/15 flex flex-col gap-2"
+        className="sticky -top-4 max-lg:top-[62px] z-10 -mx-3.5 sm:-mx-4 -mt-3.5 sm:-mt-4 px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-2 bg-paper border-b-2 border-line/15 flex flex-col gap-2"
       >
         {/* Linha 1: contador (encolhe e quebra) e o botão de adicionar, sempre na ponta direita. */}
         <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 flex-1 text-sm tracking-[-0.01em] text-[#4A3B5C] font-medium">
+          <p className="min-w-0 flex-1 text-sm tracking-[-0.01em] text-muted font-medium">
             Amigos de bicicleta, irmãos, vizinhos ou rivais ({relationships.length}/50).
           </p>
           <button
@@ -218,7 +218,7 @@ export function RelationshipsTab({
                 tag: '',
               })
             }}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] disabled:opacity-50 font-display text-base uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Nova relação</span>
@@ -231,7 +231,7 @@ export function RelationshipsTab({
             data-testid="relationships-collapse-all"
             disabled={allIds.length === 0}
             onClick={() => updateCollapsed(allCollapsed ? new Set() : new Set(allIds))}
-            className="w-[40px] sm:w-[10.5rem] min-h-[40px] inline-flex items-center justify-center gap-1.5 px-0 sm:px-2 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+            className="w-[40px] sm:w-[10.5rem] min-h-[40px] inline-flex items-center justify-center gap-1.5 px-0 sm:px-2 py-1.5 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 text-sm font-bold text-ink cursor-pointer shrink-0"
           >
             {allCollapsed ? <ChevronsUpDown className="w-4 h-4" aria-hidden="true" /> : <ChevronsDownUp className="w-4 h-4" aria-hidden="true" />}
             <span className="max-sm:sr-only">{allCollapsed ? 'Abrir todas' : 'Recolher todas'}</span>
@@ -253,7 +253,7 @@ export function RelationshipsTab({
                   title={label}
                   disabled={relationships.length < 2}
                   onClick={() => applySort(next)}
-                  className="h-[40px] inline-flex items-center justify-center gap-0.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 pl-1.5 pr-1 cursor-pointer text-[#17111F] focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                  className="h-[40px] inline-flex items-center justify-center gap-0.5 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 pl-1.5 pr-1 cursor-pointer text-ink focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                 >
                   <span className="block h-6 w-6">{kind === 'loved' ? <ArcadeHeart filled /> : <ArcadeSkull filled />}</span>
                   {most ? <ArrowDown className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" /> : <ArrowUp className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />}
@@ -268,7 +268,7 @@ export function RelationshipsTab({
               aria-label={nameNext === 'name' ? 'Organizar de A a Z' : 'Organizar de Z a A'}
               disabled={relationships.length < 2}
               onClick={() => applySort(nameNext)}
-              className="min-h-[40px] min-w-[4.6rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-50 text-sm font-bold text-[#17111F] cursor-pointer shrink-0"
+              className="min-h-[40px] min-w-[4.6rem] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-50 text-sm font-bold text-ink cursor-pointer shrink-0"
             >
               {nameNext === 'name' ? <ArrowDownAZ className="w-4 h-4" aria-hidden="true" /> : <ArrowDownZA className="w-4 h-4" aria-hidden="true" />}
               <span>{nameNext === 'name' ? 'A–Z' : 'Z–A'}</span>
@@ -277,7 +277,7 @@ export function RelationshipsTab({
         </div>
         {/* Linha 3: busca na largura toda. */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E4E70]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
           <input
             type="text"
             data-testid="relationships-search"
@@ -285,7 +285,7 @@ export function RelationshipsTab({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome, parentesco ou texto..."
-            className="w-full min-h-[38px] max-lg:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 max-lg:pr-11 py-1 text-[15px] max-lg:text-[16px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
+            className="w-full min-h-[38px] max-lg:min-h-[44px] rounded-lg border-2 border-line bg-card pl-8 pr-9 max-lg:pr-11 py-1 text-[15px] max-lg:text-[16px] text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0]"
           />
           {query && (
             <button
@@ -293,7 +293,7 @@ export function RelationshipsTab({
               data-testid="relationships-search-clear"
               aria-label="Limpar busca"
               onClick={() => setQuery('')}
-              className="absolute right-1 max-lg:right-0 top-1/2 -translate-y-1/2 h-8 w-8 max-lg:h-11 max-lg:w-11 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+              className="absolute right-1 max-lg:right-0 top-1/2 -translate-y-1/2 h-8 w-8 max-lg:h-11 max-lg:w-11 inline-flex items-center justify-center rounded text-muted hover:bg-well cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -302,9 +302,9 @@ export function RelationshipsTab({
       </div>
 
       {relationships.length === 0 && pendingCards.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-[#B8A990] bg-[#FAF5EC]/70 p-6 text-center">
+        <div className="rounded-xl border-2 border-dashed border-rule bg-sheet/70 p-6 text-center">
           <TabRelationshipsIcon className="w-10 h-10 mx-auto mb-2" />
-          <p className="text-[15px] font-medium text-[#5E4E70]">
+          <p className="text-[15px] font-medium text-subtle">
             Nenhuma relação ainda. Quem pedala ao seu lado quando as luzes piscam?
           </p>
         </div>
@@ -317,7 +317,7 @@ export function RelationshipsTab({
           {/* Um array só: a key (id da relação) só é preservada dentro do mesmo array, e é ela que
               impede o cartão da mesa de remontar (e perder o foco) quando a primeira edição o grava. */}
           {entries.length === 0 && (
-            <p data-testid="relationships-search-empty" className="text-[15px] italic text-[#5E4E70] py-2">
+            <p data-testid="relationships-search-empty" className="text-[15px] italic text-subtle py-2">
               Nenhuma relação encontrada.
             </p>
           )}
@@ -458,7 +458,7 @@ function RelationshipCard({
       aria-label={collapsed ? 'Abrir relação' : 'Recolher relação'}
       title={collapsed ? 'Abrir' : 'Recolher'}
       onClick={onToggle}
-      className={`max-lg:order-2 lg:order-0 min-h-[34px] min-w-[34px] max-lg:min-w-[44px] ${hasRemove ? '' : 'max-lg:ml-auto'} inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]`}
+      className={`max-lg:order-2 lg:order-0 min-h-[34px] min-w-[34px] max-lg:min-w-[44px] ${hasRemove ? '' : 'max-lg:ml-auto'} inline-flex items-center justify-center rounded text-ink hover:bg-well cursor-pointer shrink-0 focus-visible:outline-3 focus-visible:outline-[#E5348B]`}
     >
       <ChevronDown className={`w-5 h-5 kob-chevron ${collapsed ? '-rotate-90' : ''}`} aria-hidden="true" />
     </button>
@@ -473,7 +473,7 @@ function RelationshipCard({
         title="Mover para cima"
         disabled={order.index <= 0}
         onClick={() => order.onMoveTo(rel.id, order.index - 1)}
-        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-ink hover:bg-well disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
       >
         <ArrowUp className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -484,7 +484,7 @@ function RelationshipCard({
         title="Mover para baixo"
         disabled={order.index >= order.last}
         onClick={() => order.onMoveTo(rel.id, order.index + 1)}
-        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-[#17111F] hover:bg-[#EAE0CE] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-[34px] min-w-[44px] lg:min-h-0 lg:h-[17px] lg:min-w-[22px] inline-flex items-center justify-center rounded text-ink hover:bg-well disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
       >
         <ArrowDown className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -499,7 +499,7 @@ function RelationshipCard({
         onPointerCancel={order.onDragCancel}
         onLostPointerCapture={order.onDragCancel}
         style={{ touchAction: 'none' }}
-        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[44px] lg:min-w-[22px] items-center justify-center rounded text-[#5E4E70] hover:bg-[#EAE0CE] cursor-grab active:cursor-grabbing"
+        className="inline-flex min-h-[34px] max-lg:min-h-[44px] min-w-[44px] lg:min-w-[22px] items-center justify-center rounded text-subtle hover:bg-well cursor-grab active:cursor-grabbing"
       >
         <GripVertical className="w-4 h-4" aria-hidden="true" />
       </span>
@@ -514,13 +514,13 @@ function RelationshipCard({
       value={rel.name}
       onChange={(e) => onUpdate(rel.id, { name: e.target.value })}
       placeholder="Nome da pessoa..."
-      className={`kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-[#17111F] ${extra}`}
+      className={`kob-ink-field flex-1 min-w-0 px-1.5 py-0.5 font-display text-xl tracking-wide text-ink ${extra}`}
     />
   )
   const tagChip = tag ? (
     <span
       data-testid="relationship-tag"
-      className="block shrink-0 min-w-0 max-w-[calc(100%-13rem)] lg:max-w-[9rem] truncate whitespace-nowrap rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0 text-xs leading-5 font-bold text-[#17111F] max-lg:order-5 max-lg:ml-auto"
+      className="block shrink-0 min-w-0 max-w-[calc(100%-13rem)] lg:max-w-[9rem] truncate whitespace-nowrap rounded-full border-2 border-line bg-[#F2C230] px-2.5 py-0 text-xs leading-5 font-bold text-ink max-lg:order-5 max-lg:ml-auto"
     >
       {tag}
     </span>
@@ -535,8 +535,8 @@ function RelationshipCard({
       onClick={() => setTab(id)}
       className={`h-[30px] inline-flex items-center gap-1.5 px-3 rounded-t-md border-2 border-b-0 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
         tab === id
-          ? 'bg-[#FFFDF7] border-[#17111F] text-[#17111F]'
-          : 'bg-[#EAE0CE] border-[#17111F]/30 text-[#5E4E70] hover:text-[#17111F]'
+          ? 'bg-card border-line text-ink'
+          : 'bg-well border-line/30 text-subtle hover:text-ink'
       }`}
     >
       {label}
@@ -552,7 +552,7 @@ function RelationshipCard({
       data-virtual={virtual ? 'true' : 'false'}
       data-collapsed={collapsed ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : 'false'}
-      className={`relative kob-slide-in rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] p-3 space-y-1 ${
+      className={`relative kob-slide-in rounded-lg border-2 border-line bg-sheet p-3 space-y-1 ${
         dragging ? 'shadow-[6px_8px_0_#17111F]' : 'shadow-[2px_2px_0_#17111F]'
       }`}
     >
@@ -578,7 +578,7 @@ function RelationshipCard({
             data-testid="relationship-remove"
             aria-label={`Remover relação ${rel.name || idx + 1}`}
             onClick={() => onRemove(rel.id)}
-            className="max-lg:order-1 max-lg:ml-auto max-lg:min-w-[44px] lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+            className="max-lg:order-1 max-lg:ml-auto max-lg:min-w-[44px] lg:order-3 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded text-cherry hover:bg-blush cursor-pointer"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -592,9 +592,9 @@ function RelationshipCard({
               data-testid="relationship-linked"
               data-target-id={linked.id}
               title={`Ficha de ${linked.owner_username}`}
-              className="inline-flex min-w-0 items-center gap-2 rounded-full border-2 border-[#17111F] bg-[#FFFDF7] py-0.5 pl-0.5 pr-3 text-sm font-bold text-[#17111F]"
+              className="inline-flex min-w-0 items-center gap-2 rounded-full border-2 border-line bg-card py-0.5 pl-0.5 pr-3 text-sm font-bold text-ink"
             >
-              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#17111F] bg-[#EAE0CE] flex items-center justify-center text-[#6B3FA0]">
+              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-line bg-well flex items-center justify-center text-grape">
                 {linked.portrait_url ? (
                   <img src={linked.portrait_url} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -606,7 +606,7 @@ function RelationshipCard({
             </span>
           )}
           {virtual && (
-            <p data-testid="relationship-virtual-hint" className="text-xs font-semibold text-[#5E4E70]">
+            <p data-testid="relationship-virtual-hint" className="text-xs font-semibold text-subtle">
               Da sua mesa. Preencha para guardar na ficha.
             </p>
           )}
@@ -614,7 +614,7 @@ function RelationshipCard({
       )}
 
       <div className="flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Parentesco">
-        <span className="max-sm:basis-full text-xs font-bold uppercase tracking-wide text-[#5E4E70] mr-1">Parentesco</span>
+        <span className="max-sm:basis-full text-xs font-bold uppercase tracking-wide text-subtle mr-1">Parentesco</span>
         {TAG_PRESETS.map((p) => (
           <button
             key={p}
@@ -624,8 +624,8 @@ function RelationshipCard({
             onClick={() => onUpdate(rel.id, { tag: rel.tag === p ? '' : p })}
             className={`min-h-[34px] max-sm:min-h-[44px] whitespace-nowrap px-3 max-sm:px-2.5 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
               rel.tag === p
-                ? 'bg-[#F2C230] border-[#17111F] text-[#17111F]'
-                : 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
+                ? 'bg-[#F2C230] border-line text-ink'
+                : 'bg-card border-line/40 text-muted hover:border-line'
             }`}
           >
             {p}
@@ -638,7 +638,7 @@ function RelationshipCard({
             aria-pressed="true"
             title="Clique para remover"
             onClick={() => onUpdate(rel.id, { tag: '' })}
-            className="min-h-[34px] max-sm:min-h-[44px] whitespace-nowrap max-w-full truncate px-3 max-sm:px-2.5 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#F2C230] border-[#17111F] text-[#17111F]"
+            className="min-h-[34px] max-sm:min-h-[44px] whitespace-nowrap max-w-full truncate px-3 max-sm:px-2.5 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#F2C230] border-line text-ink"
           >
             {tag}
           </button>
@@ -665,7 +665,7 @@ function RelationshipCard({
               }
             }}
             placeholder="Amigo, tio, vizinha..."
-            className="kob-ink-field min-w-0 w-40 max-lg:min-h-[44px] px-1.5 py-0.5 text-[15px] max-lg:text-[16px] text-[#322640]"
+            className="kob-ink-field min-w-0 w-40 max-lg:min-h-[44px] px-1.5 py-0.5 text-[15px] max-lg:text-[16px] text-ink-soft"
           />
         ) : (
           <button
@@ -674,14 +674,14 @@ function RelationshipCard({
             aria-label="Personalizar parentesco"
             title="Escrever outro parentesco"
             onClick={startTagEdit}
-            className="min-h-[34px] min-w-[34px] max-sm:min-h-[44px] max-sm:min-w-[44px] inline-flex items-center justify-center rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]"
+            className="min-h-[34px] min-w-[34px] max-sm:min-h-[44px] max-sm:min-w-[44px] inline-flex items-center justify-center rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] bg-card border-line/40 text-muted hover:border-line"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <div role="tablist" aria-label={`Relação ${idx + 1}`} className="flex items-end gap-1 pt-1 border-b-2 border-[#17111F]/25">
+      <div role="tablist" aria-label={`Relação ${idx + 1}`} className="flex items-end gap-1 pt-1 border-b-2 border-line/25">
         {tabBtn('about', 'Laço', 'relationship-tab-about')}
         {tabBtn(
           'question',
@@ -693,7 +693,7 @@ function RelationshipCard({
               <span
                 data-testid="relationship-question-dot"
                 aria-label="Tem pergunta"
-                className="h-2 w-2 rounded-full bg-[#E5348B] border border-[#17111F]"
+                className="h-2 w-2 rounded-full bg-[#E5348B] border border-line"
               />
             )}
           </>,
@@ -712,8 +712,8 @@ function RelationshipCard({
                 onClick={() => onUpdate(rel.id, { icon: ic })}
                 className={`h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 inline-flex items-center justify-center rounded-md border-2 p-0 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                   on
-                    ? 'bg-[#FFFDF7] border-[#17111F] shadow-[2px_2px_0_#17111F] ring-2 ring-[#F2C230]'
-                    : 'bg-[#FFFDF7]/60 border-[#17111F]/55 hover:bg-[#FFFDF7] hover:border-[#17111F]'
+                    ? 'bg-card border-line shadow-[2px_2px_0_#17111F] ring-2 ring-[#F2C230]'
+                    : 'bg-card/60 border-line/55 hover:bg-card hover:border-line'
                 }`}
               >
                 <span className="block h-5 w-5">{ic === 'heart' ? <ArcadeHeart filled={on} /> : <ArcadeSkull filled={on} />}</span>
@@ -731,7 +731,7 @@ function RelationshipCard({
           value={rel.description}
           onValueChange={(v) => onUpdate(rel.id, { description: v })}
           placeholder="Como se conheceram, segredos em comum ou rixas..."
-          className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-[#322640] leading-snug"
+          className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-ink-soft leading-snug"
         />
       ) : (
         <div role="tabpanel" className="space-y-2 pt-1">
@@ -747,11 +747,11 @@ function RelationshipCard({
                   className={`min-h-[36px] px-3 rounded-full border-2 text-sm font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                     rel.kind === k
                       ? k === 'positive'
-                        ? 'bg-[#3FB5A8] border-[#17111F] text-[#17111F]'
+                        ? 'bg-[#3FB5A8] border-line text-ink'
                         : k === 'negative'
-                          ? 'bg-[#E5348B] border-[#17111F] text-[#17111F]'
-                          : 'bg-[#A77BD9] border-[#17111F] text-[#17111F]'
-                      : 'bg-[#FFFDF7] border-[#17111F]/40 text-[#4A3B5C] hover:border-[#17111F]'
+                          ? 'bg-[#E5348B] border-line text-ink'
+                          : 'bg-[#A77BD9] border-line text-ink'
+                      : 'bg-card border-line/40 text-muted hover:border-line'
                   }`}
                 >
                   {KIND_LABEL[k]}
@@ -764,7 +764,7 @@ function RelationshipCard({
               disabled={!rel.kind}
               onClick={roll}
               title={rel.kind ? 'Sortear uma pergunta do livro' : 'Escolha o tipo primeiro'}
-              className="min-h-[36px] inline-flex items-center gap-1.5 pl-2 pr-3 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+              className="min-h-[36px] inline-flex items-center gap-1.5 pl-2 pr-3 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
             >
               <PolyhedralDie die="d6" className="w-6 h-6" />
               <span>Sortear</span>
@@ -775,14 +775,14 @@ function RelationshipCard({
               disabled={!rel.kind}
               aria-haspopup="dialog"
               onClick={() => setListOpen(true)}
-              className="min-h-[36px] px-3 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold text-[#17111F] cursor-pointer"
+              className="min-h-[36px] px-3 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold text-ink cursor-pointer"
             >
               Escolher da lista
             </button>
           </div>
 
           {kindIsDraft && (
-            <p data-testid="relationship-question-draft" className="text-xs font-semibold text-[#7A4B06]">
+            <p data-testid="relationship-question-draft" className="text-xs font-semibold text-amber-deep">
               {DRAFT_NOTE}
             </p>
           )}
@@ -791,7 +791,7 @@ function RelationshipCard({
             <div
               role="alert"
               data-testid="relationship-question-confirm"
-              className="rounded-lg border-2 border-[#9E5B04] bg-[#FFF3D6] px-3 py-2 text-[14px] leading-snug text-[#4A3B5C]"
+              className="rounded-lg border-2 border-[#9E5B04] bg-cream px-3 py-2 text-[14px] leading-snug text-muted"
             >
               <p>Trocar a pergunta? A sua resposta fica.</p>
               <div className="mt-1.5 flex flex-wrap gap-2">
@@ -799,7 +799,7 @@ function RelationshipCard({
                   type="button"
                   data-testid="relationship-question-confirm-yes"
                   onClick={() => swap(pending)}
-                  className="min-h-[34px] px-3 rounded-md border-2 border-[#17111F] bg-[#F2C230] text-sm font-bold text-[#17111F] cursor-pointer"
+                  className="min-h-[34px] px-3 rounded-md border-2 border-line bg-[#F2C230] text-sm font-bold text-ink cursor-pointer"
                 >
                   Trocar
                 </button>
@@ -807,7 +807,7 @@ function RelationshipCard({
                   type="button"
                   data-testid="relationship-question-confirm-no"
                   onClick={() => setPending(null)}
-                  className="min-h-[34px] px-3 rounded-md border-2 border-[#17111F] bg-[#FFFDF7] text-sm font-bold text-[#17111F] cursor-pointer"
+                  className="min-h-[34px] px-3 rounded-md border-2 border-line bg-card text-sm font-bold text-ink cursor-pointer"
                 >
                   Manter
                 </button>
@@ -820,13 +820,13 @@ function RelationshipCard({
               key={qKey}
               data-testid="relationship-question"
               data-number={current?.number ?? ''}
-              className="kob-q-in text-[15px] font-semibold leading-snug text-[#17111F]"
+              className="kob-q-in text-[15px] font-semibold leading-snug text-ink"
             >
               {current && <span className="font-brush text-lg text-[#E5348B] mr-1.5">nº {current.number}</span>}
               {rel.question}
             </p>
           ) : (
-            <p className="text-[14px] italic text-[#5E4E70]">
+            <p className="text-[14px] italic text-subtle">
               {rel.kind ? 'Sorteie uma pergunta ou escolha da lista.' : 'Escolha o tipo para sortear uma pergunta.'}
             </p>
           )}
@@ -839,7 +839,7 @@ function RelationshipCard({
             value={rel.answer}
             onValueChange={(v) => onUpdate(rel.id, { answer: v })}
             placeholder="Escreva a resposta..."
-            className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-[#322640] leading-snug"
+            className="kob-ink-field w-full px-1.5 py-1 text-[15px] max-lg:text-[16px] text-ink-soft leading-snug"
           />
         </div>
       )}
@@ -856,7 +856,7 @@ function RelationshipCard({
           onClose={() => setListOpen(false)}
         >
           {kindIsDraft && (
-            <p data-testid="relationship-question-draft-list" className="px-4 pt-3 text-xs font-semibold text-[#7A4B06]">
+            <p data-testid="relationship-question-draft-list" className="px-4 pt-3 text-xs font-semibold text-amber-deep">
               {DRAFT_NOTE}
             </p>
           )}
@@ -878,20 +878,20 @@ function RelationshipCard({
                       }}
                       className={`w-full text-left flex items-start gap-2.5 rounded-lg border-2 px-3 py-2 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                         used
-                          ? 'bg-[#EAE0CE]/80 border-[#9E8C72] hover:border-[#17111F]'
-                          : 'bg-[#FAF5EC] border-[#17111F] shadow-[2px_2px_0_#17111F] hover:bg-[#FFFDF7]'
+                          ? 'bg-well/80 border-rule-deep hover:border-line'
+                          : 'bg-sheet border-line shadow-[2px_2px_0_#17111F] hover:bg-card'
                       }`}
                     >
                       <span className="font-brush text-lg leading-none mt-1 shrink-0 text-[#E5348B]">nº {p.number}</span>
                       <span
                         className={`flex-1 min-w-0 text-[15px] font-semibold leading-snug ${
-                          used ? 'line-through text-[#6E5D80]' : 'text-[#17111F]'
+                          used ? 'line-through text-faint' : 'text-ink'
                         }`}
                       >
                         {p.text}
                       </span>
                       {(used || mine) && (
-                        <span className="text-xs font-bold text-[#4A3B5C] border border-[#9E8C72] rounded-full px-2 py-0.5 shrink-0">
+                        <span className="text-xs font-bold text-muted border border-rule-deep rounded-full px-2 py-0.5 shrink-0">
                           {mine ? 'Esta relação' : 'Em uso'}
                         </span>
                       )}

@@ -19,8 +19,8 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
     >
       <div className="flex items-center justify-between gap-2 mb-1.5 shrink-0 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Bandage className="w-5 h-5 shrink-0 text-[#B8282E]" aria-hidden="true" />
-          <h2 className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none truncate">
+          <Bandage className="w-5 h-5 shrink-0 text-cherry" aria-hidden="true" />
+          <h2 className="font-display text-xl uppercase tracking-wide text-ink leading-none truncate">
             DESVANTAGENS
           </h2>
         </div>
@@ -29,7 +29,7 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
           <span
             data-testid="injuries-count"
             aria-label={`${injuries.length} de ${MAX_INJURIES} desvantagens`}
-            className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] border border-[#17111F]/50 text-[#17111F]"
+            className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-well border border-line/50 text-ink"
           >
             {injuries.length}/{MAX_INJURIES}
           </span>
@@ -42,7 +42,7 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
             aria-label="Adicionar desvantagem"
             title={atLimit ? 'Limite de 12 desvantagens atingido' : 'Adicionar desvantagem'}
             onClick={onAdd}
-            className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-45 text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-45 text-ink shadow-[2px_2px_0_#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
           </button>
@@ -51,7 +51,7 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
 
       <div className="flex-1 min-h-0 overflow-y-auto kob-scroll-compact pr-1">
         {injuries.length === 0 ? (
-          <p className="text-[14px] text-[#5E4E70] italic py-1.5 leading-snug">
+          <p className="text-[14px] text-subtle italic py-1.5 leading-snug">
             Nenhuma desvantagem por enquanto.
           </p>
         ) : (
@@ -60,19 +60,19 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
               <li
                 key={injury.id}
                 data-testid="injury-item"
-                className="flex items-center gap-1.5 rounded-md border border-[#17111F]/20 bg-[#FAF5EC] px-2 py-0.5 min-w-0"
+                className="flex items-center gap-1.5 rounded-md border border-line/20 bg-sheet px-2 py-0.5 min-w-0"
               >
                 <button
                   type="button"
                   onClick={() => onEdit(injury)}
                   title={`Editar desvantagem: ${injury.name}`}
-                  className="flex-1 min-w-0 min-h-[26px] text-left text-[14px] font-bold text-[#17111F] hover:text-[#6B3FA0] truncate cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
+                  className="flex-1 min-w-0 min-h-[26px] text-left text-[14px] font-bold text-ink hover:text-grape truncate cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
                 >
                   {injury.name}
                 </button>
 
                 {injury.stat !== null && (
-                  <span className="shrink-0 rounded border border-[#B8282E]/60 bg-[#FDECEB] px-1.5 py-0.5 text-[12px] font-bold leading-none text-[#B8282E]">
+                  <span className="shrink-0 rounded border border-[#B8282E]/60 bg-blush px-1.5 py-0.5 text-[12px] font-bold leading-none text-cherry">
                     −{injury.penalty} {ATTRIBUTE_LABELS[injury.stat]}
                   </span>
                 )}
@@ -83,7 +83,7 @@ export function InjuriesCard({ injuries, onAdd, onEdit, onRemove }: InjuriesCard
                   aria-label={`Remover desvantagem ${injury.name}`}
                   title="Remover desvantagem"
                   onClick={() => onRemove(injury.id)}
-                  className="h-[26px] w-[26px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B8282E]"
+                  className="h-[26px] w-[26px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded text-cherry hover:bg-blush cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B8282E]"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>

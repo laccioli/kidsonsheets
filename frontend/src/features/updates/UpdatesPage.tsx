@@ -10,10 +10,10 @@ function formatDatePt(iso: string): string {
 
 function ItemList({ items }: { items: ChangelogItem[] }) {
   return (
-    <ul className="space-y-2 text-[15px] leading-relaxed text-[#322640] list-disc pl-5">
+    <ul className="space-y-2 text-[15px] leading-relaxed text-ink-soft list-disc pl-5">
       {items.map((item, itemIdx) => (
         <li key={itemIdx}>
-          {item.title && <strong className="font-bold text-[#17111F]">{item.title}: </strong>}
+          {item.title && <strong className="font-bold text-ink">{item.title}: </strong>}
           <span>{item.text}</span>
         </li>
       ))}
@@ -44,12 +44,12 @@ export function UpdatesPage() {
           {current && (
             <div
               data-testid="updates-current-version"
-              className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] text-[#17111F] shadow-[3px_3px_0_#11081F]"
+              className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border-2 border-line bg-[#F2C230] text-ink shadow-[3px_3px_0_#11081F]"
             >
               <span className="font-display text-lg uppercase tracking-wide leading-none">
                 Versão atual: {current.version}
               </span>
-              <span className="text-xs font-bold text-[#4A3B5C]">
+              <span className="text-xs font-bold text-muted">
                 · {formatDatePt(current.date)}
               </span>
             </div>
@@ -61,23 +61,23 @@ export function UpdatesPage() {
             <article
               key={entry.version}
               data-testid="updates-card"
-              className="rounded-xl border-2 border-[#17111F] bg-[#F3EADB] text-[#17111F] p-5 shadow-[4px_4px_0_#11081F] kob-rise-in"
+              className="rounded-xl border-2 border-line bg-paper text-ink p-5 shadow-[4px_4px_0_#11081F] kob-rise-in"
               style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
             >
-              <header className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-[#C7B9A1]">
+              <header className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-rule">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex items-center px-3 py-0.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F]">
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-md border-2 border-line bg-[#F2C230] font-display text-xl uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F]">
                     v{entry.version}
                   </span>
                   {idx === 0 && (
-                    <span className="font-brush text-lg text-[#B51766] leading-none">
+                    <span className="font-brush text-lg text-berry leading-none">
                       Mais recente
                     </span>
                   )}
                 </div>
                 <time
                   dateTime={entry.date}
-                  className="text-xs font-bold uppercase tracking-wider text-[#5E4E70]"
+                  className="text-xs font-bold uppercase tracking-wider text-subtle"
                 >
                   {formatDatePt(entry.date)}
                 </time>
@@ -89,9 +89,9 @@ export function UpdatesPage() {
                 <div className="space-y-5">
                   {entry.sections.map((section) => (
                     <section key={section.title} data-testid="updates-section">
-                      <h3 className="mb-2 flex items-center gap-2 font-display text-xl uppercase tracking-wide text-[#B51766] leading-none">
+                      <h3 className="mb-2 flex items-center gap-2 font-display text-xl uppercase tracking-wide text-berry leading-none">
                         <span>{section.title}</span>
-                        <span className="flex-1 border-t-2 border-dashed border-[#C7B9A1]" aria-hidden="true" />
+                        <span className="flex-1 border-t-2 border-dashed border-rule" aria-hidden="true" />
                       </h3>
                       <ItemList items={section.items} />
                     </section>

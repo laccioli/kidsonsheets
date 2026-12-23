@@ -22,7 +22,7 @@ interface GmNpcPickerProps {
   listClass?: string
 }
 
-const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
 const FIELD = FIELD_BESIDE
 const BTN = BTN_ACTION
 
@@ -91,7 +91,7 @@ export function GmNpcPicker({
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative block flex-1 min-w-[10rem]">
           <span className="sr-only">Buscar NPC</span>
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B3FA0]" aria-hidden="true" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-grape" aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -105,7 +105,7 @@ export function GmNpcPicker({
           data-testid="gm-npc-quick-new"
           aria-expanded={creating}
           onClick={() => setCreating((v) => !v)}
-          className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+          className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-ink shadow-[2px_2px_0_#17111F]`}
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Criar NPC
@@ -115,7 +115,7 @@ export function GmNpcPicker({
       {creating && (
         <form
           data-testid="gm-npc-quick-form"
-          className="rounded-lg border-2 border-dashed border-[#17111F]/60 bg-[#FFFDF7] p-2.5 flex flex-col gap-2"
+          className="rounded-lg border-2 border-dashed border-line/60 bg-card p-2.5 flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             void create()
@@ -137,7 +137,7 @@ export function GmNpcPicker({
                 aria-label="Sortear nome"
                 title="Sortear nome"
                 onClick={() => setName(rollSceneName())}
-                className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F]`}
+                className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-ink`}
               >
                 <Dices className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
               </button>
@@ -150,18 +150,18 @@ export function GmNpcPicker({
             <GmNpcCategoryPicker idPrefix={formId} categories={categories} value={category} onChange={setCategory} />
           </div>
           {error && (
-            <p role="alert" className="m-0 text-xs font-medium text-[#B8282E]">
+            <p role="alert" className="m-0 text-xs font-medium text-cherry">
               {error}
             </p>
           )}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setCreating(false)} className={`${BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F]`}>
+            <button type="button" onClick={() => setCreating(false)} className={`${BTN} bg-card hover:bg-paper text-ink`}>
               Cancelar
             </button>
             <button
               type="submit"
               disabled={!name.trim() || saving}
-              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-ink shadow-[2px_2px_0_#17111F]`}
             >
               Criar e adicionar
             </button>
@@ -170,16 +170,16 @@ export function GmNpcPicker({
       )}
 
       {list === null ? (
-        <p className="m-0 text-sm text-[#4A3B5C]">{loadError ? 'Não foi possível carregar.' : 'Carregando...'}</p>
+        <p className="m-0 text-sm text-muted">{loadError ? 'Não foi possível carregar.' : 'Carregando...'}</p>
       ) : list.length === 0 ? (
-        <p className="m-0 text-[15px] text-[#5E4E70] italic py-2 text-center">Nenhum NPC nesta mesa ainda.</p>
+        <p className="m-0 text-[15px] text-subtle italic py-2 text-center">Nenhum NPC nesta mesa ainda.</p>
       ) : groups.length === 0 ? (
-        <p className="m-0 text-[15px] text-[#5E4E70] italic py-2 text-center">Nenhum NPC encontrado.</p>
+        <p className="m-0 text-[15px] text-subtle italic py-2 text-center">Nenhum NPC encontrado.</p>
       ) : (
         <div className={`${listClass} overflow-y-auto flex flex-col gap-2 pr-1`}>
           {groups.map((g) => (
             <div key={g.key}>
-              <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]">{g.label}</p>
+              <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-subtle">{g.label}</p>
               <ul className="m-0 mt-1 p-0 list-none flex flex-col gap-1.5">
                 {g.items.map((npc) => {
                   const picked = isPicked(npc)
@@ -190,19 +190,19 @@ export function GmNpcPicker({
                         aria-pressed={picked}
                         disabled={(picked && lockPicked) || (!picked && full)}
                         onClick={() => onPick(npc)}
-                        className={`w-full min-h-[44px] flex items-center gap-2 text-left rounded-lg border-2 border-[#17111F] px-3 py-1.5 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-                          picked ? 'bg-[#E6F4F1]' : 'bg-[#FFFDF7] hover:bg-[#F3EADB] disabled:opacity-50'
+                        className={`w-full min-h-[44px] flex items-center gap-2 text-left rounded-lg border-2 border-line px-3 py-1.5 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+                          picked ? 'bg-mint' : 'bg-card hover:bg-paper disabled:opacity-50'
                         }`}
                       >
-                        <Users className="w-4 h-4 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
+                        <Users className="w-4 h-4 shrink-0 text-grape" aria-hidden="true" />
                         <span className="flex-1 min-w-0">
                           <span className="block text-[15px] font-bold leading-snug break-words">{npc.name}</span>
                           {npc.trope && (
-                            <span className="block text-xs text-[#4A3B5C] leading-snug break-words">{npc.trope}</span>
+                            <span className="block text-xs text-muted leading-snug break-words">{npc.trope}</span>
                           )}
                         </span>
                         {picked && (
-                          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-[#0F4D46]">
+                          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-pine">
                             <Check className="w-4 h-4" aria-hidden="true" />
                             {lockPicked ? 'Na cena' : ''}
                           </span>

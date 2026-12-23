@@ -4,6 +4,7 @@ import { BookUser, Bug, KeyRound, LogOut, Menu, ScrollText, ShieldCheck, Users, 
 import { useAuth } from '../features/auth/AuthContext'
 import { BugDialog } from './BugDialog'
 import { KidsOnSheetsLogo } from './KidsOnSheetsLogo'
+import { ThemeSwitch } from './ThemeSwitch'
 
 interface AppNavProps {
   /** Destino ativo da barra (recebe `aria-current="page"`). */
@@ -69,14 +70,14 @@ export function AppNav({ active }: AppNavProps) {
   const linkClass = (is: boolean) =>
     `${LINK_BASE} ${
       is
-        ? 'bg-[#F2C230] text-[#17111F]'
+        ? 'bg-[#F2C230] text-ink'
         : 'text-[#F3EADB] hover:bg-[#351D57]'
     }`
 
   const mobileItemClass = (is: boolean) =>
     `w-full min-h-[48px] px-3.5 rounded-lg flex items-center gap-3 text-[15px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230] ${
       is
-        ? 'bg-[#F2C230] text-[#17111F]'
+        ? 'bg-[#F2C230] text-ink'
         : 'text-[#F3EADB] hover:bg-[#351D57]'
     }`
 
@@ -127,6 +128,8 @@ export function AppNav({ active }: AppNavProps) {
           </>
         )}
 
+        <ThemeSwitch className="max-sm:hidden ml-1" />
+
         <button
           ref={menuBtnRef}
           type="button"
@@ -153,6 +156,11 @@ export function AppNav({ active }: AppNavProps) {
         >
           <div className="px-3.5 py-2 mb-1 border-b border-[#6B3FA0]/50 text-xs font-semibold text-[#C7AFE8] truncate">
             Jogador: {user?.username}
+          </div>
+
+          <div className="sm:hidden min-h-[48px] px-3.5 flex items-center justify-between gap-3 text-[15px] font-semibold">
+            <span aria-hidden="true">Modo escuro</span>
+            <ThemeSwitch />
           </div>
 
           <div className="flex flex-col gap-1">

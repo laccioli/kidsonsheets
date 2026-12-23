@@ -14,9 +14,9 @@ interface GmSessionClockProps {
   onAuthError: (err: unknown) => boolean
 }
 
-const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
 const FIELD =
-  'w-full min-w-0 min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-2.5 text-[15px] max-[70rem]:text-[16px] font-bold text-[#17111F] placeholder:font-normal placeholder:text-[#8A7B9B] focus:outline-none focus:border-[#6B3FA0]'
+  'w-full min-w-0 min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card px-2.5 text-[15px] max-[70rem]:text-[16px] font-bold text-ink placeholder:font-normal placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0]'
 const TEXT_KEYS = ['day', 'time', 'scene'] as const
 
 type TextKey = (typeof TEXT_KEYS)[number]
@@ -142,16 +142,16 @@ export function GmSessionClock({ campaignId, archived, initial, onAuthError }: G
     <section
       data-testid="gm-clock"
       aria-labelledby="gm-clock-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:shrink-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:shrink-0"
     >
-      <GmSceneTitle id="gm-clock-h" icon={<Clock className="w-4 h-4" aria-hidden="true" />} seal="text-[#6B3FA0]">
+      <GmSceneTitle id="gm-clock-h" icon={<Clock className="w-4 h-4" aria-hidden="true" />} seal="text-grape">
         Relógio da sessão
       </GmSceneTitle>
       <div className="mt-2 flex items-start gap-2">
         <p
           data-testid="gm-clock-line"
           className={`m-0 flex-1 min-w-0 font-display text-2xl leading-tight break-words ${
-            hasLine ? 'text-[#26153F]' : 'text-[#6E5D80]'
+            hasLine ? 'text-ink-soft' : 'text-faint'
           }`}
         >
           {hasLine ? (
@@ -187,8 +187,8 @@ export function GmSessionClock({ campaignId, archived, initial, onAuthError }: G
             }}
             className={`h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
               editing
-                ? 'border-2 border-[#17111F] bg-[#F2C230] text-[#17111F]'
-                : 'text-[#6B3FA0] hover:bg-[#F3EADB]'
+                ? 'border-2 border-line bg-[#F2C230] text-ink'
+                : 'text-grape hover:bg-paper'
             }`}
           >
             {editing ? <Check className="w-4 h-4" aria-hidden="true" /> : <Pencil className="w-4 h-4" aria-hidden="true" />}
@@ -212,7 +212,7 @@ export function GmSessionClock({ campaignId, archived, initial, onAuthError }: G
         </>
       )}
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}

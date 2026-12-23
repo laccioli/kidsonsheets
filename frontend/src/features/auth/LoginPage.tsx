@@ -145,18 +145,18 @@ export function LoginPage() {
           />
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-5">
-            <h2 className="font-display uppercase tracking-wide text-[#17111F] leading-none text-4xl">
+            <h2 className="font-display uppercase tracking-wide text-ink leading-none text-4xl">
               {mode === 'login' ? 'Entrar' : 'Criar conta'}
             </h2>
             {mode === 'register' && (
-              <span className="font-brush text-lg text-[#B51766] -rotate-2">Novo jogador</span>
+              <span className="font-brush text-lg text-berry -rotate-2">Novo jogador</span>
             )}
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3.5 py-2.5 text-[15px] font-medium text-[#7A181D]"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-blush px-3.5 py-2.5 text-[15px] font-medium text-cherry-ink"
             >
               <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -167,7 +167,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-username"
-                className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
+                className="block text-xs font-bold uppercase tracking-wider text-muted mb-1"
               >
                 Nome de usuário
               </label>
@@ -180,10 +180,10 @@ export function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="ex: michael.wheeler"
-                className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
+                className="w-full min-h-[46px] rounded-lg border-2 border-line bg-card px-3.5 py-2 text-base font-medium text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
               />
               {mode === 'register' && (
-                <p className="mt-1 text-xs text-[#4A3B5C]">
+                <p className="mt-1 text-xs text-muted">
                   3 a 32 caracteres: letras, números, ponto, hífen ou underline.
                 </p>
               )}
@@ -192,7 +192,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
+                className="block text-xs font-bold uppercase tracking-wider text-muted mb-1"
               >
                 Senha secreta
               </label>
@@ -205,7 +205,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mínimo de 8 caracteres"
-                className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
+                className="w-full min-h-[46px] rounded-lg border-2 border-line bg-card px-3.5 py-2 text-base font-medium text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
               />
             </div>
 
@@ -213,18 +213,18 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="register-invite"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1"
+                  className="block text-xs font-bold uppercase tracking-wider text-muted mb-1"
                 >
                   Código de convite
                 </label>
                 <p
                   id="register-invite-info-text"
                   data-testid="register-invite-info-text"
-                  className="mb-2 flex items-start gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/40 px-3 py-2 text-sm font-semibold text-[#17111F]"
+                  className="mb-2 flex items-start gap-2 rounded-lg border-2 border-line bg-[#F2C230]/40 px-3 py-2 text-sm font-semibold text-ink"
                 >
                   <Info
                     data-testid="register-invite-info"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#482475]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-grape-deep"
                     aria-hidden="true"
                   />
                   <span>
@@ -243,7 +243,7 @@ export function LoginPage() {
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
                   placeholder="KIDS-XXXX-XXXX"
-                  className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
+                  className="w-full min-h-[46px] rounded-lg border-2 border-line bg-card px-3.5 py-2 text-base font-medium text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55"
                 />
               </div>
             )}
@@ -252,7 +252,7 @@ export function LoginPage() {
               type="submit"
               data-testid="login-submit"
               disabled={submitting || loading}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[#17111F] font-display text-xl uppercase tracking-wider px-4 py-2 shadow-[3px_3px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-ink font-display text-xl uppercase tracking-wider px-4 py-2 shadow-[3px_3px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
             >
               {submitting ? (
                 <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
@@ -269,15 +269,15 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 pt-4 border-t-2 border-dashed border-[#C7B9A1] flex items-center justify-between gap-2 text-[15px]">
-            <span className="text-[#4A3B5C] font-medium">
+          <div className="mt-5 pt-4 border-t-2 border-dashed border-rule flex items-center justify-between gap-2 text-[15px]">
+            <span className="text-muted font-medium">
               {mode === 'login' ? 'Primeira vez na cidade?' : 'Já tem uma conta?'}
             </span>
             <button
               type="button"
               data-testid="auth-toggle"
               onClick={handleToggleMode}
-              className="min-h-[44px] px-2 font-bold text-[#6B3FA0] hover:text-[#482475] underline decoration-2 underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
+              className="min-h-[44px] px-2 font-bold text-grape hover:text-grape-deep underline decoration-2 underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
             >
               {mode === 'login' ? 'Criar conta' : 'Já tenho conta'}
             </button>

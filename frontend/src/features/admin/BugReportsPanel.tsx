@@ -8,9 +8,9 @@ import { MenuDialog } from '../sheet/components/MenuDialog'
 const BTN_ROW =
   'min-h-[44px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-lg border-2 disabled:opacity-60 text-[15px] font-bold cursor-pointer [&>svg]:shrink-0'
 const BTN_LIGHT =
-  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_GOLD =
-  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 
 function formatDateTime(iso: string): string {
   const d = new Date(iso)
@@ -95,7 +95,7 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
         <div
           data-testid="admin-bugs-error"
           role="alert"
-          className="mb-3 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3.5 py-2.5 text-[15px] font-medium text-[#7A181D]"
+          className="mb-3 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-blush px-3.5 py-2.5 text-[15px] font-medium text-cherry-ink"
         >
           <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -118,23 +118,23 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
                 data-testid="admin-bug"
                 data-bug-id={r.id}
                 data-resolved={resolved ? 'true' : 'false'}
-                className={`kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 ${resolved ? 'opacity-70' : ''}`}
+                className={`kob-paper-sheet rounded-xl p-4 text-ink min-w-0 ${resolved ? 'opacity-70' : ''}`}
               >
-                <p className="m-0 text-sm font-bold text-[#4A3B5C] break-words">
+                <p className="m-0 text-sm font-bold text-muted break-words">
                   {r.username} · {formatDateTime(r.created_at)} · {r.page || 'sem tela'}
                   {resolved ? ' · resolvido' : ''}
                 </p>
                 <p className="mt-2 mb-0 text-[15px] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                   {r.message}
                 </p>
-                <p className="mt-2 mb-0 text-[11px] text-[#7D6E8F] break-words">{r.user_agent}</p>
+                <p className="mt-2 mb-0 text-[11px] text-fainter break-words">{r.user_agent}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
                     data-testid="admin-bug-resolve"
                     disabled={busyId === r.id}
                     onClick={() => void toggle(r)}
-                    className={`${BTN_ROW} ${resolved ? 'border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-[#17111F]' : 'border-[#2E9E5B] bg-[#DFF3E3] hover:bg-[#C9EBD1] text-[#17663A]'}`}
+                    className={`${BTN_ROW} ${resolved ? 'border-line bg-card hover:bg-well text-ink' : 'border-[#2E9E5B] bg-sprout hover:bg-sprout-deep text-leaf'}`}
                   >
                     {resolved ? (
                       <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
                     data-testid="admin-bug-delete"
                     disabled={busyId === r.id}
                     onClick={() => setDelTarget(r)}
-                    className={`${BTN_ROW} border-[#D9434A] bg-[#FDECEB] hover:bg-[#FAD4D2] text-[#9B1C22]`}
+                    className={`${BTN_ROW} border-[#D9434A] bg-blush hover:bg-blush-deep text-cherry-deep`}
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                     <span>Apagar</span>
@@ -196,7 +196,7 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
             </div>
           }
         >
-          <p className="p-4 m-0 text-[15px] text-[#17111F]">Apagar este relato de vez? Não dá para desfazer.</p>
+          <p className="p-4 m-0 text-[15px] text-ink">Apagar este relato de vez? Não dá para desfazer.</p>
         </MenuDialog>
       )}
     </section>

@@ -11,10 +11,10 @@ const MAX_ITEMS = 20
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
 
 const FIELD = FIELD_BESIDE
-const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
 const BTN = BTN_ACTION
 const X_BTN =
-  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg text-[#8E2A2A] hover:bg-[#FBE3E1] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg text-cherry-deep hover:bg-blush cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 
 interface GmPlannedSceneDialogProps {
   campaignId: number
@@ -30,7 +30,7 @@ interface GmPlannedSceneDialogProps {
 function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <span className="flex items-center gap-1.5">
-      <span className="text-[#6B3FA0]" aria-hidden="true">
+      <span className="text-grape" aria-hidden="true">
         {icon}
       </span>
       <span className={LABEL}>{children}</span>
@@ -153,12 +153,12 @@ export function GmPlannedSceneDialog({
   const footer = (
     <div className="flex flex-col gap-2">
       {error && (
-        <p role="alert" className="m-0 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onClose} className={`${BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F]`}>
+        <button type="button" onClick={onClose} className={`${BTN} bg-card hover:bg-paper text-ink`}>
           Cancelar
         </button>
         <button
@@ -166,7 +166,7 @@ export function GmPlannedSceneDialog({
           data-testid="gm-plan-save"
           disabled={!title.trim() || saving}
           onClick={() => void save()}
-          className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+          className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-ink shadow-[2px_2px_0_#17111F]`}
         >
           Salvar cena
         </button>
@@ -210,7 +210,7 @@ export function GmPlannedSceneDialog({
               onComplete={(v) => setTimeError(!isValidTime(v))}
               className={FIELD}
             />
-            {timeError && <span className="block text-xs font-medium text-[#B8282E]">Use o formato 00:00.</span>}
+            {timeError && <span className="block text-xs font-medium text-cherry">Use o formato 00:00.</span>}
           </label>
         </div>
 
@@ -227,7 +227,7 @@ export function GmPlannedSceneDialog({
           />
         </label>
 
-        <div className="border-t-2 border-dashed border-[#17111F]/30 pt-3">
+        <div className="border-t-2 border-dashed border-line/30 pt-3">
           <SectionLabel icon={<Users className="w-4 h-4" />}>NPCs</SectionLabel>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <input
@@ -252,7 +252,7 @@ export function GmPlannedSceneDialog({
               aria-label="Sortear nome"
               title="Sortear nome"
               onClick={() => setNpcName(rollSceneName())}
-              className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F]`}
+              className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-ink`}
             >
               <Dices className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
             </button>
@@ -261,7 +261,7 @@ export function GmPlannedSceneDialog({
               data-testid="gm-plan-npc-add"
               disabled={!npcName.trim() || npcs.length >= MAX_ITEMS}
               onClick={addNpc}
-              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-ink shadow-[2px_2px_0_#17111F]`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               Adicionar
@@ -271,7 +271,7 @@ export function GmPlannedSceneDialog({
               data-testid="gm-plan-npc-list"
               aria-expanded={listOpen}
               onClick={() => setListOpen((v) => !v)}
-              className={`${BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+              className={`${BTN} bg-card hover:bg-paper text-ink shadow-[2px_2px_0_#17111F]`}
             >
               <Users className="w-4 h-4" aria-hidden="true" />
               NPC da lista
@@ -279,7 +279,7 @@ export function GmPlannedSceneDialog({
           </div>
 
           {listOpen && (
-            <div className="mt-2 rounded-lg border-2 border-[#17111F] bg-[#F3EADB] p-2.5">
+            <div className="mt-2 rounded-lg border-2 border-line bg-paper p-2.5">
               <GmNpcPicker
                 campaignId={campaignId}
                 onAuthError={onAuthError}
@@ -299,16 +299,16 @@ export function GmPlannedSceneDialog({
               {npcs.map((n, i) => (
                 <li
                   key={`${n.npc_id ?? 'x'}-${n.name}-${i}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-1.5 text-sm font-bold shadow-[2px_2px_0_#17111F]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-card pl-1.5 text-sm font-bold shadow-[2px_2px_0_#17111F]"
                 >
                   <span
                     aria-hidden="true"
-                    className="h-6 w-6 shrink-0 rounded-full border-2 border-[#17111F] bg-[#EAE0CE] text-[#6B3FA0] inline-flex items-center justify-center font-display text-sm uppercase leading-none"
+                    className="h-6 w-6 shrink-0 rounded-full border-2 border-line bg-well text-grape inline-flex items-center justify-center font-display text-sm uppercase leading-none"
                   >
                     {n.name.trim().charAt(0)}
                   </span>
                   <span className="break-words min-w-0">{n.name}</span>
-                  {n.npc_id !== null && <Users className="w-3 h-3 text-[#6B3FA0]" aria-hidden="true" />}
+                  {n.npc_id !== null && <Users className="w-3 h-3 text-grape" aria-hidden="true" />}
                   <button
                     type="button"
                     aria-label="Tirar NPC"
@@ -324,7 +324,7 @@ export function GmPlannedSceneDialog({
           )}
         </div>
 
-        <div className="border-t-2 border-dashed border-[#17111F]/30 pt-3">
+        <div className="border-t-2 border-dashed border-line/30 pt-3">
           <SectionLabel icon={<StickyNote className="w-4 h-4" />}>Pistas</SectionLabel>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <input
@@ -348,7 +348,7 @@ export function GmPlannedSceneDialog({
               data-testid="gm-plan-clue-add"
               disabled={!clueText.trim() || clues.length >= MAX_ITEMS}
               onClick={addClue}
-              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+              className={`${BTN} bg-[#3FB5A8] hover:bg-[#2F9E91] text-ink shadow-[2px_2px_0_#17111F]`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               Adicionar
@@ -369,7 +369,7 @@ export function GmPlannedSceneDialog({
               data-testid="gm-plan-clue-photo"
               disabled={uploading || clues.length >= MAX_ITEMS}
               onClick={() => fileRef.current?.click()}
-              className={`${BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F] shadow-[2px_2px_0_#17111F]`}
+              className={`${BTN} bg-card hover:bg-paper text-ink shadow-[2px_2px_0_#17111F]`}
             >
               {uploading ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -384,13 +384,13 @@ export function GmPlannedSceneDialog({
               {clues.map((c, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-1.5 rounded-md border-2 border-[#17111F] bg-[#FFF3BF] p-1.5 text-sm"
+                  className="flex items-start gap-1.5 rounded-md border-2 border-line bg-butter p-1.5 text-sm"
                 >
                   {c.image_url && (
                     <img
                       src={c.image_url}
                       alt=""
-                      className="h-14 w-14 shrink-0 border-2 border-[#FFFDF7] bg-[#FFFDF7] object-cover shadow-[1px_1px_0_#17111F]"
+                      className="h-14 w-14 shrink-0 border-2 border-[#FFFDF7] bg-card object-cover shadow-[1px_1px_0_#17111F]"
                     />
                   )}
                   <span className="flex-1 min-w-0 flex flex-col gap-1">

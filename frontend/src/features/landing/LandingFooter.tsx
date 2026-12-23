@@ -8,7 +8,7 @@ const ENTER_CLASS =
   'min-h-[44px] inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-[#FFFDF7]/35 bg-[#26153F]/85 px-4 py-1.5 font-display text-lg uppercase tracking-wider text-[#FFFDF7] shadow-[3px_3px_0_#11081F] hover:border-[#FFFDF7]/60 hover:bg-[#351D57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C230]'
 
 const GUEST_CLASS =
-  'min-h-[44px] inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#F2C230] px-4 py-1.5 font-display text-lg uppercase tracking-wider text-[#17111F] shadow-[3px_3px_0_#11081F] hover:bg-[#F7CF52] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]'
+  'min-h-[44px] inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-line bg-[#F2C230] px-4 py-1.5 font-display text-lg uppercase tracking-wider text-ink shadow-[3px_3px_0_#11081F] hover:bg-[#F7CF52] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]'
 
 // Links de fora: pílulas
 const EXTERNAL_LINK_CLASS =

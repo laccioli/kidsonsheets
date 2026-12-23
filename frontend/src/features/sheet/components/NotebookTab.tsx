@@ -107,8 +107,8 @@ function pageHasContent(page: NotebookPage | undefined): boolean {
 const toolBtn = (active: boolean) =>
   `kob-nb-btn inline-flex items-center justify-center rounded-md border text-xs cursor-pointer ${
     active
-      ? 'bg-[#26153F] text-[#F2C230] border-[#17111F]'
-      : 'bg-[#FFFDF7] text-[#17111F] border-[#8E7D9E] hover:bg-[#F3EADB] hover:border-[#6B3FA0]'
+      ? 'bg-[#26153F] text-[#F2C230] border-line'
+      : 'bg-card text-ink border-[#8E7D9E] hover:bg-paper hover:border-[#6B3FA0]'
   }`
 
 const HEADING_SIZES: Record<number, number> = { 1: 44, 2: 32, 3: 22 }
@@ -263,7 +263,7 @@ function FontSizeControl({
         onBlur={(e) => {
           if (draft !== null) commitText(e.currentTarget.value, false)
         }}
-        className="kob-nb-size h-[30px] w-[42px] rounded-md border border-[#17111F] bg-[#FFFDF7] px-0.5 text-center text-[14px] font-bold tabular-nums text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+        className="kob-nb-size h-[30px] w-[42px] rounded-md border border-line bg-card px-0.5 text-center text-[14px] font-bold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-grape"
       />
       <button
         type="button"
@@ -283,7 +283,7 @@ function FontSizeControl({
           role="listbox"
           aria-label="Tamanhos prontos"
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute left-0 top-full z-[45] mt-1 w-[7.5rem] max-h-[min(60vh,20rem)] overflow-y-auto rounded-lg border-[3px] border-[#17111F] bg-[#F3EADB] p-1 shadow-[4px_4px_0_#17111F] kob-pop-in"
+          className="absolute left-0 top-full z-[45] mt-1 w-[7.5rem] max-h-[min(60vh,20rem)] overflow-y-auto rounded-lg border-[3px] border-line bg-paper p-1 shadow-[4px_4px_0_#17111F] kob-pop-in"
         >
           {FONT_SIZE_PRESETS.map((size) => (
             <li key={size} role="presentation">
@@ -298,7 +298,7 @@ function FontSizeControl({
                   apply(size, true)
                 }}
                 className={`w-full h-[34px] rounded-md px-2 text-left text-[15px] font-bold tabular-nums cursor-pointer ${
-                  current === size ? 'bg-[#26153F] text-[#F2C230]' : 'text-[#17111F] hover:bg-[#EAE0CE]'
+                  current === size ? 'bg-[#26153F] text-[#F2C230]' : 'text-ink hover:bg-well'
                 }`}
               >
                 {size} px
@@ -427,9 +427,9 @@ function ColorPopover({
         if (isTypingField(e.target)) setKeepSelection(editor, false)
       }}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, maxHeight: maxH, visibility: pos ? 'visible' : 'hidden' }}
-      className="fixed z-[60] w-max max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border-[3px] border-[#17111F] bg-[#F3EADB] p-2 shadow-[4px_4px_0_#17111F] kob-pop-in-soft"
+      className="fixed z-[60] w-max max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border-[3px] border-line bg-paper p-2 shadow-[4px_4px_0_#17111F] kob-pop-in-soft"
     >
-      <p className="px-0.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#5E4E70]">{title}</p>
+      <p className="px-0.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-subtle">{title}</p>
       <div className="kob-swatch-grid" role="group" aria-label={`Cores prontas: ${title.toLowerCase()}`}>
         {colors.map((c, i) => {
           const active = c.value.toUpperCase() === currentUp
@@ -443,10 +443,10 @@ function ColorPopover({
               aria-pressed={active}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => onPick(c.value)}
-              className="kob-swatch-hit cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+              className="kob-swatch-hit cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-grape"
             >
               <span
-                className={`kob-swatch-dot rounded-md border ${active ? 'border-[3px] border-[#17111F]' : 'border-[#17111F]/60'}`}
+                className={`kob-swatch-dot rounded-md border ${active ? 'border-[3px] border-line' : 'border-line/60'}`}
                 style={{ backgroundColor: c.value }}
               />
             </button>
@@ -459,7 +459,7 @@ function ColorPopover({
           data-testid="notebook-color-none"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onNone}
-          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-card px-2 text-xs font-bold text-muted hover:bg-well cursor-pointer"
         >
           Sem cor
         </button>
@@ -469,7 +469,7 @@ function ColorPopover({
           aria-expanded={more}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setMore((v) => !v)}
-          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-[#FFFDF7] px-2 text-xs font-bold text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+          className="kob-nb-popbtn flex-1 rounded-md border border-[#8E7D9E] bg-card px-2 text-xs font-bold text-muted hover:bg-well cursor-pointer"
         >
           Mais cores
         </button>
@@ -576,7 +576,7 @@ function Toolbar({ editor, savedSelectionRef }: { editor: Editor; savedSelection
       onBlur={(e) => {
         if (isTypingField(e.target)) keep(false)
       }}
-      className="kob-nb-toolbar relative p-1 bg-[#EAE0CE] border-2 border-[#17111F] rounded-t-lg"
+      className="kob-nb-toolbar relative p-1 bg-well border-2 border-line rounded-t-lg"
     >
       <div className="kob-nb-row" data-testid="notebook-toolbar-format">
         <select
@@ -587,7 +587,7 @@ function Toolbar({ editor, savedSelectionRef }: { editor: Editor; savedSelection
             const val = e.target.value
             runToolbarCommand(editor, savedSelectionRef, (chain) => chain.setFontFamily(val))
           }}
-          className="kob-nb-select h-[30px] w-[84px] max-w-full rounded-md border border-[#17111F] bg-[#FFFDF7] px-0.5 text-[12px] font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+          className="kob-nb-select h-[30px] w-[84px] max-w-full rounded-md border border-line bg-card px-0.5 text-[12px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-grape"
         >
           {FONT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value} title={opt.hint}>
@@ -622,7 +622,7 @@ function Toolbar({ editor, savedSelectionRef }: { editor: Editor; savedSelection
           aria-label="Cor do texto"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => toggleColorPanel('text')}
-          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'text' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
+          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'text' ? 'ring-2 ring-grape bg-paper' : ''}`}
         >
           <span aria-hidden="true" className="kob-nb-a">A</span>
           <span
@@ -642,7 +642,7 @@ function Toolbar({ editor, savedSelectionRef }: { editor: Editor; savedSelection
           aria-label="Cor do marca-texto"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => toggleColorPanel('highlight')}
-          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'highlight' ? 'ring-2 ring-[#6B3FA0] bg-[#F3EADB]' : ''}`}
+          className={`${toolBtn(false)} kob-nb-color-btn ${panel === 'highlight' ? 'ring-2 ring-grape bg-paper' : ''}`}
         >
           <Highlighter className="w-4 h-4" aria-hidden="true" />
           <span
@@ -719,7 +719,7 @@ function PageEditor({
     editorProps: {
       attributes: {
         class:
-          'kob-tiptap-prose focus:outline-none min-h-[240px] pl-9 pr-4 py-0 text-[#17111F]',
+          'kob-tiptap-prose focus:outline-none min-h-[240px] pl-9 pr-4 py-0 text-ink',
         'aria-label': 'Editor do caderno de anotações',
       },
     },
@@ -764,7 +764,7 @@ function PageEditor({
       <Toolbar editor={editor} savedSelectionRef={savedSelectionRef} />
       <div
         data-testid="notebook-editor"
-        className="flex-1 min-h-0 overflow-y-auto border-x-2 border-b-2 border-[#17111F] rounded-b-lg notebook-lined-paper"
+        className="flex-1 min-h-0 overflow-y-auto border-x-2 border-b-2 border-line rounded-b-lg notebook-lined-paper"
       >
         <EditorContent editor={editor} />
       </div>
@@ -840,7 +840,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
   }
 
   const navBtn =
-    'min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] disabled:opacity-35 disabled:cursor-not-allowed text-[#17111F] cursor-pointer shadow-[2px_2px_0_#17111F]'
+    'min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] inline-flex items-center justify-center rounded-lg border-2 border-line bg-sheet hover:bg-[#F2C230] disabled:opacity-35 disabled:cursor-not-allowed text-ink cursor-pointer shadow-[2px_2px_0_#17111F]'
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-2">
@@ -859,7 +859,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
           <span
             data-testid="notebook-page-indicator"
             aria-live="polite"
-            className="font-display text-lg tracking-wide text-[#17111F] px-1 whitespace-nowrap inline-flex items-center gap-1.5"
+            className="font-display text-lg tracking-wide text-ink px-1 whitespace-nowrap inline-flex items-center gap-1.5"
           >
             Página
             <input
@@ -886,7 +886,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
                   e.currentTarget.blur()
                 }
               }}
-              className="kob-ink-field w-[4.25ch] max-lg:min-w-[44px] max-lg:min-h-[44px] box-content px-1 py-0.5 text-center font-display text-lg text-[#17111F]"
+              className="kob-ink-field w-[4.25ch] max-lg:min-w-[44px] max-lg:min-h-[44px] box-content px-1 py-0.5 text-center font-display text-lg text-ink"
             />
             de {count}
           </span>
@@ -907,7 +907,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
             type="button"
             data-testid="notebook-page-add"
             onClick={addPage}
-            className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+            className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] font-display text-base uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
           >
             <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Nova página</span>
@@ -919,7 +919,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
               disabled={!canExport}
               title={canExport ? 'Exportar o caderno em PDF' : 'Escreva algo para poder exportar'}
               onClick={onExport}
-              className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#E0B020] disabled:opacity-40 disabled:cursor-not-allowed font-display text-base uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+              className="min-h-[40px] max-lg:min-h-[44px] max-sm:flex-1 max-sm:justify-center inline-flex items-center gap-1 px-3 max-sm:px-2.5 whitespace-nowrap rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#E0B020] disabled:opacity-40 disabled:cursor-not-allowed font-display text-base uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
             >
               <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Exportar PDF</span>
@@ -932,7 +932,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
             title="Apagar esta página"
             disabled={pages.length === 0}
             onClick={removePage}
-            className="min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#FDECEB] disabled:opacity-35 disabled:cursor-not-allowed text-[#B8282E] cursor-pointer"
+            className="min-h-[40px] min-w-[40px] max-lg:min-h-[44px] max-lg:min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-line bg-sheet hover:bg-blush disabled:opacity-35 disabled:cursor-not-allowed text-cherry cursor-pointer"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -962,7 +962,7 @@ export function NotebookTab({ notebook, onChange, onExport, pageKey = null }: No
         value={page.title}
         onChange={(e) => patchPage(page.id, { title: e.target.value })}
         placeholder="Título da página (opcional)"
-        className="kob-ink-field shrink-0 w-full px-1.5 py-1 font-display text-xl tracking-wide text-[#17111F]"
+        className="kob-ink-field shrink-0 w-full px-1.5 py-1 font-display text-xl tracking-wide text-ink"
       />
 
       <div

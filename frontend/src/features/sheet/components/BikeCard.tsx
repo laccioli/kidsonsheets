@@ -58,14 +58,14 @@ export function BikeCard({
         data-expanded={open ? 'true' : 'false'}
         className={`rounded-xl px-3 py-2.5 border-[2.5px] transition-colors flex flex-col min-w-0 ${
           bike.damaged
-            ? 'bg-[#FDECEB] text-[#17111F] border-[#B8282E] shadow-[4px_4px_0_#7A181D]'
-            : 'bg-[#FAF5EC] text-[#17111F] border-[#17111F] shadow-[3px_3px_0_#11081F]'
+            ? 'bg-blush text-ink border-[#B8282E] shadow-[4px_4px_0_#7A181D]'
+            : 'bg-sheet text-ink border-line shadow-[3px_3px_0_#11081F]'
         }`}
       >
         <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0 ${open ? 'mb-1' : ''}`}>
           <div className="flex items-center gap-1.5 min-w-0">
             <BikeBlockIcon damaged={bike.damaged} className="w-9 h-7 shrink-0" />
-            <span className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none truncate">
+            <span className="font-display text-xl uppercase tracking-wide text-ink leading-none truncate">
               Bicicleta
             </span>
           </div>
@@ -79,7 +79,7 @@ export function BikeCard({
                 onChange={(e) => onChange({ damaged: e.target.checked })}
                 className="w-4 h-4 accent-[#B8282E]"
               />
-              <span className={bike.damaged ? 'text-[#B8282E]' : 'text-[#4A3B5C]'}>
+              <span className={bike.damaged ? 'text-cherry' : 'text-muted'}>
                 Danificada
               </span>
             </label>
@@ -93,7 +93,7 @@ export function BikeCard({
               title={open ? 'Recolher bicicleta' : 'Abrir bicicleta'}
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleToggleCard}
-              className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               <ChevronDown
                 className={`w-4 h-4 kob-chevron ${open ? 'rotate-180' : ''}`}
@@ -113,7 +113,7 @@ export function BikeCard({
                 value={bike.color}
                 effect={bike.color_effect}
                 offList={colorOffList}
-                accent="text-[#B51766]"
+                accent="text-berry"
                 expanded={open}
                 onOpen={() => setPickerFocus('color')}
                 onClear={() => onChange({ color: '', color_effect: '' })}
@@ -125,7 +125,7 @@ export function BikeCard({
                 value={bike.upgrade}
                 effect={bike.upgrade_effect}
                 offList={upgradeOffList}
-                accent="text-[#166960]"
+                accent="text-teal"
                 expanded={open}
                 onOpen={() => setPickerFocus('upgrade')}
                 onClear={() => onChange({ upgrade: '', upgrade_effect: '' })}
@@ -151,7 +151,7 @@ export function BikeCard({
                 value={bike.damage_notes}
                 onValueChange={(v) => onChange({ damage_notes: v })}
                 placeholder="O que quebrou? (ex: corrente solta, aro torto)"
-                className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-[#FFFDF7] px-2 py-1 text-[15px] font-medium text-[#7A181D] placeholder:text-[#B86E72] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#B8282E] bg-card px-2 py-1 text-[15px] font-medium text-cherry-ink placeholder:text-[#B86E72] focus:outline-none"
               />
             )}
           </div>
@@ -203,7 +203,7 @@ function BikePicker({
   const effectRest = sep > 0 && sep <= 24 ? effect.slice(sep + 2) : effect
   return (
     <div className="min-w-0">
-      <span className="block text-xs font-bold text-[#5E4E70]">{label}</span>
+      <span className="block text-xs font-bold text-subtle">{label}</span>
       <div className="flex items-stretch gap-1">
         <button
           type="button"
@@ -214,13 +214,13 @@ function BikePicker({
           title={has ? value.trim() : emptyLabel}
           onClick={onOpen}
           className={`kob-ink-field flex-1 min-w-0 min-h-[30px] inline-flex items-center justify-between gap-1 px-1.5 py-0.5 text-left text-[15px] leading-tight cursor-pointer ${
-            has ? 'font-semibold text-[#17111F]' : 'font-normal text-[#6E5D80]'
+            has ? 'font-semibold text-ink' : 'font-normal text-faint'
           }`}
         >
           <span className={expanded ? 'min-w-0 break-words whitespace-normal' : 'min-w-0 truncate'}>
             {has ? value.trim() : emptyLabel}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
+          <ChevronDown className="w-3.5 h-3.5 shrink-0 text-grape" aria-hidden="true" />
         </button>
         {has && (
           <button
@@ -229,14 +229,14 @@ function BikePicker({
             aria-label={`Remover ${label.toLowerCase()}`}
             title={`Remover ${label.toLowerCase()}`}
             onClick={onClear}
-            className="h-[30px] w-[30px] shrink-0 self-start inline-flex items-center justify-center rounded-md border border-[#17111F]/40 bg-[#EAE0CE] hover:bg-[#F2C230] text-[#17111F] cursor-pointer"
+            className="h-[30px] w-[30px] shrink-0 self-start inline-flex items-center justify-center rounded-md border border-line/40 bg-well hover:bg-[#F2C230] text-ink cursor-pointer"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
       {offList && has && (
-        <span className="mt-0.5 ml-1.5 inline-block rounded border border-dashed border-[#8A4F08] px-1 text-[12px] font-bold leading-4 text-[#8A4F08]">
+        <span className="mt-0.5 ml-1.5 inline-block rounded border border-dashed border-[#8A4F08] px-1 text-[12px] font-bold leading-4 text-amber-ink">
           fora da lista
         </span>
       )}
@@ -244,7 +244,7 @@ function BikePicker({
         <p
           data-testid={`bike-${kind}-effect-line`}
           title={effect}
-          className={`mt-0.5 px-1.5 text-[13px] leading-snug text-[#322640] ${
+          className={`mt-0.5 px-1.5 text-[13px] leading-snug text-ink-soft ${
             expanded ? 'break-words' : 'line-clamp-2'
           }`}
         >

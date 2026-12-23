@@ -22,7 +22,7 @@ interface GmPlannedScenesProps {
 }
 
 const ICON_BTN =
-  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg cursor-pointer text-[#6B3FA0] hover:bg-[#F3EADB] focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-8 w-8 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg cursor-pointer text-grape hover:bg-paper focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 
 /** Cartão "Cenas planejadas": lista com tocar, parar, feita, editar e excluir. */
 export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onState, onAuthError, onNpcCreated, expanded, onToggleExpand }: GmPlannedScenesProps) {
@@ -81,10 +81,10 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
     <section
       data-testid="gm-plan"
       aria-labelledby="gm-plan-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <GmSceneTitle id="gm-plan-h" icon={<Clapperboard aria-hidden="true" />} seal="text-[#B51766]">
+        <GmSceneTitle id="gm-plan-h" icon={<Clapperboard aria-hidden="true" />} seal="text-berry">
           Cenas planejadas
         </GmSceneTitle>
         <div className="flex items-center gap-2 shrink-0">
@@ -93,7 +93,7 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
             type="button"
             data-testid="gm-plan-add"
             onClick={() => setDialog({})}
-            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Nova cena
@@ -104,13 +104,13 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
       </div>
 
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
 
       {scenes.length === 0 ? (
-        <p className="m-0 mt-3 font-brush text-xl leading-tight text-[#5E4E70]">Nenhuma cena planejada.</p>
+        <p className="m-0 mt-3 font-brush text-xl leading-tight text-subtle">Nenhuma cena planejada.</p>
       ) : (
         <ul className={`m-0 mt-3 list-none flex flex-col gap-2 min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto max-[70rem]:min-[44rem]:max-h-80 max-[70rem]:min-[44rem]:overflow-y-auto pr-2 pb-1 pt-0 ${expanded ? EXPANDED_LIST : ''}`}>
           {scenes.map((scene) => {
@@ -123,8 +123,8 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
                 data-id={scene.id}
                 data-playing={scene.playing ? 'true' : 'false'}
                 data-done={scene.done ? 'true' : 'false'}
-                className={`flex items-start gap-2 rounded-lg border border-[#17111F]/70 border-l-[6px] p-2.5 min-w-0 ${
-                  scene.playing ? 'bg-[#FFF3BF] border-l-[#E5348B]' : 'bg-[#FFFDF7] border-l-[#6B3FA0]'
+                className={`flex items-start gap-2 rounded-lg border border-line/70 border-l-[6px] p-2.5 min-w-0 ${
+                  scene.playing ? 'bg-butter border-l-[#E5348B]' : 'bg-card border-l-[#6B3FA0]'
                 }`}
               >
                 {!archived && (
@@ -141,8 +141,8 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
                           : api.campaigns.playPlannedScene(campaignId, scene.id),
                       )
                     }
-                    className={`h-9 w-9 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-                      scene.playing ? 'bg-[#E5348B] text-[#FFFDF7]' : 'bg-[#3FB5A8] text-[#17111F]'
+                    className={`h-9 w-9 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-lg border-2 border-line cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+                      scene.playing ? 'bg-[#E5348B] text-[#FFFDF7]' : 'bg-[#3FB5A8] text-ink'
                     }`}
                   >
                     {scene.playing ? (
@@ -169,8 +169,8 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
                       </span>
                     )}
                   </p>
-                  {meta && <p className={`m-0 text-[#4A3B5C] leading-snug break-words ${detail}`}>{meta}</p>}
-                  {clues && <p className={`m-0 text-[#4A3B5C] leading-snug break-words ${detail}`}>{clues}</p>}
+                  {meta && <p className={`m-0 text-muted leading-snug break-words ${detail}`}>{meta}</p>}
+                  {clues && <p className={`m-0 text-muted leading-snug break-words ${detail}`}>{clues}</p>}
                 </div>
                 {!archived && (
                   <div className="flex items-center gap-0.5 shrink-0">
@@ -181,7 +181,7 @@ export function GmPlannedScenes({ campaignId, archived, scenes, setScenes, onSta
                       aria-label={scene.done ? 'Desmarcar como feita' : 'Marcar como feita'}
                       title={scene.done ? 'Desmarcar como feita' : 'Marcar como feita'}
                       onClick={() => void toggleDone(scene)}
-                      className={`${ICON_BTN} ${scene.done ? '!text-[#0F4D46] bg-[#E6F4F1]' : ''}`}
+                      className={`${ICON_BTN} ${scene.done ? '!text-pine bg-mint' : ''}`}
                     >
                       <Check className="w-4 h-4" strokeWidth={scene.done ? 3 : 2} aria-hidden="true" />
                     </button>

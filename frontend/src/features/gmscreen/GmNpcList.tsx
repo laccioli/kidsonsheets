@@ -51,13 +51,13 @@ function NpcForm({ initial, categories, saving, error, onSave, onCancel }: NpcFo
 
   const valid = name.trim() !== '' && category.trim() !== ''
   const FIELD =
-    'w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 text-sm max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]'
-  const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]'
+    'w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card px-3 text-sm max-[70rem]:text-[16px] focus:outline-none focus:border-[#6B3FA0]'
+  const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-subtle'
 
   return (
     <form
       data-testid="gm-npc-form"
-      className="mt-3 rounded-lg border border-[#17111F]/70 bg-[#FFFDF7] p-3 grid grid-cols-1 min-[44rem]:grid-cols-2 gap-2"
+      className="mt-3 rounded-lg border border-line/70 bg-card p-3 grid grid-cols-1 min-[44rem]:grid-cols-2 gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         if (valid && !saving) onSave({ name: name.trim(), category: category.trim(), note: note.trim() })
@@ -90,11 +90,11 @@ function NpcForm({ initial, categories, saving, error, onSave, onCancel }: NpcFo
           maxLength={500}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-1.5 text-sm max-[70rem]:text-[16px] resize-y focus:outline-none focus:border-[#6B3FA0]"
+          className="w-full rounded-lg border-2 border-line bg-card px-3 py-1.5 text-sm max-[70rem]:text-[16px] resize-y focus:outline-none focus:border-[#6B3FA0]"
         />
       </label>
       {error && (
-        <p role="alert" className="m-0 text-sm font-medium text-[#B8282E] min-[44rem]:col-span-2">
+        <p role="alert" className="m-0 text-sm font-medium text-cherry min-[44rem]:col-span-2">
           {error}
         </p>
       )}
@@ -102,14 +102,14 @@ function NpcForm({ initial, categories, saving, error, onSave, onCancel }: NpcFo
         <button
           type="submit"
           disabled={!valid || saving}
-          className="min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-4 text-sm font-bold text-[#17111F] whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+          className="min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] px-4 text-sm font-bold text-ink whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E5348B]"
         >
           Salvar
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F3EADB] px-3 max-[70rem]:px-4 text-sm font-bold text-[#17111F] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+          className="min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card hover:bg-paper px-3 max-[70rem]:px-4 text-sm font-bold text-ink whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
         >
           Cancelar
         </button>
@@ -176,8 +176,8 @@ function CategoryFilter({ value, options, onPick }: CategoryFilterProps) {
         aria-expanded={open}
         aria-label={`Filtrar por categoria: ${current.label}`}
         onClick={() => setOpen((v) => !v)}
-        className={`w-full max-w-[14rem] max-[44rem]:max-w-none min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-2.5 rounded-lg border-2 border-[#17111F] text-sm max-[70rem]:text-[16px] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-          filtering ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-[#FFFDF7] text-[#17111F] hover:bg-[#F3EADB]'
+        className={`w-full max-w-[14rem] max-[44rem]:max-w-none min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-2.5 rounded-lg border-2 border-line text-sm max-[70rem]:text-[16px] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+          filtering ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-card text-ink hover:bg-paper'
         }`}
       >
         <ListFilter className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -191,7 +191,7 @@ function CategoryFilter({ value, options, onPick }: CategoryFilterProps) {
         <ul
           role="listbox"
           aria-label="Filtrar por categoria"
-          className="absolute right-0 top-full z-30 mt-1.5 m-0 p-1 list-none min-w-full w-max max-w-[16rem] max-[44rem]:max-w-none max-h-64 overflow-y-auto rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] shadow-[2px_2px_0_#17111F]"
+          className="absolute right-0 top-full z-30 mt-1.5 m-0 p-1 list-none min-w-full w-max max-w-[16rem] max-[44rem]:max-w-none max-h-64 overflow-y-auto rounded-lg border-2 border-line bg-card shadow-[2px_2px_0_#17111F]"
         >
           {all.map((o) => {
             const selected = o.key === current.key
@@ -205,8 +205,8 @@ function CategoryFilter({ value, options, onPick }: CategoryFilterProps) {
                     onPick(o.key)
                     setOpen(false)
                   }}
-                  className={`w-full min-h-[32px] max-[70rem]:min-h-[44px] flex items-center gap-2 px-2 rounded-md text-left text-sm max-[70rem]:text-[16px] font-bold text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-                    selected ? 'bg-[#F2C230]' : 'hover:bg-[#F3EADB]'
+                  className={`w-full min-h-[32px] max-[70rem]:min-h-[44px] flex items-center gap-2 px-2 rounded-md text-left text-sm max-[70rem]:text-[16px] font-bold text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+                    selected ? 'bg-[#F2C230]' : 'hover:bg-paper'
                   }`}
                 >
                   <Check
@@ -336,10 +336,10 @@ export function GmNpcList({
     <section
       data-testid="gm-npcs"
       aria-labelledby="gm-npcs-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:h-full min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:h-full min-[70rem]:min-h-0"
     >
       <div className="flex items-center justify-between gap-2">
-        <GmSceneTitle id="gm-npcs-h" icon={<Users aria-hidden="true" />} seal="text-[#0F6B60]">
+        <GmSceneTitle id="gm-npcs-h" icon={<Users aria-hidden="true" />} seal="text-teal">
           NPCs
         </GmSceneTitle>
         {!archived && (
@@ -347,7 +347,7 @@ export function GmNpcList({
             type="button"
             data-testid="gm-npc-new"
             onClick={() => openForm({})}
-            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 px-3 max-[70rem]:px-3.5 text-sm font-bold whitespace-nowrap rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Novo NPC
@@ -359,7 +359,7 @@ export function GmNpcList({
       <div className="mt-3 flex flex-wrap items-center gap-2">
       <div className="relative flex-1 min-w-[12rem]">
         <Search
-          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E4E70]"
+          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
           aria-hidden="true"
         />
         <input
@@ -369,7 +369,7 @@ export function GmNpcList({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por nome, tropo ou anotação..."
-          className="w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-9 max-[70rem]:pr-11 py-1 text-sm max-[70rem]:text-[16px] text-[#17111F] placeholder:text-[#7D6E8F] focus:outline-none focus:border-[#6B3FA0]"
+          className="w-full min-h-[36px] max-[70rem]:min-h-[44px] rounded-lg border-2 border-line bg-card pl-8 pr-9 max-[70rem]:pr-11 py-1 text-sm max-[70rem]:text-[16px] text-ink placeholder:text-fainter focus:outline-none focus:border-[#6B3FA0]"
         />
         {query && (
           <button
@@ -377,7 +377,7 @@ export function GmNpcList({
             data-testid="gm-npc-search-clear"
             aria-label="Limpar busca"
             onClick={() => setQuery('')}
-            className="absolute right-1 max-[70rem]:right-0 top-1/2 -translate-y-1/2 h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded text-[#4A3B5C] hover:bg-[#EAE0CE] cursor-pointer"
+            className="absolute right-1 max-[70rem]:right-0 top-1/2 -translate-y-1/2 h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded text-muted hover:bg-well cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -401,7 +401,7 @@ export function GmNpcList({
       )}
 
       {error && (
-        <p role="alert" className="mt-2 mb-0 text-sm font-medium text-[#B8282E]">
+        <p role="alert" className="mt-2 mb-0 text-sm font-medium text-cherry">
           {error}
         </p>
       )}
@@ -409,7 +409,7 @@ export function GmNpcList({
       <div className="mt-3 max-h-80 max-[44rem]:max-h-none min-[70rem]:max-h-none overflow-y-auto max-[44rem]:overflow-visible min-[70rem]:overflow-visible pr-1 max-[44rem]:pr-0 min-[70rem]:pr-0">
         {npcs === null ? (
           loadError ? (
-            <p role="alert" className="m-0 text-sm font-medium text-[#B8282E]">
+            <p role="alert" className="m-0 text-sm font-medium text-cherry">
               {loadError}{' '}
               <button
                 type="button"
@@ -420,21 +420,21 @@ export function GmNpcList({
               </button>
             </p>
           ) : (
-            <p className="m-0 text-sm text-[#4A3B5C]">Carregando...</p>
+            <p className="m-0 text-sm text-muted">Carregando...</p>
           )
         ) : npcs.length === 0 ? (
-          <p className="m-0 font-brush text-xl leading-tight text-[#5E4E70]">Nenhum NPC anotado ainda.</p>
+          <p className="m-0 font-brush text-xl leading-tight text-subtle">Nenhum NPC anotado ainda.</p>
         ) : groups.length === 0 ? (
-          <p data-testid="gm-npc-search-empty" className="m-0 font-brush text-xl leading-tight text-[#5E4E70]">
+          <p data-testid="gm-npc-search-empty" className="m-0 font-brush text-xl leading-tight text-subtle">
             {q ? 'Nenhum NPC encontrado.' : 'Nenhum NPC nessa categoria.'}
           </p>
         ) : (
           <div className="flex flex-col gap-4">
             {groups.map((group) => (
               <div key={group.key}>
-                <h3 className="m-0 mb-1.5 flex items-center gap-2 font-brush text-xl text-[#B51766] leading-tight">
+                <h3 className="m-0 mb-1.5 flex items-center gap-2 font-brush text-xl text-berry leading-tight">
                   <span className="min-w-0 break-words">{group.label}</span>
-                  <span className="flex-1 border-t-2 border-dashed border-[#C7B9A1]" aria-hidden="true" />
+                  <span className="flex-1 border-t-2 border-dashed border-rule" aria-hidden="true" />
                 </h3>
                 {/* Duas colunas fixas por posição (pares e ímpares): abrir uma ficha não muda ninguém de coluna. */}
                 <ul className="m-0 p-0 list-none flex flex-col gap-2 min-[44rem]:grid min-[44rem]:grid-cols-2 min-[44rem]:items-start">

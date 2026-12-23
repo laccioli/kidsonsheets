@@ -21,7 +21,7 @@ export function GmExpandButton({ label, expanded, onToggle, className = '' }: Gm
       aria-label={`${action} ${label}`}
       title={action}
       onClick={onToggle}
-      className={`${BTN_SQUARE} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F] ${className}`}
+      className={`${BTN_SQUARE} bg-card hover:bg-paper text-ink ${className}`}
     >
       <Icon className="w-4 h-4" aria-hidden="true" />
     </button>

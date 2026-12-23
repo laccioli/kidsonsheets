@@ -61,7 +61,7 @@ export function PolyhedralDie({
         <polygon
           points="50,8 87,28 87,72 50,92 13,72 13,28"
           fill={monochrome ? '#F5F5F5' : 'rgba(107, 63, 160, 0.08)'}
-          stroke={monochrome ? '#777777' : '#7D5BA6'}
+          stroke={monochrome ? '#777777' : 'var(--die-empty, #7D5BA6)'}
           strokeWidth="2.8"
           strokeDasharray="6 5"
           strokeLinejoin="round"
@@ -70,7 +70,7 @@ export function PolyhedralDie({
           x="50"
           y="57"
           textAnchor="middle"
-          fill={monochrome ? '#555555' : '#6B3FA0'}
+          fill={monochrome ? '#555555' : 'var(--color-grape)'}
           fontFamily="var(--font-display)"
           fontSize="26"
           fontWeight="900"

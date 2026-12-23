@@ -39,15 +39,15 @@ interface BoardProps {
 const SCROLL =
   'min-[70rem]:flex-1 min-[70rem]:min-h-0 min-[70rem]:overflow-y-auto max-[70rem]:min-[44rem]:max-h-80 max-[70rem]:min-[44rem]:overflow-y-auto pr-2 pb-1 pt-2'
 const SECTION =
-  'kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0'
+  'kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:h-full min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0'
 
 const REVEALED_STAMP =
-  'kob-scene-stamp shrink-0 inline-flex items-center rounded-md border-2 border-double border-[#0F4D46] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0F4D46]'
+  'kob-scene-stamp shrink-0 inline-flex items-center rounded-md border-2 border-double border-[#0F4D46] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-pine'
 const FIELD =
-  'kob-ink-field w-full min-w-0 px-1.5 py-0.5 text-[15px] max-[70rem]:text-[16px] max-[70rem]:min-h-[44px] text-[#17111F]'
+  'kob-ink-field w-full min-w-0 px-1.5 py-0.5 text-[15px] max-[70rem]:text-[16px] max-[70rem]:min-h-[44px] text-ink'
 const INPUT = FIELD_BESIDE
 const ICON_BTN =
-  'h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-full cursor-pointer text-[#6B3FA0] hover:bg-[#F3EADB] focus-visible:outline-2 focus-visible:outline-[#E5348B]'
+  'h-7 w-7 max-[70rem]:h-11 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center rounded-full cursor-pointer text-grape hover:bg-paper focus-visible:outline-2 focus-visible:outline-[#E5348B]'
 const FORM_BTN = BTN_ACTION
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
 
@@ -57,11 +57,11 @@ function errorMessage(err: unknown): string {
 
 function Avatar({ url, name }: { url: string | null; name: string }) {
   return url ? (
-    <img src={url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover border-2 border-[#17111F] bg-[#26153F]" />
+    <img src={url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover border-2 border-line bg-[#26153F]" />
   ) : (
     <span
       aria-hidden="true"
-      className="h-10 w-10 shrink-0 rounded-full border-2 border-[#17111F] bg-[#EAE0CE] text-[#6B3FA0] inline-flex items-center justify-center font-display text-lg uppercase leading-none"
+      className="h-10 w-10 shrink-0 rounded-full border-2 border-line bg-well text-grape inline-flex items-center justify-center font-display text-lg uppercase leading-none"
     >
       {name.trim().charAt(0) || <UserRound className="w-1/2 h-1/2" />}
     </span>
@@ -163,7 +163,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
   const showPhoto = Boolean(photo) && (open || editing)
   const tilt = editing ? '' : index % 2 === 0 ? 'kob-scene-tilt-a' : 'kob-scene-tilt-b'
   const look = isNpc
-    ? `rounded-lg border border-[#17111F]/70 ${card.revealed ? 'bg-[#E6F4F1]' : 'bg-[#FFFDF7]'}`
+    ? `rounded-lg border border-line/70 ${card.revealed ? 'bg-mint' : 'bg-card'}`
     : showPhoto && !editing
       ? `kob-scene-polaroid relative ${tilt}`
       : `kob-scene-note relative ${tilt} ${card.revealed ? 'kob-scene-note-found' : ''}`
@@ -189,7 +189,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
         aria-label={card.revealed ? 'Marcar como ainda escondido' : 'Marcar como descoberto pelos jogadores'}
         title={card.revealed ? 'Descoberto pelos jogadores' : 'Marcar como descoberto pelos jogadores'}
         onClick={() => void patch({ revealed: !card.revealed })}
-        className={`${ICON_BTN} ${card.revealed ? '!text-[#0F4D46]' : ''}`}
+        className={`${ICON_BTN} ${card.revealed ? '!text-pine' : ''}`}
       >
         {card.revealed ? <Eye className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" /> : <EyeOff className="w-4 h-4" aria-hidden="true" />}
       </button>
@@ -234,7 +234,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
             onClick={() => setOpen(true)}
             className="shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
-            <img src={card.image_url ?? ''} alt="" className="h-12 w-12 object-cover border-2 border-[#17111F]" />
+            <img src={card.image_url ?? ''} alt="" className="h-12 w-12 object-cover border-2 border-line" />
           </button>
         )}
         <div className="flex-1 min-w-0">
@@ -275,15 +275,15 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
           <img
             src={card.image_url ?? ''}
             alt={card.title || 'Foto da pista'}
-            className="block w-full max-h-[22rem] object-contain bg-[#F3EADB] border border-[#17111F]/30"
+            className="block w-full max-h-[22rem] object-contain bg-paper border border-line/30"
           />
         </a>
       )}
       {showPhoto && !editing && card.title && (
-        <p className="m-0 mt-2 font-brush text-xl leading-tight text-[#26153F] break-words">{card.title}</p>
+        <p className="m-0 mt-2 font-brush text-xl leading-tight text-ink-soft break-words">{card.title}</p>
       )}
       {copyState === 'fail' && (
-        <p role="alert" className="m-0 mt-1 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-1 text-xs font-medium text-cherry">
           Não deu para copiar. Clique com o botão direito na foto e escolha Copiar imagem.
         </p>
       )}
@@ -316,7 +316,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
                 type="button"
                 disabled={uploading}
                 onClick={() => fileRef.current?.click()}
-                className={`${FORM_BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F]`}
+                className={`${FORM_BTN} bg-card hover:bg-paper text-ink`}
               >
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="w-4 h-4" aria-hidden="true" />}
                 {card.image_url ? 'Trocar foto' : 'Foto'}
@@ -325,7 +325,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
                 <button
                   type="button"
                   onClick={() => void patch({ image_id: null })}
-                  className={`${FORM_BTN} bg-[#FFFDF7] hover:bg-[#FBE3E1] text-[#8E2A2A]`}
+                  className={`${FORM_BTN} bg-card hover:bg-blush text-cherry-deep`}
                 >
                   Tirar foto
                 </button>
@@ -337,7 +337,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
         (card.body || !photo) && (
           <p
             className={`m-0 mt-1 text-sm leading-snug break-words whitespace-pre-wrap ${
-              card.body ? '' : 'text-[#6E5D80]'
+              card.body ? '' : 'text-faint'
             }`}
           >
             {card.body || 'Sem anotação'}
@@ -345,7 +345,7 @@ function BoardCard({ card, index, campaignId, readOnly, setCards, onAuthError }:
         )
       )}
       {error && (
-        <p role="alert" className="m-0 mt-1 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-1 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
@@ -389,12 +389,12 @@ function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthEr
   return (
     <div className={`mt-3 ${SCROLL} ${expanded ? EXPANDED_LIST : ''}`}>
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
       {active.length === 0 ? (
-        <p className="m-0 font-brush text-xl leading-tight text-[#5E4E70]">{empty}</p>
+        <p className="m-0 font-brush text-xl leading-tight text-subtle">{empty}</p>
       ) : (
         <div className="grid grid-cols-1 min-[44rem]:grid-cols-2 gap-2.5 items-start">
           {columns.map((col, c) => (
@@ -421,7 +421,7 @@ function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthEr
             type="button"
             aria-expanded={archiveOpen}
             onClick={() => setArchiveOpen((v) => !v)}
-            className="inline-flex items-center gap-1 min-h-[28px] max-[70rem]:min-h-[44px] text-[11px] font-bold uppercase tracking-wide text-[#5E4E70] cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="inline-flex items-center gap-1 min-h-[28px] max-[70rem]:min-h-[44px] text-[11px] font-bold uppercase tracking-wide text-subtle cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             Arquivados
             <ChevronDown className={`w-4 h-4 transition-transform ${archiveOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -429,7 +429,7 @@ function CardList({ kind, empty, campaignId, archived, cards, setCards, onAuthEr
           {archiveOpen && (
             <ul className="m-0 mt-1 p-0 list-none flex flex-col gap-2">
               {stored.map((card) => (
-                <li key={card.id} className="rounded-lg border border-[#17111F]/40 bg-[#F3EADB]/60 p-2.5 min-w-0">
+                <li key={card.id} className="rounded-lg border border-line/40 bg-paper/60 p-2.5 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
                     {kind === 'npc' && <Avatar url={card.portrait_url} name={card.title} />}
                     <p className="m-0 flex-1 min-w-0 text-[15px] font-bold leading-snug break-words">
@@ -503,7 +503,7 @@ export function GmSceneClues(props: BoardProps) {
       className={SECTION}
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <GmSceneTitle id="gm-scene-clues-h" icon={<Search aria-hidden="true" />} seal="text-[#0F6B60]">
+        <GmSceneTitle id="gm-scene-clues-h" icon={<Search aria-hidden="true" />} seal="text-teal">
           Pistas da cena
         </GmSceneTitle>
         <GmExpandButton label="Pistas da cena" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
@@ -553,7 +553,7 @@ export function GmSceneClues(props: BoardProps) {
             data-testid="gm-clue-photo"
             disabled={adding}
             onClick={() => fileRef.current?.click()}
-            className={`${FORM_BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F]`}
+            className={`${FORM_BTN} bg-card hover:bg-paper text-ink`}
           >
             {adding ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="w-4 h-4" aria-hidden="true" />}
             Foto
@@ -561,7 +561,7 @@ export function GmSceneClues(props: BoardProps) {
         </form>
       )}
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}
@@ -620,7 +620,7 @@ export function GmSceneNpcs(props: NpcsProps) {
       className={SECTION}
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <GmSceneTitle id="gm-scene-npcs-h" icon={<Users aria-hidden="true" />} seal="text-[#6B3FA0]">
+        <GmSceneTitle id="gm-scene-npcs-h" icon={<Users aria-hidden="true" />} seal="text-grape">
           NPCs da cena
         </GmSceneTitle>
         <GmExpandButton label="NPCs da cena" expanded={expanded} onToggle={onToggleExpand} className="max-[44rem]:hidden" />
@@ -651,7 +651,7 @@ export function GmSceneNpcs(props: NpcsProps) {
             aria-label="Sortear nome"
             title="Sortear nome"
             onClick={() => setName(rollSceneName())}
-            className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F]`}
+            className={`${BTN_SQUARE} bg-[#F2C230] hover:bg-[#F7CF52] text-ink`}
           >
             <Dices className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
           </button>
@@ -669,7 +669,7 @@ export function GmSceneNpcs(props: NpcsProps) {
             data-testid="gm-scene-npc-pick"
             aria-haspopup="dialog"
             onClick={() => setPickerOpen(true)}
-            className={`${FORM_BTN} bg-[#FFFDF7] hover:bg-[#F3EADB] text-[#17111F]`}
+            className={`${FORM_BTN} bg-card hover:bg-paper text-ink`}
           >
             <Users className="w-4 h-4" aria-hidden="true" />
             NPC da lista
@@ -677,7 +677,7 @@ export function GmSceneNpcs(props: NpcsProps) {
         </form>
       )}
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-medium text-[#B8282E]">
+        <p role="alert" className="m-0 mt-2 text-xs font-medium text-cherry">
           {error}
         </p>
       )}

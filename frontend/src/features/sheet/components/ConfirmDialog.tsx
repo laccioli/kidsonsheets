@@ -49,11 +49,11 @@ export function ConfirmDialog({ titleId, title, testId, alert, children, actions
         >
           <h2
             id={titleId}
-            className={`font-display text-2xl uppercase leading-tight break-words ${alert ? 'text-[#B8282E]' : 'text-[#17111F]'}`}
+            className={`font-display text-2xl uppercase leading-tight break-words ${alert ? 'text-cherry' : 'text-ink'}`}
           >
             {title}
           </h2>
-          <div className="mt-2 text-[15px] leading-snug text-[#4A3B5C] break-words">{children}</div>
+          <div className="mt-2 text-[15px] leading-snug text-muted break-words">{children}</div>
           <div className="mt-5 flex flex-wrap justify-end gap-2.5">
             {actions.map((a) => (
               <button
@@ -62,12 +62,12 @@ export function ConfirmDialog({ titleId, title, testId, alert, children, actions
                 data-testid={a.testId}
                 disabled={a.disabled}
                 onClick={a.onClick}
-                className={`min-h-[44px] grow basis-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border-2 border-[#17111F] text-center text-[15px] font-bold leading-tight text-[#17111F] cursor-pointer disabled:opacity-60 ${
+                className={`min-h-[44px] grow basis-[9.5rem] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border-2 border-line text-center text-[15px] font-bold leading-tight text-ink cursor-pointer disabled:opacity-60 ${
                   a.tone === 'danger'
                     ? 'bg-[#EF5B5B] hover:bg-[#D94343]'
                     : a.tone === 'primary'
                       ? 'bg-[#F2C230] hover:bg-[#E5B320]'
-                      : 'bg-[#FFFDF7] hover:bg-[#EAE0CE]'
+                      : 'bg-card hover:bg-well'
                 }`}
               >
                 {a.icon}

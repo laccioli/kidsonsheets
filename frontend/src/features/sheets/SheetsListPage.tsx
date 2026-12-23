@@ -193,7 +193,7 @@ export function SheetsListPage() {
               data-testid="sheet-new"
               disabled={creating}
               onClick={handleCreateBlank}
-              className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#11081F] transition-transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+              className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-xl uppercase tracking-wide text-ink shadow-[3px_3px_0_#11081F] transition-transform hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
             >
               {creating ? (
                 <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
@@ -227,13 +227,13 @@ export function SheetsListPage() {
                 className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
                 aria-hidden="true"
               />
-              <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-[#17111F] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
+              <div className="w-20 h-20 rounded-full bg-[#6B469C] border-[3px] border-line mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0_#17111F]">
                 <BikeBlockIcon className="w-12 h-12" />
               </div>
-              <h2 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
+              <h2 className="font-display text-3xl uppercase tracking-wide text-ink">
                 Nenhum personagem no seu anuário ainda
               </h2>
-              <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
+              <p className="mt-2 text-[15px] text-muted leading-relaxed">
                 Monte seu primeiro personagem para pedalar pela noite ou importe uma ficha salva em JSON.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -241,7 +241,7 @@ export function SheetsListPage() {
                   type="button"
                   onClick={handleCreateBlank}
                   disabled={creating}
-                  className="min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#17111F] cursor-pointer"
+                  className="min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-ink shadow-[3px_3px_0_#17111F] cursor-pointer"
                 >
                   <Plus className="w-5 h-5" aria-hidden="true" />
                   <span>Criar primeira ficha</span>
@@ -268,9 +268,9 @@ export function SheetsListPage() {
 
                   <Link
                     to={`/sheets/${sheet.id}`}
-                    className="flex-1 p-4 pt-5 flex items-start gap-4 focus-visible:outline-3 focus-visible:outline-inset focus-visible:outline-[#6B3FA0] rounded-t-xl"
+                    className="flex-1 p-4 pt-5 flex items-start gap-4 focus-visible:outline-3 focus-visible:outline-inset focus-visible:outline-grape rounded-t-xl"
                   >
-                    <div className="w-24 h-28 shrink-0 bg-[#FFFDF7] p-1.5 pb-4 border-2 border-[#17111F] shadow-[2px_2px_0_#17111F] -rotate-2 group-hover:rotate-0 transition-transform flex items-center justify-center overflow-hidden">
+                    <div className="w-24 h-28 shrink-0 bg-card p-1.5 pb-4 border-2 border-line shadow-[2px_2px_0_#17111F] -rotate-2 group-hover:rotate-0 transition-transform flex items-center justify-center overflow-hidden">
                       {sheet.portrait_url ? (
                         <img
                           src={sheet.portrait_url}
@@ -278,29 +278,29 @@ export function SheetsListPage() {
                           className="w-full h-full object-cover bg-[#26153F]"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#EAE0CE] flex items-center justify-center text-[#6B3FA0]">
+                        <div className="w-full h-full bg-well flex items-center justify-center text-grape">
                           <UserRound className="w-9 h-9" aria-hidden="true" />
                         </div>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-2xl uppercase tracking-wide text-[#17111F] truncate leading-tight">
+                      <h2 className="font-display text-2xl uppercase tracking-wide text-ink truncate leading-tight">
                         {sheet.name.trim() || 'Personagem sem nome'}
                       </h2>
-                      <p className="text-[15px] font-bold text-[#B51766] truncate mt-0.5">
+                      <p className="text-[15px] font-bold text-berry truncate mt-0.5">
                         {sheet.archetype.trim() || 'Tropo livre'}
                       </p>
-                      <p className="text-sm font-medium text-[#4A3B5C] mt-0.5">
+                      <p className="text-sm font-medium text-muted mt-0.5">
                         {sheet.age !== null ? `${sheet.age} anos` : 'Idade livre'}
                       </p>
-                      <p className="mt-3 text-xs font-semibold text-[#5E4E70]">
+                      <p className="mt-3 text-xs font-semibold text-subtle">
                         Atualizada em {formatUpdatedDate(sheet.updated_at)}
                       </p>
                       {sheet.campaign_name && (
                         <span
                           data-testid="sheet-card-campaign"
-                          className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2 py-0.5 text-xs font-bold text-[#17111F]"
+                          className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full border-2 border-line bg-[#F2C230] px-2 py-0.5 text-xs font-bold text-ink"
                         >
                           <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
                           <span className="truncate">{sheet.campaign_name}</span>
@@ -309,10 +309,10 @@ export function SheetsListPage() {
                     </div>
                   </Link>
 
-                  <div className="px-4 py-2 bg-[#EAE0CE]/85 border-t-2 border-dashed border-[#C7B9A1] rounded-b-xl flex items-center justify-between gap-2">
+                  <div className="px-4 py-2 bg-well/85 border-t-2 border-dashed border-rule rounded-b-xl flex items-center justify-between gap-2">
                     <Link
                       to={`/sheets/${sheet.id}`}
-                      className="min-h-[44px] inline-flex items-center font-display text-lg uppercase tracking-wide text-[#6B3FA0] hover:text-[#482475]"
+                      className="min-h-[44px] inline-flex items-center font-display text-lg uppercase tracking-wide text-grape hover:text-grape-deep"
                     >
                       Abrir ficha →
                     </Link>
@@ -320,7 +320,7 @@ export function SheetsListPage() {
                       type="button"
                       onClick={() => setDeleteTarget(sheet)}
                       aria-label={`Apagar ficha ${sheet.name || 'sem nome'}`}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#B8282E] hover:bg-[#FDECEB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B8282E]"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-cherry hover:bg-blush transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B8282E]"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -354,7 +354,7 @@ export function SheetsListPage() {
           ]}
         >
           A ficha{" "}
-          <strong className="text-[#17111F]">{deleteTarget.name.trim() || "Personagem sem nome"}</strong> e o
+          <strong className="text-ink">{deleteTarget.name.trim() || "Personagem sem nome"}</strong> e o
           retrato dela serão removidos permanentemente.
         </ConfirmDialog>
       )}

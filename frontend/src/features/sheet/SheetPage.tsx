@@ -919,7 +919,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="min-h-[44px] px-5 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] text-[#17111F] font-display text-lg uppercase cursor-pointer"
+          className="min-h-[44px] px-5 py-2 rounded-lg border-2 border-line bg-[#F2C230] text-ink font-display text-lg uppercase cursor-pointer"
         >
           Voltar para meu anuário
         </button>
@@ -956,7 +956,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               <Link
                 to={`/campaigns/${sheetCampaign.id}`}
                 data-testid="sheet-campaign-badge"
-                className="min-h-[44px] lg:min-h-[28px] max-w-[7rem] sm:max-w-[12rem] inline-flex items-center px-2.5 rounded-full border-2 border-[#17111F] bg-[#3FB5A8] text-xs font-bold text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+                className="min-h-[44px] lg:min-h-[28px] max-w-[7rem] sm:max-w-[12rem] inline-flex items-center px-2.5 rounded-full border-2 border-line bg-[#3FB5A8] text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-[#F2C230]"
               >
                 <span className="truncate">{sheetCampaign.name}</span>
               </Link>
@@ -975,7 +975,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               <span
                 data-testid="guest-badge"
                 title="Nada do que fizer aqui fica guardado"
-                className="min-h-[28px] inline-flex items-center px-3 py-1 rounded-full border-2 border-[#17111F] bg-[#3FB5A8] text-xs font-bold uppercase tracking-wider text-[#17111F]"
+                className="min-h-[28px] inline-flex items-center px-3 py-1 rounded-full border-2 border-line bg-[#3FB5A8] text-xs font-bold uppercase tracking-wider text-ink"
               >
                 Convidado
               </span>
@@ -990,7 +990,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 disabled={saveStatus === 'saving'}
                 onClick={() => void handleSave()}
                 title="Salvar ficha (Ctrl+S)"
-                className="inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1 rounded-full border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-base uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1 rounded-full border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 font-display text-base uppercase tracking-wider text-ink shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
               >
                 {saveStatus === 'saving' ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1025,9 +1025,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     role="menuitem"
                     data-testid="export-json"
                     onClick={() => void handleExportJson()}
-                    className="w-full min-h-[44px] px-3.5 py-2 text-left text-[15px] font-bold flex items-center gap-2.5 hover:bg-[#EAE0CE] cursor-pointer"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-left text-[15px] font-bold flex items-center gap-2.5 hover:bg-well cursor-pointer"
                   >
-                    <FileJson className="w-4 h-4 text-[#166960]" aria-hidden="true" />
+                    <FileJson className="w-4 h-4 text-teal" aria-hidden="true" />
                     <span>Baixar JSON</span>
                   </button>
                   <button
@@ -1035,9 +1035,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     role="menuitem"
                     data-testid="export-print"
                     onClick={handlePrint}
-                    className="w-full min-h-[44px] px-3.5 py-2 text-left text-[15px] font-bold flex items-center gap-2.5 hover:bg-[#EAE0CE] cursor-pointer"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-left text-[15px] font-bold flex items-center gap-2.5 hover:bg-well cursor-pointer"
                   >
-                    <Printer className="w-4 h-4 text-[#B51766]" aria-hidden="true" />
+                    <Printer className="w-4 h-4 text-berry" aria-hidden="true" />
                     <span>Imprimir / PDF</span>
                   </button>
                 </div>
@@ -1148,7 +1148,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       setStaleDraftPrompt(null)
                       setDraftNotice('Rascunho local aplicado')
                     }}
-                    className="px-2.5 py-1 rounded bg-[#F2C230] text-[#17111F] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-[#F2C230] text-ink font-bold cursor-pointer"
                   >
                     Usar rascunho
                   </button>
@@ -1207,7 +1207,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     disabled={uploadingPortrait || gm !== null}
                     onClick={() => portraitInputRef.current?.click()}
                     aria-label="Enviar retrato do personagem"
-                    className="group w-[124px] h-[140px] sm:w-[144px] sm:h-[160px] xl:w-[154px] xl:h-[170px] tall:w-[136px] tall:h-[152px] bg-[#FFFDF7] p-2 pb-6 border-2 border-[#17111F] shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
+                    className="group w-[124px] h-[140px] sm:w-[144px] sm:h-[160px] xl:w-[154px] xl:h-[170px] tall:w-[136px] tall:h-[152px] bg-card p-2 pb-6 border-2 border-line shadow-[3px_3px_0_#17111F] -rotate-[1.5deg] hover:rotate-0 transition-transform relative flex items-center justify-center overflow-hidden cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B]"
                   >
                     {portraitUrl ? (
                       <img
@@ -1216,8 +1216,8 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         className="w-full h-full object-cover bg-[#26153F]"
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#EAE0CE] flex flex-col items-center justify-center text-[#5E4E70] gap-1.5">
-                        <Camera className="w-7 h-7 text-[#6B3FA0]" aria-hidden="true" />
+                      <div className="w-full h-full bg-well flex flex-col items-center justify-center text-subtle gap-1.5">
+                        <Camera className="w-7 h-7 text-grape" aria-hidden="true" />
                         <span className="text-xs font-bold">Colar foto</span>
                       </div>
                     )}
@@ -1231,13 +1231,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <button
                       type="button"
                       onClick={() => void handleDeletePortrait()}
-                      className="mt-1 text-xs font-bold text-[#B8282E] hover:underline cursor-pointer"
+                      className="mt-1 text-xs font-bold text-cherry hover:underline cursor-pointer"
                     >
                       Remover foto
                     </button>
                   )}
                   {portraitError && (
-                    <p className="mt-0.5 text-xs font-semibold text-[#B8282E] max-w-[140px] text-center">
+                    <p className="mt-0.5 text-xs font-semibold text-cherry max-w-[140px] text-center">
                       {portraitError}
                     </p>
                   )}
@@ -1249,7 +1249,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <div className="flex flex-wrap-reverse items-center justify-between gap-x-3 gap-y-1 min-w-0">
                       <label
                         htmlFor="identity-name"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#5E4E70] whitespace-nowrap shrink-0"
+                        className="block text-xs font-bold uppercase tracking-wider text-subtle whitespace-nowrap shrink-0"
                       >
                         Nome do Personagem
                       </label>
@@ -1258,7 +1258,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           <span
                             data-testid="age-bonus-status"
                             title={ageBonusText}
-                            className="h-6 min-w-0 max-w-full inline-flex items-center gap-1.5 px-2.5 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] text-xs font-bold leading-none text-[#0F4D46] whitespace-nowrap"
+                            className="h-6 min-w-0 max-w-full inline-flex items-center gap-1.5 px-2.5 rounded-md border-2 border-dashed border-[#3A8F86] bg-mint text-xs font-bold leading-none text-pine whitespace-nowrap"
                           >
                             <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
                               <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
@@ -1277,7 +1277,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                             data-testid="age-bonus-apply"
                             title={ageBonusText}
                             onClick={() => presets && dispatch({ type: 'APPLY_AGE_BONUS', presets })}
-                            className="h-6 min-w-0 max-w-full inline-flex items-center px-2.5 rounded-md border-2 border-[#17111F] bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold leading-none text-[#17111F] whitespace-nowrap cursor-pointer"
+                            className="h-6 min-w-0 max-w-full inline-flex items-center px-2.5 rounded-md border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] text-xs font-bold leading-none text-ink whitespace-nowrap cursor-pointer"
                           >
                             <span className="min-w-0 truncate">
                               Aplicar bônus ({selectedAgeGroup.label})
@@ -1300,7 +1300,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         if (fixed !== e.target.value) dispatch({ type: 'UPDATE_IDENTITY', patch: { name: fixed } })
                       }}
                       placeholder="Ex: Michael Wheeler"
-                      className="kob-ink-field mt-0.5 w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-[#17111F]"
+                      className="kob-ink-field mt-0.5 w-full px-1.5 py-0.5 font-display text-[32px] sm:text-[34px] uppercase tracking-wide leading-[1.05] text-ink"
                     />
                   </div>
 
@@ -1309,7 +1309,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <div className="col-span-2 lg:col-span-1 min-w-0 flex flex-col">
                       <label
                         htmlFor="archetype-input"
-                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-subtle mb-1 truncate"
                       >
                         Tropo
                       </label>
@@ -1328,7 +1328,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                             })
                           }
                           placeholder="Escreva ou use a Lista"
-                          className="kob-ink-field flex-1 min-w-0 h-full px-1.5 py-0.5 text-[15px] font-bold text-[#17111F]"
+                          className="kob-ink-field flex-1 min-w-0 h-full px-1.5 py-0.5 text-[15px] font-bold text-ink"
                         />
                         <button
                           type="button"
@@ -1336,7 +1336,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           aria-haspopup="dialog"
                           onClick={() => setArchetypeMenuOpen(true)}
                           title="Ver a lista de tropos do livro"
-                          className="h-[36px] max-lg:h-[44px] px-2.5 py-0.5 rounded-md border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-[#17111F] shrink-0 cursor-pointer shadow-[2px_2px_0_#17111F]"
+                          className="h-[36px] max-lg:h-[44px] px-2.5 py-0.5 rounded-md border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-ink shrink-0 cursor-pointer shadow-[2px_2px_0_#17111F]"
                         >
                           Lista
                         </button>
@@ -1346,7 +1346,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <div className="min-w-0 flex flex-col">
                       <label
                         htmlFor="identity-age"
-                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-subtle mb-1 truncate"
                       >
                         Idade
                       </label>
@@ -1378,7 +1378,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           onPaste={handleAgePaste}
                           onBlur={handleAgeBlur}
                           placeholder="0"
-                          className="flex-1 w-full min-w-0 h-full bg-transparent border-0 px-0.5 py-0 text-[15px] font-bold text-[#17111F] placeholder:text-[#6E5D80] placeholder:font-bold text-center focus:outline-none"
+                          className="flex-1 w-full min-w-0 h-full bg-transparent border-0 px-0.5 py-0 text-[15px] font-bold text-ink placeholder:text-faint placeholder:font-bold text-center focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1399,7 +1399,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <div className="min-w-0 flex flex-col">
                       <span
                         id="identity-age-group-label"
-                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-[#5E4E70] mb-1 truncate"
+                        className="block text-xs font-bold uppercase tracking-wider leading-4 text-subtle mb-1 truncate"
                       >
                         Faixa
                       </span>
@@ -1415,7 +1415,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       >
                         {/* A cor fica no texto, não na caixa: a classe da caixa não pode mudar entre renders,
                             senão o React apaga o `kob-age-shake` posto à mão na primeira troca de faixa. */}
-                        <span className={`truncate ${selectedAgeGroupLabel ? 'text-[#17111F]' : 'text-[#6E5D80]'}`}>
+                        <span className={`truncate ${selectedAgeGroupLabel ? 'text-ink' : 'text-faint'}`}>
                           {selectedAgeGroupLabel ?? '—'}
                         </span>
                       </div>
@@ -1427,13 +1427,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
                       <div className="inline-flex items-center gap-1.5 shrink-0">
                         <ConsentBlockIcon className="w-5 h-5 shrink-0" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#5E4E70] shrink-0">
+                        <span className="text-xs font-bold uppercase tracking-wider text-subtle shrink-0">
                           Consentimento:
                         </span>
                       </div>
                       <span
                         data-testid="consent-summary"
-                        className="min-w-0 max-w-full text-[15px] font-bold text-[#17111F] break-words leading-snug"
+                        className="min-w-0 max-w-full text-[15px] font-bold text-ink break-words leading-snug"
                         title={consentSummaryText}
                       >
                         {consentSummaryText}
@@ -1448,7 +1448,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           setConsentAdjusted(null)
                           setConsentOpen(true)
                         }}
-                        className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-[#17111F] bg-[#FAF5EC] hover:bg-[#F2C230] text-[#17111F] cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                        className="h-[30px] w-[30px] max-lg:h-11 max-lg:w-11 shrink-0 inline-flex items-center justify-center rounded-md border-2 border-line bg-sheet hover:bg-[#F2C230] text-ink cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                       >
                         <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -1458,7 +1458,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     <p
                       role="status"
                       data-testid="consent-adjusted"
-                      className="flex items-start justify-between gap-2 rounded-lg border-2 border-[#C98A2C] bg-[#FDE8B8] px-3 py-1.5 text-[15px] font-semibold text-[#6B3E04] leading-snug"
+                      className="flex items-start justify-between gap-2 rounded-lg border-2 border-[#C98A2C] bg-honey px-3 py-1.5 text-[15px] font-semibold text-amber-deep leading-snug"
                     >
                       <span>{consentAdjusted}</span>
                       <button
@@ -1493,22 +1493,22 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       data-testid={`attr-${attrId}`}
                       className={`relative rounded-xl px-1 sm:px-2 py-1.5 sm:py-2 tall:py-1 flex flex-col items-center border-[2.5px] transition-colors ${
                         isDup
-                          ? 'bg-[#FDF1D6] text-[#17111F] border-[#C97A10] shadow-[3px_3px_0_#8F5305]'
+                          ? 'bg-cream text-ink border-[#C97A10] shadow-[3px_3px_0_#8F5305]'
                           : 'kob-paper-sheet'
                       }`}
                     >
                       {/* Nome do atributo >= 16px (18px Londrina Solid) */}
                       <div className="w-full flex items-center justify-center gap-1 min-w-0">
-                        <span className="font-display text-[16px] sm:text-[18px] uppercase tracking-wide sm:tracking-wider text-[#17111F] leading-none truncate">
+                        <span className="font-display text-[16px] sm:text-[18px] uppercase tracking-wide sm:tracking-wider text-ink leading-none truncate">
                           {ATTRIBUTE_LABELS[attrId]}
                         </span>
                         {isDup && (
                           <span
                             data-testid="dice-duplicate-warning"
                             title="Dado repetido com outro atributo"
-                            className="inline-flex items-center shrink-0 text-[#9E5B04]"
+                            className="inline-flex items-center shrink-0 text-amber-ink"
                           >
-                            <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-[#17111F]" aria-hidden="true" />
+                            <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-ink" aria-hidden="true" />
                             <span className="sr-only">Dado repetido com outro atributo</span>
                           </span>
                         )}
@@ -1536,7 +1536,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                               bonus: attr.bonus - 1,
                             })
                           }
-                          className="w-8 sm:w-9 lg:w-6 h-6 rounded-md border border-[#17111F] bg-[#EAE0CE] hover:bg-[#F2C230] disabled:opacity-35 inline-flex items-center justify-center text-[#17111F] cursor-pointer"
+                          className="w-8 sm:w-9 lg:w-6 h-6 rounded-md border border-line bg-well hover:bg-[#F2C230] disabled:opacity-35 inline-flex items-center justify-center text-ink cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -1557,7 +1557,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                               bonus: attr.bonus + 1,
                             })
                           }
-                          className="w-8 sm:w-9 lg:w-6 h-6 rounded-md border border-[#17111F] bg-[#EAE0CE] hover:bg-[#F2C230] disabled:opacity-35 inline-flex items-center justify-center text-[#17111F] cursor-pointer"
+                          className="w-8 sm:w-9 lg:w-6 h-6 rounded-md border border-line bg-well hover:bg-[#F2C230] disabled:opacity-35 inline-flex items-center justify-center text-ink cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -1579,7 +1579,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
                   <div className="flex items-baseline gap-2 min-w-0 overflow-hidden">
                     <TokenBlockIcon className="w-6 h-6 shrink-0 self-center" />
-                    <span className="font-display text-xl uppercase tracking-wider text-[#17111F] leading-none shrink-0">
+                    <span className="font-display text-xl uppercase tracking-wider text-ink leading-none shrink-0">
                       TOKEN
                     </span>
                     <span
@@ -1592,7 +1592,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                   <span
                     data-testid="tokens-count"
                     aria-label={`${litTokensCount} de 5 tokens acesos`}
-                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAE0CE] border border-[#17111F]/50 text-[#17111F] shrink-0"
+                    className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-well border border-line/50 text-ink shrink-0"
                   >
                     {litTokensCount}/5
                   </span>
@@ -1623,7 +1623,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
             {/* 4. PONTOS FORTES (Cartões de leitura editáveis no lugar, rolagem interna) */}
             <section className="flex-1 min-h-[155px] tall:min-h-[150px] kob-paper-sheet rounded-xl px-3.5 py-2.5 tall:py-2 flex flex-col overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2 tall:mb-1.5 shrink-0">
-                <h2 className="font-display text-xl uppercase tracking-wide text-[#17111F] leading-none">
+                <h2 className="font-display text-xl uppercase tracking-wide text-ink leading-none">
                   Pontos Fortes{' '}
                   <span
                     ref={strengthCountRef}
@@ -1637,7 +1637,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         title="Mais de 2 pontos fortes escolhidos (o da idade não conta)"
                         className="inline-flex items-center shrink-0"
                       >
-                        <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-[#17111F]" aria-hidden="true" />
+                        <AlertTriangle className="w-4 h-4 fill-[#F2C230] text-ink" aria-hidden="true" />
                         <span className="sr-only">Mais de 2 pontos fortes escolhidos (o da idade não conta)</span>
                       </span>
                     )}
@@ -1651,7 +1651,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     aria-haspopup="dialog"
                     disabled={state.data.strengths.length >= 12}
                     onClick={() => setStrengthMenuOpen(true)}
-                    className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-50 text-[15px] font-bold text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+                    className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-50 text-[15px] font-bold text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                     <span>Adicionar ponto forte</span>
@@ -1661,7 +1661,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
 
               <div className="flex-1 min-h-0 tall:overflow-y-auto pr-1 flex flex-col gap-2 md:grid md:grid-cols-2 md:items-start">
                 {state.data.strengths.length === 0 ? (
-                  <p className="col-span-full text-[15px] text-[#5E4E70] italic py-2">
+                  <p className="col-span-full text-[15px] text-subtle italic py-2">
                     Nenhum ponto forte registrado ainda. Use “Adicionar ponto forte” ou aplique um tropo.
                   </p>
                 ) : (
@@ -1675,7 +1675,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                       key={strength.id}
                       style={{ order: idx }}
                       data-testid="strength-item"
-                      className="kob-slide-in rounded-lg border-2 border-[#17111F]/25 bg-[#FAF5EC] px-2.5 py-2 tall:py-1.5 flex flex-col justify-start"
+                      className="kob-slide-in rounded-lg border-2 border-line/25 bg-sheet px-2.5 py-2 tall:py-1.5 flex flex-col justify-start"
                     >
                       <div className="flex items-center gap-1.5">
                         <input
@@ -1691,13 +1691,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                             })
                           }
                           placeholder="Nome do ponto forte..."
-                          className="kob-ink-field flex-1 min-w-0 px-1 py-0.5 font-display text-lg tracking-wide text-[#17111F]"
+                          className="kob-ink-field flex-1 min-w-0 px-1 py-0.5 font-display text-lg tracking-wide text-ink"
                         />
                         {strength.age_group && (
                           <span
                             data-testid="strength-age-tag"
                             title="Veio com a idade: não conta nos 2 pontos fortes"
-                            className="shrink-0 h-6 inline-flex items-center gap-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-[#E3F3EF] px-2 text-xs font-bold leading-none text-[#0F4D46] whitespace-nowrap"
+                            className="shrink-0 h-6 inline-flex items-center gap-1 rounded-md border-2 border-dashed border-[#3A8F86] bg-mint px-2 text-xs font-bold leading-none text-pine whitespace-nowrap"
                           >
                             <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" aria-hidden="true">
                               <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
@@ -1715,7 +1715,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                             onClick={() =>
                               dispatch({ type: 'REMOVE_STRENGTH', id: strength.id })
                             }
-                            className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded text-[#B8282E] hover:bg-[#FDECEB] cursor-pointer"
+                            className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded text-cherry hover:bg-blush cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1734,7 +1734,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                           })
                         }
                         placeholder="Efeito mecânico na mesa..."
-                        className="kob-ink-field w-full px-1 py-0.5 text-[15px] text-[#322640] leading-snug"
+                        className="kob-ink-field w-full px-1 py-0.5 text-[15px] text-ink-soft leading-snug"
                       />
                     </div>
                     )
@@ -1759,7 +1759,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 <div
                   role="tablist"
                   aria-label="Seções secundárias da ficha"
-                  className="shrink-0 grid grid-cols-4 bg-[#26153F] border-b-[2.5px] border-[#17111F]"
+                  className="shrink-0 grid grid-cols-4 bg-[#26153F] border-b-[2.5px] border-line"
                 >
                   {(
                     [
@@ -1778,9 +1778,9 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                         data-testid={testId}
                         aria-selected={active}
                         onClick={() => setActiveTab(key)}
-                        className={`min-h-[54px] px-1.5 py-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-r last:border-r-0 border-[#17111F] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F2C230] ${
+                        className={`min-h-[54px] px-1.5 py-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 border-r last:border-r-0 border-line transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F2C230] ${
                           active
-                            ? 'bg-[#F3EADB] text-[#17111F] shadow-[inset_0_4px_0_#E5348B]'
+                            ? 'bg-paper text-ink shadow-[inset_0_4px_0_#E5348B]'
                             : 'text-[#E4D6F8] hover:bg-[#372059] hover:text-[#FFFDF7]'
                         }`}
                       >
@@ -1886,13 +1886,13 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                 aria-label="Salvar ficha"
                 className={`h-[52px] inline-flex items-center justify-center gap-2 ${
                   saveStatus === 'saved' ? 'w-[52px]' : 'pl-4 pr-5'
-                } rounded-full border-[2.5px] border-[#17111F] font-display text-xl uppercase tracking-wider text-[#17111F] shadow-[3px_3px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] disabled:opacity-80 ${
+                } rounded-full border-[2.5px] border-line font-display text-xl uppercase tracking-wider text-ink shadow-[3px_3px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] disabled:opacity-80 ${
                   saveStatus === 'error'
                     ? 'bg-[#EF5B5B]'
                     : saveStatus === 'dirty'
                       ? 'bg-[#F2C230] ring-4 ring-[#E5348B]/70'
                       : saveStatus === 'saved'
-                        ? 'bg-[#F3EADB]'
+                        ? 'bg-paper'
                         : 'bg-[#F2C230]'
                 }`}
               >
@@ -1937,7 +1937,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
                     }}
                     className={`h-[60px] min-w-0 px-0.5 pt-1.5 pb-1 flex flex-col items-center justify-center gap-0.5 text-[13px] leading-none font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F2C230] ${
                       active
-                        ? 'bg-[#F3EADB] text-[#17111F] shadow-[inset_0_4px_0_#E5348B]'
+                        ? 'bg-paper text-ink shadow-[inset_0_4px_0_#E5348B]'
                         : 'text-[#E4D6F8] active:bg-[#372059]'
                     }`}
                   >
@@ -2249,10 +2249,10 @@ function AttrBonus({
         bump > 0 ? 'kob-bump' : ''
       } ${
         hasPenalty
-          ? 'bg-[#FDECEB] text-[#B8282E] border border-[#B8282E]'
+          ? 'bg-blush text-cherry border border-[#B8282E]'
           : effective !== 0
-            ? 'bg-[#F2C230] text-[#17111F] border border-[#17111F]'
-            : 'text-[#4A3B5C]'
+            ? 'bg-[#F2C230] text-ink border border-line'
+            : 'text-muted'
       }`}
     >
       <span data-testid={`attr-total-${attrId}`} data-value={String(effective)}>
@@ -2264,7 +2264,7 @@ function AttrBonus({
           data-value={String(-penalty)}
           title={injuryTitle}
           aria-label={injuryTitle}
-          className="inline-flex items-center text-[#B8282E] shrink-0"
+          className="inline-flex items-center text-cherry shrink-0"
         >
           <Bandage className="w-3.5 h-3.5" aria-hidden="true" />
         </span>

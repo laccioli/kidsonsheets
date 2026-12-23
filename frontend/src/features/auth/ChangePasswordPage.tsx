@@ -8,8 +8,8 @@ import { usePageTitle } from '../../lib/title'
 import { useAuth } from './AuthContext'
 
 const INPUT_CLASS =
-  'w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3.5 py-2 text-base font-medium text-[#17111F] focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55'
-const LABEL_CLASS = 'block text-xs font-bold uppercase tracking-wider text-[#4A3B5C] mb-1'
+  'w-full min-h-[46px] rounded-lg border-2 border-line bg-card px-3.5 py-2 text-base font-medium text-ink focus:outline-none focus:border-[#6B3FA0] focus:ring-3 focus:ring-[#F2C230]/55'
+const LABEL_CLASS = 'block text-xs font-bold uppercase tracking-wider text-muted mb-1'
 
 function mapError(err: unknown): string {
   if (err instanceof ApiError) {
@@ -75,14 +75,14 @@ export function ChangePasswordPage() {
         className="relative z-10 flex-1 w-full max-w-md mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center"
       >
         <div className="relative kob-paper-sheet rounded-xl p-6 sm:p-7 kob-rise-in">
-          <h1 className="font-display uppercase tracking-wide text-[#17111F] leading-none text-4xl mb-5">
+          <h1 className="font-display uppercase tracking-wide text-ink leading-none text-4xl mb-5">
             Trocar senha
           </h1>
 
           {forced && (
             <p
               data-testid="password-forced-notice"
-              className="mb-4 rounded-lg border-2 border-[#17111F] bg-[#F2C230]/40 px-3.5 py-2.5 text-[15px] font-semibold text-[#17111F]"
+              className="mb-4 rounded-lg border-2 border-line bg-[#F2C230]/40 px-3.5 py-2.5 text-[15px] font-semibold text-ink"
             >
               Sua senha foi redefinida. Escolha uma nova para continuar.
             </p>
@@ -92,7 +92,7 @@ export function ChangePasswordPage() {
             <div
               data-testid="password-error"
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3.5 py-2.5 text-[15px] font-medium text-[#7A181D]"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-blush px-3.5 py-2.5 text-[15px] font-medium text-cherry-ink"
             >
               <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -150,7 +150,7 @@ export function ChangePasswordPage() {
               type="submit"
               data-testid="password-submit"
               disabled={submitting}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[#17111F] font-display text-xl uppercase tracking-wider px-4 py-2 shadow-[3px_3px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-ink font-display text-xl uppercase tracking-wider px-4 py-2 shadow-[3px_3px_0_#17111F] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
             >
               {submitting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
               <span>{submitting ? 'Salvando...' : 'Salvar senha'}</span>

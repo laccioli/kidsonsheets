@@ -247,7 +247,7 @@ export function LandingCarousel() {
                 </div>
 
                 {/* Janela dos slides empilhados: 16:10, mais alta no celular para o print não ficar miúdo */}
-                <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-xl overflow-hidden border-2 border-[#17111F] bg-[#120822] shadow-[0_18px_42px_rgba(6,2,16,0.8)]">
+                <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-xl overflow-hidden border-2 border-line bg-[#120822] shadow-[0_18px_42px_rgba(6,2,16,0.8)]">
                   {SLIDES.map((slide, idx) => {
                     const isActive = idx === activeIndex
                     return (
@@ -275,7 +275,7 @@ export function LandingCarousel() {
                         ) : (
                           <div className="relative w-full h-full overflow-hidden bg-gradient-to-br from-[#1B0E31] via-[#2A144B] to-[#140A26]">
                             {/* Dois telefones grandes que passam da janela: o primeiro mostra o alto da ficha, o segundo a barra de baixo */}
-                            <div className="absolute top-[7%] left-[6%] sm:left-[13%] w-[41%] sm:w-[33%] aspect-[390/844] rounded-[22px] sm:rounded-[34px] border-[5px] sm:border-[8px] border-[#17111F] bg-[#120822] shadow-[6px_8px_0_#0B0416] overflow-hidden -rotate-2">
+                            <div className="absolute top-[7%] left-[6%] sm:left-[13%] w-[41%] sm:w-[33%] aspect-[390/844] rounded-[22px] sm:rounded-[34px] border-[5px] sm:border-[8px] border-line bg-[#120822] shadow-[6px_8px_0_#0B0416] overflow-hidden -rotate-2">
                               <img
                                 src={slide.leftSrc}
                                 width={780}
@@ -288,7 +288,7 @@ export function LandingCarousel() {
                               />
                             </div>
 
-                            <div className="absolute bottom-[7%] right-[6%] sm:right-[13%] w-[41%] sm:w-[33%] aspect-[390/844] rounded-[22px] sm:rounded-[34px] border-[5px] sm:border-[8px] border-[#17111F] bg-[#120822] shadow-[6px_8px_0_#0B0416] overflow-hidden rotate-2">
+                            <div className="absolute bottom-[7%] right-[6%] sm:right-[13%] w-[41%] sm:w-[33%] aspect-[390/844] rounded-[22px] sm:rounded-[34px] border-[5px] sm:border-[8px] border-line bg-[#120822] shadow-[6px_8px_0_#0B0416] overflow-hidden rotate-2">
                               <img
                                 src={slide.rightSrc}
                                 width={780}
@@ -348,7 +348,7 @@ export function LandingCarousel() {
                     data-testid="landing-carousel-prev"
                     aria-label="Tela anterior"
                     onClick={() => selectManual(activeIndex - 1)}
-                    className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#F2C230] text-[#17111F] shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+                    className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border-2 border-line bg-card hover:bg-[#F2C230] text-ink shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
                   >
                     <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -357,7 +357,7 @@ export function LandingCarousel() {
                     data-testid="landing-carousel-next"
                     aria-label="Próxima tela"
                     onClick={() => selectManual(activeIndex + 1)}
-                    className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[#17111F] shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
+                    className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] text-ink shadow-[2px_2px_0_#11081F] cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B]"
                   >
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>

@@ -127,18 +127,18 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
   }
 
   const pill = (on: boolean) =>
-    `min-h-[30px] max-[70rem]:min-h-[44px] inline-flex items-center justify-center whitespace-nowrap px-3 text-xs font-bold rounded-full border-2 border-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-      on ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-[#FFFDF7] text-[#17111F] hover:bg-[#F3EADB]'
+    `min-h-[30px] max-[70rem]:min-h-[44px] inline-flex items-center justify-center whitespace-nowrap px-3 text-xs font-bold rounded-full border-2 border-line cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+      on ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-card text-ink hover:bg-paper'
     }`
 
   return (
     <section
       data-testid="gm-names"
       aria-labelledby="gm-names-h"
-      className="kob-paper-sheet rounded-xl p-4 text-[#17111F] min-w-0 min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
+      className="kob-paper-sheet rounded-xl p-4 text-ink min-w-0 min-[70rem]:flex min-[70rem]:flex-col min-[70rem]:min-h-0"
     >
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <GmSceneTitle id="gm-names-h" icon={<Dices aria-hidden="true" />} seal="text-[#6B3FA0]">
+        <GmSceneTitle id="gm-names-h" icon={<Dices aria-hidden="true" />} seal="text-grape">
           Gerador de nomes
         </GmSceneTitle>
         {expanded && (
@@ -170,8 +170,8 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
             aria-label="Opções do gerador"
             title="Opções do gerador"
             onClick={() => setPanelOpen((v) => !v)}
-            className={`h-9 w-9 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded-lg border-2 border-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
-              panelOpen ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-[#FFFDF7] text-[#6B3FA0] hover:bg-[#F3EADB]'
+            className={`h-9 w-9 max-[70rem]:h-11 max-[70rem]:w-11 inline-flex items-center justify-center rounded-lg border-2 border-line cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] ${
+              panelOpen ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-card text-grape hover:bg-paper'
             }`}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
@@ -184,7 +184,7 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
               setTraits(drawTraits(COUNT))
               setCopied(null)
             }}
-            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] px-3 max-[70rem]:px-3.5 text-sm font-bold text-[#17111F] whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="min-h-[36px] max-[70rem]:min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] px-3 max-[70rem]:px-3.5 text-sm font-bold text-ink whitespace-nowrap shadow-[2px_2px_0_#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             <Dices className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Gerar</span>
@@ -197,7 +197,7 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
         <div
           id={panelId}
           data-testid="gm-names-options"
-          className="rounded-lg border border-[#17111F]/70 bg-[#FFFDF7] p-3 flex flex-col gap-2.5"
+          className="rounded-lg border border-line/70 bg-card p-3 flex flex-col gap-2.5"
         >
           <button
             type="button"
@@ -208,8 +208,8 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
             className="self-start max-[70rem]:min-h-[44px] inline-flex items-center gap-2 text-sm font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
           >
             <span
-              className={`h-5 w-5 inline-flex items-center justify-center rounded border-2 border-[#17111F] ${
-                options.middleName ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-[#FFFDF7]'
+              className={`h-5 w-5 inline-flex items-center justify-center rounded border-2 border-line ${
+                options.middleName ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-card'
               }`}
               aria-hidden="true"
             >
@@ -227,8 +227,8 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
             className="self-start max-[70rem]:min-h-[44px] inline-flex items-center gap-2 text-sm font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B] rounded"
           >
             <span
-              className={`h-5 w-5 inline-flex items-center justify-center rounded border-2 border-[#17111F] ${
-                withTrait ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-[#FFFDF7]'
+              className={`h-5 w-5 inline-flex items-center justify-center rounded border-2 border-line ${
+                withTrait ? 'bg-[#6B3FA0] text-[#FFFDF7]' : 'bg-card'
               }`}
               aria-hidden="true"
             >
@@ -238,7 +238,7 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
           </button>
 
           <div>
-            <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-[#5E4E70]">Décadas</p>
+            <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-subtle">Décadas</p>
             <div role="group" aria-label="Décadas do nome" className="mt-1 flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -272,33 +272,33 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
         {names.map((name, index) => (
           <li
             key={`${name}-${index}`}
-            className="flex items-stretch min-w-0 overflow-hidden rounded-lg border border-[#17111F]/70 bg-[#FFFDF7]"
+            className="flex items-stretch min-w-0 overflow-hidden rounded-lg border border-line/70 bg-card"
           >
             <button
               type="button"
               data-testid="gm-name-item"
               onClick={() => void copy(name, index)}
               title={name}
-              className="min-h-[34px] max-[70rem]:min-h-[44px] flex-1 min-w-0 inline-flex items-center justify-between gap-2 hover:bg-[#F3EADB] px-2.5 text-left text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E5348B]"
+              className="min-h-[34px] max-[70rem]:min-h-[44px] flex-1 min-w-0 inline-flex items-center justify-between gap-2 hover:bg-paper px-2.5 text-left text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E5348B]"
             >
               <span className="min-w-0 flex-1 flex flex-col">
                 <span className="truncate">{name}</span>
                 {withTrait && (
                   <span
                     data-testid="gm-name-trait"
-                    className="font-brush text-base font-normal text-[#6B3FA0] leading-tight break-words whitespace-normal"
+                    className="font-brush text-base font-normal text-grape leading-tight break-words whitespace-normal"
                   >
                     {traits[index]}
                   </span>
                 )}
               </span>
               {copied === index ? (
-                <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#6B3FA0]">
+                <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-grape">
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   Copiado
                 </span>
               ) : (
-                <Copy className="w-3.5 h-3.5 shrink-0 text-[#6B3FA0]" aria-hidden="true" />
+                <Copy className="w-3.5 h-3.5 shrink-0 text-grape" aria-hidden="true" />
               )}
             </button>
             {onCreateNpc && (
@@ -308,7 +308,7 @@ export function GmNameGenerator({ onCreateNpc, expanded, onCollapse }: GmNameGen
                 onClick={() => onCreateNpc(name, withTrait ? traits[index] : undefined)}
                 aria-label={`Criar NPC com o nome ${name}`}
                 title="Criar NPC com este nome"
-                className="w-9 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center border-l border-[#17111F]/25 text-[#6B3FA0] hover:bg-[#F3EADB] cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E5348B]"
+                className="w-9 max-[70rem]:w-11 shrink-0 inline-flex items-center justify-center border-l border-line/25 text-grape hover:bg-paper cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E5348B]"
               >
                 <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
               </button>

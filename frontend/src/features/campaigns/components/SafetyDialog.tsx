@@ -13,9 +13,9 @@ interface SafetyDialogProps {
 }
 
 const BTN_LIGHT =
-  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_GOLD =
-  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 
 /**
  * Linhas e véus da mesa. O rascunho vive só neste componente: a atualização de 30 s da
@@ -90,7 +90,7 @@ export function SafetyDialog({ text, canEdit, busy, error, onSave, onClose }: Sa
       <div className="p-4 flex flex-col gap-4">
         {editing ? (
           <div>
-            <label htmlFor="campaign-safety-input" className="block text-sm font-bold text-[#4A3B5C] mb-1">
+            <label htmlFor="campaign-safety-input" className="block text-sm font-bold text-muted mb-1">
               Linhas e véus da mesa (até 4000 caracteres)
             </label>
             <textarea
@@ -101,26 +101,26 @@ export function SafetyDialog({ text, canEdit, busy, error, onSave, onClose }: Sa
               maxLength={4000}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="w-full resize-y rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+              className="w-full resize-y rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
             />
           </div>
         ) : text.trim() ? (
           <p
             data-testid="campaign-safety-text"
-            className="m-0 text-[15px] leading-relaxed text-[#17111F] whitespace-pre-wrap break-words"
+            className="m-0 text-[15px] leading-relaxed text-ink whitespace-pre-wrap break-words"
           >
             {text}
           </p>
         ) : (
-          <p data-testid="campaign-safety-empty" className="m-0 text-[15px] text-[#4A3B5C]">
+          <p data-testid="campaign-safety-empty" className="m-0 text-[15px] text-muted">
             O mestre ainda não escreveu as linhas e véus desta mesa.
           </p>
         )}
-        <p data-testid="campaign-safety-note" className="m-0 text-sm font-semibold text-[#5E4E70]">
+        <p data-testid="campaign-safety-note" className="m-0 text-sm font-semibold text-subtle">
           Combinado da mesa, visível para todos. As linhas e véus de cada ficha continuam privados.
         </p>
         {error && (
-          <p data-testid="campaign-safety-error" role="alert" className="m-0 text-sm font-semibold text-[#B8282E]">
+          <p data-testid="campaign-safety-error" role="alert" className="m-0 text-sm font-semibold text-cherry">
             {error}
           </p>
         )}

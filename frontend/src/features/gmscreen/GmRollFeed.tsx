@@ -23,7 +23,7 @@ export function GmRollFeed({ headingId, rolls, animatedIds }: GmRollFeedProps) {
     <div
       data-testid="gm-roll-feed"
       aria-live="polite"
-      className="bg-[#26153F] border-[2.5px] border-[#17111F] shadow-[3px_3px_0_#11081F] rounded-xl flex flex-col max-h-80 min-[70rem]:max-h-none min-[70rem]:absolute min-[70rem]:inset-0"
+      className="bg-[#26153F] border-[2.5px] border-line shadow-[3px_3px_0_#11081F] rounded-xl flex flex-col max-h-80 min-[70rem]:max-h-none min-[70rem]:absolute min-[70rem]:inset-0"
     >
       <GmSceneTitle
         id={headingId}
@@ -57,8 +57,8 @@ export function GmRollFeed({ headingId, rolls, animatedIds }: GmRollFeedProps) {
                   {roll.character_name.trim() || 'Personagem sem nome'}
                 </p>
                 <div
-                  className={`flex items-center gap-2.5 rounded-lg border-2 border-[#17111F] px-2.5 py-2 text-[#17111F] ${
-                    exploded ? 'bg-[#FFF3BF]' : 'bg-[#FFFDF7]'
+                  className={`flex items-center gap-2.5 rounded-lg border-2 border-line px-2.5 py-2 text-ink ${
+                    exploded ? 'bg-butter' : 'bg-card'
                   }`}
                 >
                   <PolyhedralDie die={roll.die} face={lastFace} className="w-9 h-9 shrink-0" />
@@ -67,20 +67,20 @@ export function GmRollFeed({ headingId, rolls, animatedIds }: GmRollFeedProps) {
                       {ATTRIBUTE_LABELS[roll.attr]}
                     </p>
                     {showBreakdown && (
-                      <p className="text-[11px] font-bold tabular-nums text-[#4A3B5C] leading-tight break-words">
+                      <p className="text-[11px] font-bold tabular-nums text-muted leading-tight break-words">
                         {formatBreakdown(roll.faces, roll.bonus)}
                       </p>
                     )}
                     {exploded && (
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#17111F] bg-[#F2C230] px-1.5 py-0.5 font-sans text-[10px] font-extrabold uppercase leading-none whitespace-nowrap">
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-line bg-[#F2C230] px-1.5 py-0.5 font-sans text-[10px] font-extrabold uppercase leading-none whitespace-nowrap">
                         <Sparkles className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                         Explodiu!
                       </span>
                     )}
                   </div>
                   <div className="shrink-0 flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-[#5E4E70]">=</span>
-                    <span className="font-display text-3xl leading-none tabular-nums text-[#6B3FA0]">
+                    <span className="text-sm font-bold text-subtle">=</span>
+                    <span className="font-display text-3xl leading-none tabular-nums text-grape">
                       {roll.total}
                     </span>
                   </div>

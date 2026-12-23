@@ -39,7 +39,7 @@ function Mark({ on }: { on: boolean }) {
     <span
       aria-hidden="true"
       className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
-        on ? 'border-[#17111F] bg-[#F2C230] text-[#17111F]' : 'border-[#17111F]/40 bg-[#FFFDF7] text-transparent'
+        on ? 'border-line bg-[#F2C230] text-ink' : 'border-line/40 bg-card text-transparent'
       }`}
     >
       <Check className="h-3 w-3" strokeWidth={3.5} />
@@ -94,10 +94,10 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
       widthClass="max-w-4xl"
       footer={
         <div className="flex flex-row items-center justify-between gap-2.5">
-          <p className="text-[14px] sm:text-[15px] text-[#4A3B5C] leading-snug flex items-start gap-1.5 min-w-0">
+          <p className="text-[14px] sm:text-[15px] text-muted leading-snug flex items-start gap-1.5 min-w-0">
             {willReplace && selected ? (
               <>
-                <AlertTriangle className="w-4 h-4 mt-1 shrink-0 text-[#9E5B04]" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 mt-1 shrink-0 text-amber-ink" aria-hidden="true" />
                 <span data-testid="archetype-replace-warning">
                   Os seis dados atuais serão trocados pelos do tropo. Marque o que mais entra na ficha.
                 </span>
@@ -111,7 +111,7 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
             data-testid="archetype-apply"
             disabled={!selected}
             onClick={apply}
-            className="min-h-[44px] px-5 sm:px-6 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-40 disabled:cursor-not-allowed font-display text-lg uppercase tracking-wider text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
+            className="min-h-[44px] px-5 sm:px-6 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-40 disabled:cursor-not-allowed font-display text-lg uppercase tracking-wider text-ink shadow-[2px_2px_0_#17111F] cursor-pointer shrink-0"
           >
             Aplicar
           </button>
@@ -119,13 +119,13 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
       }
     >
       {archetypes.length === 0 ? (
-        <p className="p-5 text-[15px] text-[#4A3B5C]">Os tropos não puderam ser carregados.</p>
+        <p className="p-5 text-[15px] text-muted">Os tropos não puderam ser carregados.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] md:h-[min(62vh,560px)]">
-          <div className="md:border-r-2 border-b-2 md:border-b-0 border-[#17111F]/25 bg-[#EAE0CE]/60 flex flex-col min-h-0">
+          <div className="md:border-r-2 border-b-2 md:border-b-0 border-line/25 bg-well/60 flex flex-col min-h-0">
             <label className="relative block p-2.5 pb-1.5 shrink-0">
               <span className="sr-only">Buscar tropo</span>
-              <Search className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-[#6B3FA0]" aria-hidden="true" />
+              <Search className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-grape" aria-hidden="true" />
               <input
                 type="search"
                 data-autofocus
@@ -133,7 +133,7 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar tropo..."
-                className="w-full min-h-[40px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-8 pr-2 text-[15px] focus:outline-none focus:border-[#6B3FA0]"
+                className="w-full min-h-[40px] rounded-lg border-2 border-line bg-card pl-8 pr-2 text-[15px] focus:outline-none focus:border-[#6B3FA0]"
               />
             </label>
             <ul
@@ -141,7 +141,7 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
               className="px-2.5 pb-2.5 grid grid-cols-2 md:grid-cols-1 gap-1.5 content-start overflow-y-auto max-h-[26dvh] md:max-h-none md:flex-1 md:min-h-0"
             >
               {filtered.length === 0 && (
-                <li className="col-span-2 text-[15px] text-[#5E4E70] italic py-2 text-center">Nenhum tropo com essa busca.</li>
+                <li className="col-span-2 text-[15px] text-subtle italic py-2 text-center">Nenhum tropo com essa busca.</li>
               )}
               {filtered.map((a) => {
                 const active = a.id === selectedId
@@ -154,8 +154,8 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                       onClick={() => choose(a)}
                       className={`w-full min-h-[44px] md:min-h-[40px] text-left px-3 py-1.5 rounded-lg border-2 text-[15px] font-bold leading-tight cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                         active
-                          ? 'bg-[#FFFDF7] border-[#E5348B] shadow-[3px_3px_0_#E5348B]'
-                          : 'bg-[#FAF5EC] border-[#17111F]/60 hover:border-[#17111F] hover:bg-[#FFFDF7]'
+                          ? 'bg-card border-[#E5348B] shadow-[3px_3px_0_#E5348B]'
+                          : 'bg-sheet border-line/60 hover:border-line hover:bg-card'
                       }`}
                     >
                       {a.name}
@@ -168,20 +168,20 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
 
           <div data-testid="archetype-preview" className="p-4 space-y-4 md:overflow-y-auto min-w-0">
             {!selected ? (
-              <p className="text-[15px] text-[#5E4E70] italic py-6 text-center">
+              <p className="text-[15px] text-subtle italic py-6 text-center">
                 Escolha um tropo na lista para ver a prévia.
               </p>
             ) : (
               <>
                 <div>
-                  <h4 className="font-display text-3xl uppercase tracking-wide leading-none text-[#17111F]">
+                  <h4 className="font-display text-3xl uppercase tracking-wide leading-none text-ink">
                     {selected.name}
                   </h4>
-                  <p className="mt-1 text-[15px] text-[#4A3B5C]">
+                  <p className="mt-1 text-[15px] text-muted">
                     <span className="font-bold">Idade indicada:</span> {ageText(selected.age_groups)}
                   </p>
                   {mismatch && ageGroup && (
-                    <p data-testid="archetype-age-warning" className="mt-1 text-[14px] font-semibold text-[#8A4F08]">
+                    <p data-testid="archetype-age-warning" className="mt-1 text-[14px] font-semibold text-amber-ink">
                       A faixa da ficha ({AGE_GROUP_LABELS[ageGroup]}) não está entre as indicadas. A faixa não muda.
                     </p>
                   )}
@@ -191,19 +191,19 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                   {ATTRIBUTE_ORDER.map((attrId) => (
                     <div
                       key={attrId}
-                      className="rounded-lg bg-[#FAF5EC] border-2 border-[#17111F]/30 py-1.5 flex flex-col items-center"
+                      className="rounded-lg bg-sheet border-2 border-line/30 py-1.5 flex flex-col items-center"
                     >
                       <span className="font-display text-base uppercase tracking-wide leading-none">
                         {presets?.attributes.find((x) => x.id === attrId)?.label ?? attrId}
                       </span>
                       <PolyhedralDie die={selected.dice[attrId]} className="w-14 h-14 my-0.5" />
-                      <span className="text-xs font-bold text-[#4A3B5C]">{selected.dice[attrId]}</span>
+                      <span className="text-xs font-bold text-muted">{selected.dice[attrId]}</span>
                     </div>
                   ))}
                 </div>
 
                 <section aria-label="Bike sugerida">
-                  <h5 className="font-display text-lg uppercase tracking-wide text-[#17111F]">Bike sugerida</h5>
+                  <h5 className="font-display text-lg uppercase tracking-wide text-ink">Bike sugerida</h5>
                   <ul className="mt-1 space-y-1.5">
                     {selected.bikes.map((b, n) => {
                       const color = colorOf(b.color_id)
@@ -217,22 +217,22 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                             aria-pressed={on}
                             onClick={() => setBikeIdx(n)}
                             className={`w-full text-left flex items-start gap-2.5 rounded-lg border-2 px-3 py-1.5 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
-                              on ? 'bg-[#FFFDF7] border-[#E5348B] shadow-[2px_2px_0_#17111F]' : 'bg-[#FAF5EC] border-[#17111F]/35 hover:border-[#17111F]'
+                              on ? 'bg-card border-[#E5348B] shadow-[2px_2px_0_#17111F]' : 'bg-sheet border-line/35 hover:border-line'
                             }`}
                           >
                             <Mark on={on} />
-                            <span className="min-w-0 flex-1 text-[15px] leading-snug text-[#322640]">
-                              <span className="block font-bold text-[#17111F]">
+                            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink-soft">
+                              <span className="block font-bold text-ink">
                                 {ageText(b.age_groups)}: {color?.name ?? b.color_id} + {upgrade?.name ?? b.upgrade_id}
                               </span>
                               {color && (
                                 <span className="block">
-                                  <strong className="text-[#B51766]">{color.trait}:</strong> {color.effect}
+                                  <strong className="text-berry">{color.trait}:</strong> {color.effect}
                                 </span>
                               )}
                               {upgrade && (
                                 <span className="block">
-                                  <strong className="text-[#166960]">{upgrade.trait}:</strong> {upgrade.effect}
+                                  <strong className="text-teal">{upgrade.trait}:</strong> {upgrade.effect}
                                 </span>
                               )}
                             </span>
@@ -247,18 +247,18 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                         aria-pressed={bikeIdx === null}
                         onClick={() => setBikeIdx(null)}
                         className={`w-full text-left flex items-center gap-2.5 rounded-lg border-2 px-3 py-1.5 min-h-[40px] cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
-                          bikeIdx === null ? 'bg-[#FFFDF7] border-[#E5348B] shadow-[2px_2px_0_#17111F]' : 'bg-[#FAF5EC] border-[#17111F]/35 hover:border-[#17111F]'
+                          bikeIdx === null ? 'bg-card border-[#E5348B] shadow-[2px_2px_0_#17111F]' : 'bg-sheet border-line/35 hover:border-line'
                         }`}
                       >
                         <Mark on={bikeIdx === null} />
-                        <span className="text-[15px] font-bold text-[#4A3B5C]">Não mudar a bike</span>
+                        <span className="text-[15px] font-bold text-muted">Não mudar a bike</span>
                       </button>
                     </li>
                   </ul>
                 </section>
 
                 <section aria-label="Pontos fortes sugeridos">
-                  <h5 className="font-display text-lg uppercase tracking-wide text-[#17111F]">
+                  <h5 className="font-display text-lg uppercase tracking-wide text-ink">
                     Pontos Fortes sugeridos
                   </h5>
                   <ul className="mt-1 space-y-1.5">
@@ -273,13 +273,13 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                             aria-pressed={on}
                             onClick={() => setStrengthIds((l) => toggle(l, sid))}
                             className={`w-full text-left flex items-start gap-2.5 rounded-lg border-2 px-3 py-1.5 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
-                              on ? 'bg-[#FFFDF7] border-[#2F9E91] shadow-[2px_2px_0_#17111F]' : 'bg-[#FAF5EC] border-[#17111F]/35 hover:border-[#17111F]'
+                              on ? 'bg-card border-[#2F9E91] shadow-[2px_2px_0_#17111F]' : 'bg-sheet border-line/35 hover:border-line'
                             }`}
                           >
                             <Mark on={on} />
                             <span className="min-w-0 flex-1 text-[15px] leading-snug">
                               <strong>{st?.name ?? sid}</strong>
-                              {st && <span className="text-[#322640]">: {st.description}</span>}
+                              {st && <span className="text-ink-soft">: {st.description}</span>}
                             </span>
                           </button>
                         </li>
@@ -289,7 +289,7 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                 </section>
 
                 <section aria-label="Defeitos sugeridos">
-                  <h5 className="font-display text-lg uppercase tracking-wide text-[#17111F]">Defeitos sugeridos</h5>
+                  <h5 className="font-display text-lg uppercase tracking-wide text-ink">Defeitos sugeridos</h5>
                   <ul className="mt-1 flex flex-wrap gap-1.5">
                     {selected.flaws.map((f, i) => {
                       const n = i + 1
@@ -302,7 +302,7 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                             aria-pressed={on}
                             onClick={() => setFlawNs((l) => toggle(l, n))}
                             className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-full border-2 text-[15px] font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
-                              on ? 'bg-[#F2C230] border-[#17111F] text-[#17111F]' : 'bg-[#FAF5EC] border-[#17111F]/40 text-[#322640] hover:border-[#17111F]'
+                              on ? 'bg-[#F2C230] border-line text-ink' : 'bg-sheet border-line/40 text-ink-soft hover:border-line'
                             }`}
                           >
                             {on && <Check className="h-3.5 w-3.5" strokeWidth={3.5} aria-hidden="true" />}
@@ -315,8 +315,8 @@ export function ArchetypeMenu({ presets, initialId, ageGroup, willReplace, onApp
                 </section>
 
                 <section aria-label="Perguntas">
-                  <h5 className="font-display text-lg uppercase tracking-wide text-[#17111F]">Perguntas</h5>
-                  <ol className="list-decimal pl-5 mt-1 space-y-1 text-[15px] leading-snug text-[#322640]">
+                  <h5 className="font-display text-lg uppercase tracking-wide text-ink">Perguntas</h5>
+                  <ol className="list-decimal pl-5 mt-1 space-y-1 text-[15px] leading-snug text-ink-soft">
                     {selected.questions.map((q) => (
                       <li key={q}>{q}</li>
                     ))}

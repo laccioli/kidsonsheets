@@ -95,12 +95,12 @@ export function GmAtmosphereTab({
   if (!data || !clock) {
     if (loadError) {
       return (
-        <div role="alert" className="kob-paper-sheet rounded-xl p-4 text-sm text-[#17111F]">
+        <div role="alert" className="kob-paper-sheet rounded-xl p-4 text-sm text-ink">
           <p className="m-0">Não foi possível carregar as cenas.</p>
           <button
             type="button"
             onClick={retry}
-            className="mt-2 min-h-[36px] max-[70rem]:min-h-[44px] px-3 rounded-full border-2 border-[#17111F] bg-[#F2C230] text-sm font-bold text-[#17111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="mt-2 min-h-[36px] max-[70rem]:min-h-[44px] px-3 rounded-full border-2 border-line bg-[#F2C230] text-sm font-bold text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             Tentar de novo
           </button>
@@ -128,7 +128,7 @@ export function GmAtmosphereTab({
             onPick={left.pick}
             tabs={[
               { card: 'plan', label: 'Cenas', color: 'bg-[#B51766] text-[#FFFDF7]' },
-              { card: 'notes', label: 'Notas', color: 'bg-[#F2C230] text-[#17111F]' },
+              { card: 'notes', label: 'Notas', color: 'bg-[#F2C230] text-ink' },
             ]}
           />
           <div {...left.wrap('order-2 min-w-0 min-[70rem]:flex-[2_1_0] min-[70rem]:min-h-0', 'plan')}>

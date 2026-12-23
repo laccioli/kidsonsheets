@@ -297,15 +297,15 @@ export function CampaignPage() {
             className="kob-tape absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 rotate-1 rounded-[2px]"
             aria-hidden="true"
           />
-          <h1 className="font-display text-3xl uppercase tracking-wide text-[#17111F]">
+          <h1 className="font-display text-3xl uppercase tracking-wide text-ink">
             Mesa não encontrada
           </h1>
-          <p className="mt-2 text-[15px] text-[#4A3B5C] leading-relaxed">
+          <p className="mt-2 text-[15px] text-muted leading-relaxed">
             Ela não existe mais ou você não faz parte dela.
           </p>
           <Link
             to="/campaigns"
-            className="mt-6 min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-[#17111F] shadow-[3px_3px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+            className="mt-6 min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-xl uppercase tracking-wide text-ink shadow-[3px_3px_0_#17111F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
           >
             Voltar às mesas
           </Link>
@@ -360,7 +360,7 @@ export function CampaignPage() {
                 <span
                   data-testid="campaign-role"
                   data-role={campaign.role}
-                  className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
+                  className="inline-flex items-center rounded-full border-2 border-line bg-[#F2C230] px-2.5 py-0.5 text-sm font-bold text-ink"
                 >
                   {isGm ? 'Mestre' : 'Jogador'}
                 </span>
@@ -375,7 +375,7 @@ export function CampaignPage() {
                 {campaign.archived && (
                   <span
                     data-testid="campaign-archived"
-                    className="inline-flex items-center rounded-full border-2 border-[#17111F] bg-[#C7B9A1] px-2.5 py-0.5 text-sm font-bold text-[#17111F]"
+                    className="inline-flex items-center rounded-full border-2 border-line bg-rule px-2.5 py-0.5 text-sm font-bold text-ink"
                   >
                     Arquivada
                   </span>
@@ -386,7 +386,7 @@ export function CampaignPage() {
                   <Link
                     to={`/campaigns/${campaign.id}/escudo`}
                     data-testid="campaign-gm-screen"
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-[#17111F] shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] text-[15px] font-bold text-ink shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                   >
                     <Shield className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className="whitespace-nowrap">Escudo do mestre</span>
@@ -413,7 +413,7 @@ export function CampaignPage() {
           {campaign.archived && (
             <div
               role="status"
-              className="mb-6 rounded-lg border-2 border-[#C7B9A1] bg-[#26153F] px-4 py-3 text-[15px] font-medium text-[#F3EADB]"
+              className="mb-6 rounded-lg border-2 border-rule bg-[#26153F] px-4 py-3 text-[15px] font-medium text-[#F3EADB]"
             >
               Esta mesa está arquivada: ninguém novo entra e as fichas vinculadas não mudam.
             </div>
@@ -650,7 +650,7 @@ export function CampaignPage() {
           ]}
         >
           Sua ficha continua com você, só deixa de estar vinculada à mesa{' '}
-          <strong className="text-[#17111F]">{campaign.name}</strong>.
+          <strong className="text-ink">{campaign.name}</strong>.
         </ConfirmDialog>
       )}
 
@@ -690,7 +690,7 @@ export function CampaignPage() {
             },
           ]}
         >
-          A mesa <strong className="text-[#17111F]">{campaign.name}</strong> some para todos. Nenhuma
+          A mesa <strong className="text-ink">{campaign.name}</strong> some para todos. Nenhuma
           ficha é apagada: elas só deixam de estar vinculadas.
         </ConfirmDialog>
       )}
@@ -719,7 +719,7 @@ export function CampaignPage() {
             },
           ]}
         >
-          <strong className="text-[#17111F]">{removeTarget.username}</strong> sai da mesa e a ficha dele
+          <strong className="text-ink">{removeTarget.username}</strong> sai da mesa e a ficha dele
           é desvinculada, sem ser apagada.
         </ConfirmDialog>
       )}
@@ -739,7 +739,7 @@ export function CampaignPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => setEditOpen(false)}
-                className="min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer"
+                className="min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer"
               >
                 Cancelar
               </button>
@@ -748,7 +748,7 @@ export function CampaignPage() {
                 data-testid="campaign-edit-save"
                 disabled={busy}
                 onClick={() => void handleSaveEdit()}
-                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer"
+                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{busy ? 'Salvando...' : 'Salvar'}</span>
@@ -765,7 +765,7 @@ export function CampaignPage() {
             }}
           >
             <div>
-              <label htmlFor="campaign-edit-name" className="block text-sm font-bold text-[#4A3B5C] mb-1">
+              <label htmlFor="campaign-edit-name" className="block text-sm font-bold text-muted mb-1">
                 Nome da mesa (3 a 60 caracteres)
               </label>
               <input
@@ -776,13 +776,13 @@ export function CampaignPage() {
                 maxLength={60}
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                className="min-h-[44px] w-full rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
               />
             </div>
             <div>
               <label
                 htmlFor="campaign-edit-description"
-                className="block text-sm font-bold text-[#4A3B5C] mb-1"
+                className="block text-sm font-bold text-muted mb-1"
               >
                 Descrição (até 500 caracteres)
               </label>
@@ -793,11 +793,11 @@ export function CampaignPage() {
                 maxLength={500}
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                className="w-full resize-y rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-[15px] text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                className="w-full resize-y rounded-lg border-2 border-line bg-card px-3 py-2 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-grape"
               />
             </div>
             {(editError || actionError) && (
-              <p role="alert" className="text-sm font-semibold text-[#B8282E]">
+              <p role="alert" className="text-sm font-semibold text-cherry">
                 {editError ?? actionError}
               </p>
             )}
@@ -828,13 +828,13 @@ export function CampaignPage() {
         >
           <div className="p-4">
             {mySheets === null && !linkError ? (
-              <div className="py-6 flex items-center justify-center gap-3 text-[#4A3B5C]">
-                <Loader2 className="w-5 h-5 animate-spin text-[#6B3FA0]" aria-hidden="true" />
+              <div className="py-6 flex items-center justify-center gap-3 text-muted">
+                <Loader2 className="w-5 h-5 animate-spin text-grape" aria-hidden="true" />
                 <span className="text-[15px] font-medium">Carregando fichas...</span>
               </div>
             ) : mySheets !== null && mySheets.length === 0 ? (
               <div className="flex flex-col items-start gap-3">
-                <p className="m-0 text-[15px] text-[#4A3B5C]">
+                <p className="m-0 text-[15px] text-muted">
                   Você ainda não tem fichas. Crie uma agora: ela já entra nesta mesa e abre para você preencher.
                 </p>
                 <button
@@ -842,7 +842,7 @@ export function CampaignPage() {
                   data-testid="link-sheet-create"
                   disabled={busy}
                   onClick={() => void handleCreateAndLink()}
-                  className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#E5B320] px-4 py-2 font-display text-lg uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] disabled:opacity-60 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#E5B320] px-4 py-2 font-display text-lg uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] disabled:opacity-60 cursor-pointer"
                 >
                   <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{busy ? 'Criando...' : 'Criar ficha'}</span>
@@ -861,12 +861,12 @@ export function CampaignPage() {
                         data-sheet-id={s.id}
                         disabled={busy || elsewhere || current}
                         onClick={() => void handleLinkSheet(s.id)}
-                        className="min-h-[52px] w-full flex flex-col items-start justify-center rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-left hover:bg-[#EAE0CE] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                        className="min-h-[52px] w-full flex flex-col items-start justify-center rounded-lg border-2 border-line bg-card px-3 py-2 text-left hover:bg-well disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-grape"
                       >
-                        <span className="font-display text-lg uppercase tracking-wide text-[#17111F] leading-tight break-words">
+                        <span className="font-display text-lg uppercase tracking-wide text-ink leading-tight break-words">
                           {s.name.trim() || 'Personagem sem nome'}
                         </span>
-                        <span className="text-xs font-semibold text-[#5E4E70] break-words">
+                        <span className="text-xs font-semibold text-subtle break-words">
                           {current
                             ? 'Vinculada a esta mesa'
                             : elsewhere
@@ -880,7 +880,7 @@ export function CampaignPage() {
               </ul>
             )}
             {(linkError || actionError) && (
-              <p role="alert" className="mt-3 text-sm font-semibold text-[#B8282E]">
+              <p role="alert" className="mt-3 text-sm font-semibold text-cherry">
                 {linkError ?? actionError}
               </p>
             )}

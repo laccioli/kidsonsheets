@@ -76,11 +76,11 @@ function PieceCard({
       />
       <div className="flex items-center gap-2.5">
         <span className="shrink-0">{icon}</span>
-        <h3 className="min-w-0 font-display text-[1.7rem] uppercase leading-tight tracking-wide text-[#17111F]">
+        <h3 className="min-w-0 font-display text-[1.7rem] uppercase leading-tight tracking-wide text-ink">
           {title}
         </h3>
       </div>
-      <p className="mt-2 text-sm font-medium leading-snug text-[#4A3B5C]">{lead}</p>
+      <p className="mt-2 text-sm font-medium leading-snug text-muted">{lead}</p>
       <div className="mt-4">{children}</div>
     </div>
   )
@@ -143,14 +143,14 @@ export function LandingPieces() {
                     type="button"
                     aria-pressed={picked}
                     onClick={() => toggleBagItem(item.id)}
-                    className={`flex min-h-[48px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#17111F] px-2 py-1.5 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
+                    className={`flex min-h-[48px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border-2 border-line px-2 py-1.5 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
                       picked
                         ? 'bg-[#F2C230] shadow-[2px_2px_0_#17111F]'
-                        : 'bg-[#FFFDF7] opacity-75 hover:opacity-100'
+                        : 'bg-card opacity-75 hover:opacity-100'
                     }`}
                   >
                     <QuickItemIcon itemId={item.id} className="h-7 w-7 shrink-0" />
-                    <span className="min-w-0 flex-1 break-words text-[13px] font-bold leading-tight text-[#17111F]">
+                    <span className="min-w-0 flex-1 break-words text-[13px] font-bold leading-tight text-ink">
                       {item.name}
                     </span>
                   </button>
@@ -160,7 +160,7 @@ export function LandingPieces() {
 
             <p
               aria-live="polite"
-              className="mt-3 rounded-xl border-2 border-dashed border-[#6B3FA0]/55 bg-[#FFFDF7] px-3 py-2 text-[13px] leading-snug text-[#17111F]"
+              className="mt-3 rounded-xl border-2 border-dashed border-[#6B3FA0]/55 bg-card px-3 py-2 text-[13px] leading-snug text-ink"
             >
               <span className="font-extrabold">Na mochila:</span>{' '}
               {bagNames.length > 0 ? bagNames.join(', ') : 'vazia'}.
@@ -181,19 +181,19 @@ export function LandingPieces() {
                 const isSkull = rel.icon === 'skull'
                 const value = meters[rel.id] ?? 0
                 return (
-                  <div key={rel.id} className="min-w-0 rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] p-3">
+                  <div key={rel.id} className="min-w-0 rounded-xl border-2 border-line bg-card p-3">
                     <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate font-display text-xl uppercase leading-tight tracking-wide text-[#17111F]">
+                      <span className="min-w-0 flex-1 truncate font-display text-xl uppercase leading-tight tracking-wide text-ink">
                         {rel.name}
                       </span>
                       {rel.tag && (
-                        <span className="shrink-0 whitespace-nowrap rounded-full border border-[#17111F] bg-[#F2C230] px-2.5 py-0.5 text-xs font-extrabold text-[#17111F]">
+                        <span className="shrink-0 whitespace-nowrap rounded-full border border-line bg-[#F2C230] px-2.5 py-0.5 text-xs font-extrabold text-ink">
                           {rel.tag}
                         </span>
                       )}
                     </div>
                     {rel.description && (
-                      <p className="mt-1.5 text-xs font-medium leading-snug text-[#4A3B5C]">{rel.description}</p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-muted">{rel.description}</p>
                     )}
                     <div
                       role="group"
@@ -236,23 +236,23 @@ export function LandingPieces() {
             tilt="lg:-rotate-[0.4deg]"
           >
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-1">
-              <div className="min-w-0 rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] p-3">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B3FA0]">Cor</p>
-                <p className="mt-0.5 font-display text-xl uppercase leading-none tracking-wide text-[#17111F]">
+              <div className="min-w-0 rounded-xl border-2 border-line bg-card p-3">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-grape">Cor</p>
+                <p className="mt-0.5 font-display text-xl uppercase leading-none tracking-wide text-ink">
                   {NOAH_SHEET.bike.color}
                 </p>
-                <p className="mt-1.5 text-[13px] leading-snug text-[#17111F]">
+                <p className="mt-1.5 text-[13px] leading-snug text-ink">
                   {colorEffect.title && <span className="font-extrabold">{colorEffect.title}. </span>}
                   {colorEffect.text}
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-xl border-2 border-[#17111F] bg-[#FFFDF7] p-3">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B3FA0]">Melhoria</p>
-                <p className="mt-0.5 font-display text-xl uppercase leading-none tracking-wide text-[#17111F]">
+              <div className="min-w-0 rounded-xl border-2 border-line bg-card p-3">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-grape">Melhoria</p>
+                <p className="mt-0.5 font-display text-xl uppercase leading-none tracking-wide text-ink">
                   {NOAH_SHEET.bike.upgrade}
                 </p>
-                <p className="mt-1.5 text-[13px] leading-snug text-[#17111F]">
+                <p className="mt-1.5 text-[13px] leading-snug text-ink">
                   {upgradeEffect.title && <span className="font-extrabold">{upgradeEffect.title}. </span>}
                   {upgradeEffect.text}
                 </p>
@@ -263,14 +263,14 @@ export function LandingPieces() {
               type="button"
               aria-pressed={bikeDamaged}
               onClick={() => setBikeDamaged((prev) => !prev)}
-              className={`mt-3 flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border-2 border-[#17111F] px-3 py-2 text-left text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
-                bikeDamaged ? 'bg-[#FBD9D9] text-[#8F1D22]' : 'bg-[#FFFDF7] text-[#17111F]'
+              className={`mt-3 flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border-2 border-line px-3 py-2 text-left text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#E5348B] ${
+                bikeDamaged ? 'bg-blush-deep text-cherry-deep' : 'bg-card text-ink'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-[#17111F] text-xs leading-none ${
-                  bikeDamaged ? 'bg-[#EF5B5B] text-[#17111F]' : 'bg-[#FFFDF7] text-transparent'
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-line text-xs leading-none ${
+                  bikeDamaged ? 'bg-[#EF5B5B] text-ink' : 'bg-card text-transparent'
                 }`}
               >
                 ✕

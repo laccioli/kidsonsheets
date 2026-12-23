@@ -40,7 +40,7 @@ export function QuestionMenu({ questions, archetypes, archetypeName, ownedTexts,
         <div className="flex flex-col sm:flex-row gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Buscar pergunta</span>
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B3FA0]" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-grape" aria-hidden="true" />
             <input
               type="search"
               data-autofocus
@@ -48,14 +48,14 @@ export function QuestionMenu({ questions, archetypes, archetypeName, ownedTexts,
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por texto ou tropo..."
-              className="w-full min-h-[44px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] pl-9 pr-3 text-[15px] focus:outline-none focus:border-[#6B3FA0]"
+              className="w-full min-h-[44px] rounded-lg border-2 border-line bg-card pl-9 pr-3 text-[15px] focus:outline-none focus:border-[#6B3FA0]"
             />
           </label>
           <button
             type="button"
             data-testid="question-option-custom"
             onClick={() => onPick(null)}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wide text-[#17111F] shadow-[2px_2px_0_#17111F] cursor-pointer"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] font-display text-lg uppercase tracking-wide text-ink shadow-[2px_2px_0_#17111F] cursor-pointer"
           >
             <PencilLine className="w-4 h-4" aria-hidden="true" />
             <span>Escrever a minha</span>
@@ -63,7 +63,7 @@ export function QuestionMenu({ questions, archetypes, archetypeName, ownedTexts,
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-[15px] text-[#5E4E70] italic py-4 text-center">
+          <p className="text-[15px] text-subtle italic py-4 text-center">
             {questions.length === 0 ? 'Nenhuma pergunta pronta disponível.' : 'Nenhuma pergunta com essa busca.'}
           </p>
         ) : (
@@ -81,25 +81,25 @@ export function QuestionMenu({ questions, archetypes, archetypeName, ownedTexts,
                     onClick={() => onPick(q)}
                     className={`w-full text-left rounded-lg border-2 px-3 py-2 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#E5348B] ${
                       has
-                        ? 'bg-[#EAE0CE]/80 border-[#9E8C72] hover:border-[#17111F]'
-                        : 'bg-[#FAF5EC] border-[#17111F] shadow-[2px_2px_0_#17111F] hover:bg-[#FFFDF7]'
+                        ? 'bg-well/80 border-rule-deep hover:border-line'
+                        : 'bg-sheet border-line shadow-[2px_2px_0_#17111F] hover:bg-card'
                     }`}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span
-                        className={`font-brush text-base leading-none ${mine ? 'text-[#B51766]' : 'text-[#6B3FA0]'}`}
+                        className={`font-brush text-base leading-none ${mine ? 'text-berry' : 'text-grape'}`}
                       >
                         {tropo}
                         {mine && ' (seu tropo)'}
                       </span>
                       {has && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#166960] bg-[#E2F5F3] border border-[#3FB5A8] rounded-full px-2 py-0.5 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-teal bg-mint border border-[#3FB5A8] rounded-full px-2 py-0.5 shrink-0">
                           <Check className="w-3 h-3" aria-hidden="true" />
                           Na ficha
                         </span>
                       )}
                     </span>
-                    <span className="block mt-0.5 text-[15px] font-semibold leading-snug text-[#17111F]">
+                    <span className="block mt-0.5 text-[15px] font-semibold leading-snug text-ink">
                       {q.text}
                     </span>
                   </button>

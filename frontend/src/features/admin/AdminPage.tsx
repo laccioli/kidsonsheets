@@ -12,9 +12,9 @@ import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 const BTN_LIGHT =
-  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 const BTN_GOLD =
-  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-[#17111F] cursor-pointer'
+  'min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#F2C230] hover:bg-[#F7CF52] disabled:opacity-60 text-[15px] font-bold text-ink cursor-pointer'
 
 function formatDate(iso: string): string {
   const d = new Date(iso)
@@ -180,7 +180,7 @@ export function AdminPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] px-3.5 py-2.5 text-[15px] font-medium text-[#7A181D]"
+            className="mb-4 flex items-start gap-2.5 rounded-lg border-2 border-[#B8282E] bg-blush px-3.5 py-2.5 text-[15px] font-medium text-cherry-ink"
           >
             <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" aria-hidden="true" />
             <span>{error}</span>
@@ -199,7 +199,7 @@ export function AdminPage() {
                 key={u.id}
                 data-testid="admin-user"
                 data-user-id={u.id}
-                className="kob-paper-sheet rounded-xl px-4 py-3 text-[#17111F] flex flex-wrap items-center justify-between gap-3"
+                className="kob-paper-sheet rounded-xl px-4 py-3 text-ink flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -207,7 +207,7 @@ export function AdminPage() {
                     {u.is_admin && (
                       <span
                         data-testid="admin-user-badge"
-                        className="rounded-full border-2 border-[#17111F] bg-[#F2C230] px-2 text-xs font-bold uppercase"
+                        className="rounded-full border-2 border-line bg-[#F2C230] px-2 text-xs font-bold uppercase"
                       >
                         Admin
                       </span>
@@ -215,13 +215,13 @@ export function AdminPage() {
                     {u.must_change_password && (
                       <span
                         data-testid="admin-user-pending"
-                        className="rounded-full border-2 border-[#B8282E] bg-[#FDECEB] px-2 text-xs font-bold text-[#7A181D]"
+                        className="rounded-full border-2 border-[#B8282E] bg-blush px-2 text-xs font-bold text-cherry-ink"
                       >
                         troca de senha pendente
                       </span>
                     )}
                   </div>
-                  <p className="m-0 mt-0.5 text-sm font-semibold text-[#4A3B5C]">
+                  <p className="m-0 mt-0.5 text-sm font-semibold text-muted">
                     Criada em {formatDate(u.created_at)} · {u.sheet_count}{' '}
                     {u.sheet_count === 1 ? 'ficha' : 'fichas'}
                   </p>
@@ -232,7 +232,7 @@ export function AdminPage() {
                     type="button"
                     data-testid="admin-reset"
                     onClick={() => openReset(u)}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-[15px] font-bold text-[#17111F] cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well text-[15px] font-bold text-ink cursor-pointer"
                   >
                     <KeyRound className="w-4 h-4" aria-hidden="true" />
                     <span>Redefinir senha</span>
@@ -241,7 +241,7 @@ export function AdminPage() {
                     type="button"
                     data-testid="admin-delete"
                     onClick={() => openDelete(u)}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#B8282E] bg-[#FDECEB] hover:bg-[#F8D6D4] text-[15px] font-bold text-[#7A181D] cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#B8282E] bg-blush hover:bg-blush-deep text-[15px] font-bold text-cherry-ink cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                     <span>Excluir</span>
@@ -305,7 +305,7 @@ export function AdminPage() {
               <>
                 <p
                   data-testid="admin-reset-password"
-                  className="m-0 select-all break-all rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-3 text-center font-mono text-2xl font-bold tracking-wider text-[#17111F]"
+                  className="m-0 select-all break-all rounded-lg border-2 border-line bg-card px-3 py-3 text-center font-mono text-2xl font-bold tracking-wider text-ink"
                 >
                   {temporary}
                 </p>
@@ -314,25 +314,25 @@ export function AdminPage() {
                     type="button"
                     data-testid="admin-reset-copy"
                     onClick={() => void copy()}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] hover:bg-[#EAE0CE] text-[15px] font-bold text-[#17111F] cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-card hover:bg-well text-[15px] font-bold text-ink cursor-pointer"
                   >
                     <Copy className="w-4 h-4" aria-hidden="true" />
                     <span>Copiar</span>
                   </button>
-                  {copied === 'ok' && <span className="text-sm font-semibold text-[#2E6B3A]">Copiada.</span>}
+                  {copied === 'ok' && <span className="text-sm font-semibold text-leaf">Copiada.</span>}
                   {copied === 'fail' && (
-                    <span className="text-sm font-semibold text-[#B8282E]">
+                    <span className="text-sm font-semibold text-cherry">
                       Não foi possível copiar. Selecione o texto e copie.
                     </span>
                   )}
                 </div>
-                <p className="m-0 text-sm font-semibold text-[#5E4E70]">
+                <p className="m-0 text-sm font-semibold text-subtle">
                   Mande para {target.username}. Ela só serve para o próximo login: o site vai pedir uma senha
                   nova. Depois de fechar, esta senha não aparece de novo.
                 </p>
               </>
             ) : (
-              <p className="m-0 text-[15px] text-[#17111F]">
+              <p className="m-0 text-[15px] text-ink">
                 Redefinir a senha de <strong>{target.username}</strong>? A senha atual deixa de valer e a conta
                 sai de todos os aparelhos.
               </p>
@@ -341,7 +341,7 @@ export function AdminPage() {
               <p
                 data-testid="admin-reset-error"
                 role="alert"
-                className="m-0 text-sm font-semibold text-[#B8282E]"
+                className="m-0 text-sm font-semibold text-cherry"
               >
                 {resetError}
               </p>
@@ -375,7 +375,7 @@ export function AdminPage() {
                   delBusy || delInput.trim().toLowerCase() !== delTarget.username.toLowerCase()
                 }
                 onClick={() => void confirmDelete()}
-                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-[#17111F] bg-[#B8282E] hover:bg-[#9E2025] disabled:opacity-50 text-[15px] font-bold text-[#FFFDF7] cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-[44px] grow basis-[8rem] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 border-line bg-[#B8282E] hover:bg-[#9E2025] disabled:opacity-50 text-[15px] font-bold text-[#FFFDF7] cursor-pointer disabled:cursor-not-allowed"
               >
                 {delBusy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{delBusy ? 'Excluindo...' : 'Excluir conta'}</span>
@@ -384,7 +384,7 @@ export function AdminPage() {
           }
         >
           <div className="p-4 flex flex-col gap-4">
-            <p className="m-0 text-[15px] text-[#17111F]">
+            <p className="m-0 text-[15px] text-ink">
               Vai apagar a conta <strong>{delTarget.username}</strong> e{' '}
               {delTarget.sheet_count === 1 ? 'a ficha dela' : `as ${delTarget.sheet_count} fichas dela`}
               {delTarget.campaign_count > 0 &&
@@ -392,13 +392,13 @@ export function AdminPage() {
               .
             </p>
             {delTarget.campaign_count > 0 && (
-              <p className="m-0 text-sm font-semibold text-[#5E4E70]">
+              <p className="m-0 text-sm font-semibold text-subtle">
                 As fichas dos outros jogadores dessas mesas não são apagadas, só saem da mesa.
               </p>
             )}
-            <p className="m-0 text-sm font-bold text-[#7A181D]">Não dá para desfazer.</p>
+            <p className="m-0 text-sm font-bold text-cherry-ink">Não dá para desfazer.</p>
             <div>
-              <label htmlFor="admin-delete-input" className="block text-sm font-bold text-[#4A3B5C] mb-1">
+              <label htmlFor="admin-delete-input" className="block text-sm font-bold text-muted mb-1">
                 Digite <strong>{delTarget.username}</strong> para confirmar
               </label>
               <input
@@ -409,14 +409,14 @@ export function AdminPage() {
                 autoComplete="off"
                 value={delInput}
                 onChange={(e) => setDelInput(e.target.value)}
-                className="w-full min-h-[46px] rounded-lg border-2 border-[#17111F] bg-[#FFFDF7] px-3 py-2 text-base text-[#17111F] focus-visible:outline-2 focus-visible:outline-[#6B3FA0]"
+                className="w-full min-h-[46px] rounded-lg border-2 border-line bg-card px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-grape"
               />
             </div>
             {delError && (
               <p
                 data-testid="admin-delete-error"
                 role="alert"
-                className="m-0 text-sm font-semibold text-[#B8282E]"
+                className="m-0 text-sm font-semibold text-cherry"
               >
                 {delError}
               </p>
