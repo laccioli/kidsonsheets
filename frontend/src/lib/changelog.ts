@@ -82,6 +82,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         title: 'Visual',
         text: 'As peças têm o traço de quadrinho do site, com cor chapada, contorno escuro e sombra dura. O fundo é liso, cor de cortiça no modo claro e roxo no escuro. O botão de tema do site agora também fica na barra do quadro, ao lado do zoom.',
       },
+      {
+        title: 'Rolagens na hora no escudo',
+        text: 'A rolagem de dado de um jogador aparece no escudo do mestre assim que ele rola. Antes o escudo só consultava a cada 4 segundos.',
+      },
     ],
   },
   {

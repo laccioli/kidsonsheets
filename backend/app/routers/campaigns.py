@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, WebSocket, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,9 +46,10 @@ from app.schemas.campaign import (
     ThreatPatch,
 )
 from app.schemas.sheet import SheetOut, SheetUpdate
+from app.services import board_gate, portraits
 from app.services import campaigns as svc
-from app.services import portraits
 from app.services.auth import get_current_user
+from app.services.board_live import CLOSE_NOT_ALLOWED, CLOSE_POLICY
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
@@ -201,12 +202,14 @@ async def gm_update_sheet(
 async def add_roll(
     campaign_id: int,
     body: RollCreate,
+    request: Request,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> RollOut:
     campaign, member = await svc.get_campaign_and_member(db, user, campaign_id)
     roll = await svc.add_roll(db, user, campaign, member, body)
     await db.commit()
+    request.app.state.campaign_signals.announce_roll(campaign_id, roll.id)
     return svc.roll_out(roll)
 
 
@@ -220,6 +223,28 @@ async def list_rolls(
 ) -> RollList:
     campaign = await svc.get_gm_campaign(db, user, campaign_id)
     return await svc.list_rolls(db, campaign, after, limit)
+
+
+# Sem `Depends` de banco ou de usuário: a dependência ficaria aberta pela vida inteira da conexão.
+@router.websocket("/{campaign_id}/live")
+async def campaign_live(websocket: WebSocket, campaign_id: int) -> None:
+    """Avisos ao vivo para o mestre da mesa."""
+    if not board_gate.same_origin(websocket):
+        await websocket.close(code=CLOSE_POLICY)
+        return
+    sessionmaker = websocket.app.state.sessionmaker
+    token = board_gate.session_token(websocket)
+
+    async def admit() -> board_gate.Guest | None:
+        return await board_gate.admit(sessionmaker, token, campaign_id, gm_only=True)
+
+    guest = await admit()
+    # Aceita também quem vai ser recusado: antes disso a tela não consegue ler o código.
+    await websocket.accept()
+    if guest is None:
+        await websocket.close(code=CLOSE_NOT_ALLOWED)
+        return
+    await websocket.app.state.campaign_signals.serve(websocket, campaign_id, guest, admit)
 
 
 # --- NPCs e ganchos (só o mestre) --------------------------------------------------------

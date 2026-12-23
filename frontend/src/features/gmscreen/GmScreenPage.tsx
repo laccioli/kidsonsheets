@@ -22,6 +22,7 @@ import { GmAtmosphereTab } from './GmAtmosphereTab'
 import { upsertCard } from './sceneCards'
 import { useSessionChoice } from '../../lib/sessionChoice'
 import { GmRollFeed } from './GmRollFeed'
+import { watchRolls } from './rollSignal'
 
 const ROLLS_POLL_MS = 4_000
 const CAMPAIGN_POLL_MS = 15_000
@@ -96,7 +97,17 @@ function GmScreenView({
   const maxRollIdRef = useRef(0)
   const initialRollsDoneRef = useRef(false)
   const rollsInFlightRef = useRef(false)
+  /** Consulta pedida por um aviso enquanto outra estava em andamento. */
+  const nextRollsRef = useRef<(() => void) | null>(null)
   const campaignInFlightRef = useRef(false)
+
+  /** Fim de uma consulta de rolagens: faz a que foi pedida no meio dela. */
+  const finishRolls = useCallback(() => {
+    rollsInFlightRef.current = false
+    const next = nextRollsRef.current
+    nextRollsRef.current = null
+    next?.()
+  }, [])
 
   const handleAuthError = useCallback(
     (err: unknown): boolean => {
@@ -161,7 +172,7 @@ function GmScreenView({
           } catch (rollErr) {
             if (!cancelled) handleAuthError(rollErr)
           } finally {
-            rollsInFlightRef.current = false
+            finishRolls()
           }
         }
       } catch (err) {
@@ -184,11 +195,12 @@ function GmScreenView({
     return () => {
       cancelled = true
     }
-  }, [campaignId, validId, handleAuthError])
+  }, [campaignId, validId, handleAuthError, finishRolls])
 
   const isGm = campaign?.role === 'gm'
 
-  // Atualização periódica (4 s rolagens, 15 s mesa) e imediata ao voltar para a aba visível.
+  // Atualização periódica (4 s rolagens, 15 s mesa) e imediata ao voltar para a aba visível ou ao
+  // chegar aviso de rolagem nova.
   useEffect(() => {
     if (!validId || !isGm) return
     let cancelled = false
@@ -235,7 +247,7 @@ function GmScreenView({
       } catch (err) {
         if (!cancelled) handleAuthError(err)
       } finally {
-        rollsInFlightRef.current = false
+        finishRolls()
       }
     }
 
@@ -251,6 +263,17 @@ function GmScreenView({
         campaignInFlightRef.current = false
       }
     }
+
+    let newestRollId = 0
+    const fetchNewest = () => {
+      if (newestRollId <= maxRollIdRef.current) return
+      if (rollsInFlightRef.current) nextRollsRef.current = fetchNewest
+      else void pollRolls()
+    }
+    const stopWatching = watchRolls(campaignId, (rollId) => {
+      newestRollId = Math.max(newestRollId, rollId)
+      fetchNewest()
+    })
 
     const rollsTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -274,11 +297,13 @@ function GmScreenView({
     document.addEventListener('visibilitychange', handleVisibility)
     return () => {
       cancelled = true
+      nextRollsRef.current = null
+      stopWatching()
       window.clearInterval(rollsTimer)
       window.clearInterval(campaignTimer)
       document.removeEventListener('visibilitychange', handleVisibility)
     }
-  }, [campaignId, validId, isGm, handleAuthError])
+  }, [campaignId, validId, isGm, handleAuthError, finishRolls])
 
   if (campaign && campaign.role !== 'gm') {
     return <Navigate to={`/campaigns/${campaignId}`} replace />

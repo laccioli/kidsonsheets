@@ -20,6 +20,7 @@ from app.routers import admin, auth, board, bugs, campaigns, health, presets, sh
 from app.services.access import ensure_invite_code
 from app.services.auth import ensure_admin_account
 from app.services.board_live import BoardLive
+from app.services.campaign_signals import CampaignSignals
 from app.services.presets import load_presets
 
 CONTENT_SECURITY_POLICY = (
@@ -115,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 yield
             finally:
                 await app.state.board_live.aclose()
+                await app.state.campaign_signals.aclose()
         finally:
             # Fecha todas as conexões: no Windows, SQLite aberto impede apagar o arquivo.
             await engine.dispose()
@@ -131,6 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.bug_limiter = LoginRateLimiter(10, 3600)  # 10 relatos por usuário por hora
 
     app.state.board_live = BoardLive()
+    app.state.campaign_signals = CampaignSignals()
 
     install_error_handlers(app)
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.cookie_secure)

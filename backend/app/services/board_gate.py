@@ -1,4 +1,4 @@
-"""Porta de entrada da conexão ao vivo do quadro: origem, sessão e vínculo com a mesa.
+"""Porta de entrada das conexões ao vivo da mesa: origem, sessão e vínculo com a mesa.
 
 Toda a decisão de quem entra fica aqui. O resto da conexão ao vivo não lê cookie nem banco,
 e o nome que os outros veem é sempre achado aqui, nunca recebido de quem conecta.
@@ -48,9 +48,15 @@ def session_token(websocket: WebSocket) -> str | None:
 
 
 async def admit(
-    sessionmaker: async_sessionmaker[AsyncSession], token: str | None, campaign_id: int
+    sessionmaker: async_sessionmaker[AsyncSession],
+    token: str | None,
+    campaign_id: int,
+    *,
+    gm_only: bool = False,
 ) -> Guest | None:
     """Sessão válida, sem troca de senha pendente, de alguém que é da mesa; senão, None.
+
+    Com `gm_only`, só o mestre da mesa entra.
 
     Abre e fecha a própria sessão de banco: a conexão ao vivo dura muito e não pode segurar uma.
     """
@@ -64,12 +70,12 @@ async def admit(
         )
         if user is None or user.must_change_password:
             return None
-        member = await db.scalar(
-            select(CampaignMember.user_id).where(
+        role = await db.scalar(
+            select(CampaignMember.role).where(
                 CampaignMember.campaign_id == campaign_id, CampaignMember.user_id == user.id
             )
         )
-        if member is None:
+        if role is None or (gm_only and role != "gm"):
             return None
         names = await db.scalars(
             select(Sheet.name)
