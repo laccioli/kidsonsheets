@@ -1,14 +1,13 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { BoardField } from './BoardField'
 import { BoardHolders } from './BoardHolders'
+import { frameRatio, shownCrop } from './boardCrop'
 import type { BoardMotion } from './boardMotion'
-import { KIND_LABEL, NOTE_COLORS } from './boardKinds'
+import { hasText, KIND_LABEL, NOTE_COLORS } from './boardKinds'
 import type { BoardWriter, WritingStart } from './boardWriting'
 import type { BoardLive } from './useBoardLive'
 import type { BoardPiece } from './useBoardSync'
 
-const RATIO_MIN = 3 / 4
-const RATIO_MAX = 4 / 3
 const TITLE_MAX = 120
 const BODY_MAX = 600
 /** Papel em escrita fica por cima dos outros, para o texto não sumir embaixo de ninguém. */
@@ -107,11 +106,13 @@ function Body({
 
 function Photo(props: PaperProps) {
   const { piece } = props
-  // Até a foto carregar, a janela fica quadrada e escura, como filme por revelar.
-  const [ratio, setRatio] = useState<number | null>(null)
+  /** Largura / altura da imagem. Até ela carregar, a janela fica quadrada e escura, como filme por revelar. */
+  const [natural, setNatural] = useState<number | null>(null)
+  const crop = natural !== null && piece.crop ? shownCrop(piece.crop, natural) : null
+  const ratio = natural === null ? 1 : crop ? (natural * crop.w) / crop.h : frameRatio(natural)
   return (
-    <div className="kob-board-paper kob-board-photo">
-      <div className="kob-board-film" style={{ aspectRatio: ratio ?? 1 }}>
+    <div className="kob-board-paper kob-board-photo" data-frame={piece.frame || undefined}>
+      <div className="kob-board-film" data-cropped={crop !== null || undefined} style={{ aspectRatio: ratio }}>
         {piece.image_url && (
           <img
             src={piece.image_url}
@@ -119,18 +120,30 @@ function Photo(props: PaperProps) {
             loading="lazy"
             decoding="async"
             draggable={false}
-            data-ready={ratio !== null}
+            data-ready={natural !== null}
+            // A imagem inteira fica atrás da janela, com o pedaço recortado bem no vão dela.
+            style={
+              crop
+                ? {
+                    width: `${100 / crop.w}%`,
+                    height: `${100 / crop.h}%`,
+                    left: `${(-100 * crop.x) / crop.w}%`,
+                    top: `${(-100 * crop.y) / crop.h}%`,
+                  }
+                : undefined
+            }
             onLoad={(e) => {
               const { naturalWidth, naturalHeight } = e.currentTarget
-              const real = naturalHeight > 0 ? naturalWidth / naturalHeight : 1
-              setRatio(Math.min(RATIO_MAX, Math.max(RATIO_MIN, real)))
+              setNatural(naturalWidth > 0 && naturalHeight > 0 ? naturalWidth / naturalHeight : 1)
             }}
           />
         )}
       </div>
-      <p className="kob-board-caption kob-board-text" {...lettering(piece)}>
-        <Title {...props} label="Legenda" placeholder="Legenda" />
-      </p>
+      {hasText(piece) && (
+        <p className="kob-board-caption kob-board-text" {...lettering(piece)}>
+          <Title {...props} label="Legenda" placeholder="Legenda" />
+        </p>
+      )}
     </div>
   )
 }

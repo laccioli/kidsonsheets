@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import type { DieType } from '../../../types/sheet'
 
 export interface DiePalette {
@@ -40,7 +40,7 @@ interface PolyhedralDieProps {
   className?: string
 }
 
-export function PolyhedralDie({
+export const PolyhedralDie = memo(function PolyhedralDie({
   die,
   face,
   monochrome = false,
@@ -433,4 +433,4 @@ export function PolyhedralDie({
       </text>
     </svg>
   )
-}
+})

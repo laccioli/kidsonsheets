@@ -39,6 +39,7 @@ import type {
 } from '../types/board'
 import type { Presets } from '../types/presets'
 import type { AgeGroupId, SheetData } from '../types/sheet'
+import type { ScreenId } from './screens'
 
 export class ApiError extends Error {
   status: number
@@ -83,7 +84,7 @@ export interface PlannedSceneClueBody {
   image_id: number | null
 }
 
-export const EXPECTED_API = '1.29'
+export const EXPECTED_API = '1.30'
 
 const FIELD_LABELS: Record<string, string> = {
   color_effect: 'efeito da cor da bicicleta',
@@ -214,10 +215,10 @@ export const api = {
   },
 
   bugs: {
-    send: (message: string, page: string) =>
+    send: (message: string, page: string, screen: ScreenId) =>
       request<{ id: number }>('/api/bug-reports', {
         method: 'POST',
-        body: JSON.stringify({ message, page }),
+        body: JSON.stringify({ message, page, screen }),
       }),
   },
 
@@ -484,6 +485,8 @@ export const api = {
       form.append('y', String(place.y))
       form.append('w', String(place.w))
       form.append('rotation', String(place.rotation))
+      if (place.frame) form.append('frame', place.frame)
+      if (place.crop) form.append('crop', JSON.stringify(place.crop))
       return request<{ rev: number; item: BoardItem }>(`/api/campaigns/${id}/board/photos`, {
         method: 'POST',
         body: form,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowDownAZ, ArrowDownZA, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { AutoTextarea } from '../../../components/AutoTextarea'
 import { nameKey } from '../../../lib/text'
@@ -90,6 +90,18 @@ export function RelationshipsTab({
   // Busca: só filtro de tela (não vai para a ficha nem é guardada).
   const [query, setQuery] = useState('')
   const q = nameKey(query)
+  // Pergunta pronta pelo texto normalizado; com texto repetido vale a primeira da lista.
+  const presetByKey = useMemo(() => {
+    const map = new Map<string, PresetRelationshipQuestion>()
+    for (const p of questionPresets) {
+      const key = nameKey(p.text)
+      if (!map.has(key)) map.set(key, p)
+    }
+    return map
+  }, [questionPresets])
+  /** Perguntas em uso nas outras relações. Calculado só ao sortear ou com a lista de perguntas aberta. */
+  const usedByOthers = (id: string) =>
+    new Set(relationships.filter((r) => r.id !== id && r.question).map((r) => nameKey(r.question)))
   const listRef = useRef<HTMLDivElement | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
   // Relação recém-criada: a lista rola até ela e o nome recebe o foco.
@@ -327,9 +339,8 @@ export function RelationshipsTab({
               rel={rel}
               idx={idx}
               presets={questionPresets}
-              usedByOthers={
-                new Set(relationships.filter((r) => r.id !== rel.id && r.question).map((r) => nameKey(r.question)))
-              }
+              presetByKey={presetByKey}
+              usedByOthers={usedByOthers}
               // Cartão da mesa: a primeira edição grava a relação completa (mesmo id); nada é despachado ao montar.
               onUpdate={virtual ? (_id, patch) => onAdd({ ...rel, ...patch }) : onUpdate}
               onRemove={onRemove}
@@ -365,6 +376,7 @@ function RelationshipCard({
   rel,
   idx,
   presets,
+  presetByKey,
   usedByOthers,
   onUpdate,
   onRemove,
@@ -394,7 +406,8 @@ function RelationshipCard({
   rel: Relationship
   idx: number
   presets: PresetRelationshipQuestion[]
-  usedByOthers: Set<string>
+  presetByKey: Map<string, PresetRelationshipQuestion>
+  usedByOthers: (id: string) => Set<string>
   onUpdate: (id: string, patch: Partial<Omit<Relationship, 'id'>>) => void
   onRemove: (id: string) => void
   campaignSheets?: CampaignSheetOption[]
@@ -406,7 +419,9 @@ function RelationshipCard({
   const [listOpen, setListOpen] = useState(false)
   const [pending, setPending] = useState<PresetRelationshipQuestion | null>(null)
   const [qKey, setQKey] = useState(0)
-  const current = presets.find((p) => nameKey(p.text) === nameKey(rel.question))
+  const questionKey = useMemo(() => nameKey(rel.question), [rel.question])
+  const current = presetByKey.get(questionKey)
+  const usedKeys = listOpen && rel.kind ? usedByOthers(rel.id) : null
   const kindIsDraft = !!rel.kind && presets.some((p) => p.kind === rel.kind && p.draft)
 
   const setKind = (kind: RelationshipKind) => {
@@ -426,7 +441,7 @@ function RelationshipCard({
   }
   const roll = () => {
     if (!rel.kind) return
-    const p = drawQuestion(presets, rel.kind, usedByOthers, rel.question)
+    const p = drawQuestion(presets, rel.kind, usedByOthers(rel.id), rel.question)
     if (p) request(p)
   }
 
@@ -864,8 +879,9 @@ function RelationshipCard({
             {presets
               .filter((p) => p.kind === rel.kind)
               .map((p) => {
-                const used = usedByOthers.has(nameKey(p.text))
-                const mine = nameKey(p.text) === nameKey(rel.question)
+                const key = nameKey(p.text)
+                const used = usedKeys?.has(key) ?? false
+                const mine = key === questionKey
                 return (
                   <li key={p.id}>
                     <button

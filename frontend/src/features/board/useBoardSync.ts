@@ -176,6 +176,8 @@ export class BoardSync {
       italic: draft.italic ?? false,
       underline: draft.underline ?? false,
       image_url: null,
+      frame: '',
+      crop: null,
       rev: 0,
       created_at: now,
       updated_at: now,

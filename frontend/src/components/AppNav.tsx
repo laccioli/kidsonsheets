@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { BookUser, Bug, KeyRound, LogOut, Menu, ScrollText, ShieldCheck, Users, X } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
+import { useUnseenUpdates } from '../lib/updatesSeen'
 import { BugDialog } from './BugDialog'
 import { KidsOnSheetsLogo } from './KidsOnSheetsLogo'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -20,6 +21,8 @@ export function AppNav({ active }: AppNavProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const pending = Boolean(user?.must_change_password)
+  const unseenUpdates = useUnseenUpdates(user?.id)
+  const showNew = unseenUpdates && !pending && active !== 'updates'
   const [bugOpen, setBugOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
@@ -134,14 +137,21 @@ export function AppNav({ active }: AppNavProps) {
           ref={menuBtnRef}
           type="button"
           data-testid="nav-menu"
-          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-label={menuOpen ? 'Fechar menu' : showNew ? 'Abrir menu (há uma atualização nova)' : 'Abrir menu'}
           aria-expanded={menuOpen}
           aria-controls={menuId}
           aria-haspopup="menu"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="ml-0.5 sm:ml-1 h-11 w-11 inline-flex items-center justify-center rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
+          className="relative ml-0.5 sm:ml-1 h-11 w-11 inline-flex items-center justify-center rounded-full border-2 border-[#6B3FA0] bg-[#1B0F2E] hover:bg-[#351D57] text-[#F3EADB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2C230]"
         >
           {menuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          {showNew && (
+            <span
+              data-testid="nav-updates-dot"
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#1B0F2E] bg-[#F2C230]"
+            />
+          )}
         </button>
       </nav>
 
@@ -152,7 +162,7 @@ export function AppNav({ active }: AppNavProps) {
           role="menu"
           data-testid="nav-mobile-menu"
           aria-label="Menu da conta"
-          className="absolute right-0 top-[calc(100%+0.5rem)] w-64 rounded-2xl border-2 border-[#6B3FA0] bg-[#1B0F2E] p-2 shadow-[4px_4px_0_#11081F] text-[#F3EADB] kob-pop-in-soft"
+          className={`absolute right-0 top-[calc(100%+0.5rem)] ${showNew ? 'w-72' : 'w-64'} rounded-2xl border-2 border-[#6B3FA0] bg-[#1B0F2E] p-2 shadow-[4px_4px_0_#11081F] text-[#F3EADB] kob-pop-in-soft`}
         >
           <div className="px-3.5 py-2 mb-1 border-b border-[#6B3FA0]/50 text-xs font-semibold text-[#C7AFE8] truncate">
             Jogador: {user?.username}
@@ -187,6 +197,14 @@ export function AppNav({ active }: AppNavProps) {
                 >
                   <ScrollText className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Notas de atualização</span>
+                  {showNew && (
+                    <span
+                      data-testid="nav-menu-updates-new"
+                      className="ml-auto font-brush text-lg leading-none text-[#F2C230]"
+                    >
+                      Novo
+                    </span>
+                  )}
                 </Link>
                 <button
                   type="button"

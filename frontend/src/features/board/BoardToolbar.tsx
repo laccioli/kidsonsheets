@@ -1,5 +1,26 @@
-import type { RefObject } from 'react'
-import { Hand, ImagePlus, Loader2, Spline, StickyNote, Type, type LucideIcon } from 'lucide-react'
+import type { ComponentType, RefObject, SVGProps } from 'react'
+import { Hand, ImagePlus, Loader2, Spline, Type } from 'lucide-react'
+
+/** Bilhete escrito, no traço dos outros ícones: duas linhas e o canto de baixo dobrado. */
+function NoteIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path d="M15 21v-4a2 2 0 0 1 2-2h4" />
+      <path d="M7 9h10" />
+      <path d="M7 13h6" />
+    </svg>
+  )
+}
 
 // Abaixo de 22rem os botões estreitam para os cinco caberem na tela.
 const SHAPE =
@@ -35,7 +56,12 @@ export function BoardToolbar({
   onText,
   onLink,
 }: BoardToolbarProps) {
-  const button = (label: string, testId: string, Icon: LucideIcon, onClick: () => void) => (
+  const button = (
+    label: string,
+    testId: string,
+    Icon: ComponentType<SVGProps<SVGSVGElement>>,
+    onClick: () => void,
+  ) => (
     <button type="button" data-testid={testId} onClick={onClick} className={BUTTON}>
       <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
@@ -60,7 +86,7 @@ export function BoardToolbar({
         <Hand className="w-5 h-5 shrink-0" aria-hidden="true" />
         <span>Mão</span>
       </button>
-      {button('Nota', 'board-add-note', StickyNote, onNote)}
+      {button('Nota', 'board-add-note', NoteIcon, onNote)}
       <button
         type="button"
         data-testid="board-add-photo"

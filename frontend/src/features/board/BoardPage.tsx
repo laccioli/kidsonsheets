@@ -21,13 +21,14 @@ import { AppNav } from '../../components/AppNav'
 import { ThemeSwitch } from '../../components/ThemeSwitch'
 import { api, ApiError } from '../../lib/api'
 import { usePageTitle } from '../../lib/title'
-import type { BoardKind, BoardLettering } from '../../types/board'
+import type { BoardFrame, BoardKind, BoardLettering } from '../../types/board'
 import { useAuth } from '../auth/AuthContext'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { BoardCanvas } from './BoardCanvas'
+import { BoardCropDialog } from './BoardCropDialog'
 import { isBoardPhoto, PHOTO_TYPE_ERROR, readBoardPhoto, shrinkBoardPhoto } from './boardImage'
 import { ARROWS, DESKTOP, isCommand, LETTERING_KEYS } from './boardKeys'
-import { KIND_WIDTH, nextTilt } from './boardKinds'
+import { hasText, KIND_WIDTH, nextTilt } from './boardKinds'
 import { BoardMotion, type Point } from './boardMotion'
 import { BoardGroupBar, BoardLinkBar, BoardSelectionBar } from './BoardSelectionBar'
 import { BoardShortcuts } from './BoardShortcuts'
@@ -167,6 +168,8 @@ function BoardView({ campaignId }: { campaignId: number }) {
   const [sending, setSending] = useState(0)
   /** Lista de atalhos aberta. */
   const [helping, setHelping] = useState(false)
+  /** Foto com o diálogo de recorte aberto. */
+  const [cropping, setCropping] = useState<number | null>(null)
   const pageRef = useRef<HTMLDivElement | null>(null)
   const photoRef = useRef<HTMLInputElement | null>(null)
 
@@ -184,7 +187,10 @@ function BoardView({ campaignId }: { campaignId: number }) {
   const selectedThread =
     selectable && selected?.type === 'thread' ? (threads.find((t) => t.uid === selected.uid) ?? null) : null
   // Peça apagada por outra pessoa ou mesa arquivada no meio: a escrita acaba sozinha.
-  const writing = canEdit ? (pieceBy(editing?.uid)?.uid ?? null) : null
+  const edited = canEdit ? pieceBy(editing?.uid) : null
+  const writing = edited && hasText(edited) ? edited.uid : null
+  // Foto apagada por outra pessoa com o recorte aberto: o diálogo fecha sozinho.
+  const cropped = canEdit ? pieceBy(cropping) : null
   // Origem apagada por outra pessoa no meio da ligação: volta a pedir a origem.
   const link = canEdit && linking ? { ...linking, from: pieceBy(linking.from)?.uid ?? null } : null
   const linkFrom = link?.from ?? null
@@ -370,7 +376,9 @@ function BoardView({ campaignId }: { campaignId: number }) {
 
   const write = (uid: number, start: WritingStart = 'first') => {
     pick(uid)
-    setEditing({ uid, start })
+    // Peça recém-criada ainda não está em `pieces`: essa tem sempre onde escrever.
+    const piece = pieceBy(uid)
+    setEditing(piece && !hasText(piece) ? null : { uid, start })
   }
 
   const removePieces = (uids: number[]) => {
@@ -428,6 +436,17 @@ function BoardView({ campaignId }: { campaignId: number }) {
     sync.updateItem(uid, patch)
   }
 
+  const reframe = (uid: number, frame: BoardFrame) => {
+    // A moldura simples tira a legenda da tela: quem estava escrevendo nela termina aqui.
+    if (frame === 'plain') setEditing(null)
+    sync.updateItem(uid, { frame })
+  }
+
+  const openCrop = (uid: number) => {
+    setEditing(null)
+    setCropping(uid)
+  }
+
   /** Envia uma por vez; mais de uma abre em leque a partir do mesmo ponto. */
   const addPhotos = async (files: File[], at: Point | null = null) => {
     const base = spot('photo', at)
@@ -467,10 +486,10 @@ function BoardView({ campaignId }: { campaignId: number }) {
           sync.notify(err instanceof Error ? err.message : 'Não foi possível copiar a foto.')
           continue
         }
-        const { x, y, w, rotation, title, font, bold, italic, underline, signed } = photo
-        const uid = await sync.addPhoto(image, { x: x + dx, y: y + dy, w, rotation })
+        const { x, y, w, rotation, frame, crop, title, font, bold, italic, underline, signed } = photo
+        const uid = await sync.addPhoto(image, { x: x + dx, y: y + dy, w, rotation, frame, crop })
         if (uid === null) continue
-        // A rota da foto só recebe imagem e lugar: legenda, letra e autor vão em seguida.
+        // A rota da foto recebe imagem, lugar, moldura e recorte: legenda, letra e autor vão em seguida.
         if (title || font || bold || italic || underline || signed) {
           sync.updateItem(uid, { title, font, bold, italic, underline, signed })
         }
@@ -520,7 +539,7 @@ function BoardView({ campaignId }: { campaignId: number }) {
 
   // Colar e arrastar para dentro do quadro.
   useBoardIntake(pageRef, {
-    enabled: ready && canEdit,
+    enabled: ready && canEdit && !cropped,
     onFiles: (files, at) => {
       const photos = files.filter(isBoardPhoto)
       if (photos.length < files.length) sync.notify(PHOTO_TYPE_ERROR)
@@ -634,7 +653,7 @@ function BoardView({ campaignId }: { campaignId: number }) {
     const piece = writing === null ? selectedPiece : pieceBy(writing)
     if (!piece) return
     e.preventDefault()
-    if (!e.repeat) restyle(piece.uid, { [style]: !piece[style] })
+    if (!e.repeat && hasText(piece)) restyle(piece.uid, { [style]: !piece[style] })
   }
 
   /** Teclas que só mudam a vista: valem também no quadro só de leitura. */
@@ -666,7 +685,8 @@ function BoardView({ campaignId }: { campaignId: number }) {
   const onKey = useRef<(e: KeyboardEvent) => void>(() => undefined)
   useLayoutEffect(() => {
     onKey.current = (e) => {
-      if (!ready || e.defaultPrevented || e.isComposing) return
+      // Com o recorte aberto, as teclas são dele, também sem foco em nada.
+      if (!ready || cropped || e.defaultPrevented || e.isComposing) return
       const arrow = ARROWS[e.key]
       // Outra tecla no meio das setas: grava antes o que elas moveram.
       if (!arrow && e.key !== 'Shift') nudge.settle()
@@ -871,6 +891,8 @@ function BoardView({ campaignId }: { campaignId: number }) {
           onDelete={() => removePieces([selectedPiece.uid])}
           onColor={(color) => sync.updateItem(selectedPiece.uid, { color })}
           onStyle={(patch) => restyle(selectedPiece.uid, patch)}
+          onFrame={(frame) => reframe(selectedPiece.uid, frame)}
+          onCrop={() => openCrop(selectedPiece.uid)}
           onGrow={() => keepInView(selectedPiece.uid, false)}
         />
       )}
@@ -887,6 +909,20 @@ function BoardView({ campaignId }: { campaignId: number }) {
           onLabel={(label) => sync.typeLink(selectedThread.uid, label)}
           onDone={clear}
           onCut={() => cutThread(selectedThread.uid)}
+        />
+      )}
+
+      {cropped?.image_url && (
+        <BoardCropDialog
+          // A barra de seleção, irmã deste diálogo, já usa o uid puro como chave.
+          key={`crop-${cropped.uid}`}
+          url={cropped.image_url}
+          crop={cropped.crop}
+          onClose={() => setCropping(null)}
+          onCrop={(crop) => {
+            sync.updateItem(cropped.uid, { crop })
+            setCropping(null)
+          }}
         />
       )}
     </div>

@@ -1,5 +1,8 @@
+import { useEffect } from 'react'
 import { AppNav } from '../../components/AppNav'
 import { CHANGELOG, type ChangelogItem } from '../../lib/changelog'
+import { markUpdatesSeen } from '../../lib/updatesSeen'
+import { useAuth } from '../auth/AuthContext'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 
 function formatDatePt(iso: string): string {
@@ -22,7 +25,13 @@ function ItemList({ items }: { items: ChangelogItem[] }) {
 }
 
 export function UpdatesPage() {
+  const { user } = useAuth()
+  const userId = user?.id
   const current = CHANGELOG[0]
+
+  useEffect(() => {
+    if (userId !== undefined) markUpdatesSeen(userId)
+  }, [userId])
 
   return (
     <div className="relative min-h-screen bg-[#120822] text-[#F3EADB] flex flex-col">

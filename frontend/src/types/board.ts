@@ -5,6 +5,17 @@ export type BoardNoteColor = 'yellow' | 'pink' | 'blue' | 'green' | 'orange'
 /** Letra da peça; vazio = a do tipo dela. */
 export type BoardFont = '' | 'brush' | 'hand' | 'sans' | 'serif' | 'mono' | 'display'
 
+/** Moldura da foto: vazio = Polaroid; `plain` = branca simples, sem legenda à mostra. */
+export type BoardFrame = '' | 'plain'
+
+/** Parte da foto que aparece, em fração da imagem (0 a 1). O arquivo não muda. */
+export interface BoardCrop {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 /** Vale para o texto todo da peça. */
 export interface BoardLettering {
   font: BoardFont
@@ -29,6 +40,10 @@ export interface BoardItem extends BoardLettering {
   /** Nome de quem assina a peça; vazio = sem autor à mostra. Vem sempre do servidor. */
   author: string
   image_url: string | null
+  /** Só na foto, como `crop`. */
+  frame: BoardFrame
+  /** `null` = sem recorte escolhido: a janela corta sozinha o que passa da proporção dela. */
+  crop: BoardCrop | null
   rev: number
   created_at: string
   updated_at: string
@@ -74,6 +89,8 @@ export interface BoardPhotoCreate {
   y: number
   w: number
   rotation: number
+  frame?: BoardFrame
+  crop?: BoardCrop | null
 }
 
 export interface BoardItemPatch extends Partial<BoardLettering> {
@@ -86,6 +103,9 @@ export interface BoardItemPatch extends Partial<BoardLettering> {
   body?: string
   /** Mostra ou esconde o nome de quem criou. */
   signed?: boolean
+  frame?: BoardFrame
+  /** `null` tira o recorte. */
+  crop?: BoardCrop | null
   /** Traz a peça para a frente das outras. */
   front?: boolean
 }

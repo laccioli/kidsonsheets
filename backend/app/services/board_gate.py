@@ -51,12 +51,8 @@ async def admit(
     sessionmaker: async_sessionmaker[AsyncSession],
     token: str | None,
     campaign_id: int,
-    *,
-    gm_only: bool = False,
 ) -> Guest | None:
     """Sessão válida, sem troca de senha pendente, de alguém que é da mesa; senão, None.
-
-    Com `gm_only`, só o mestre da mesa entra.
 
     Abre e fecha a própria sessão de banco: a conexão ao vivo dura muito e não pode segurar uma.
     """
@@ -75,7 +71,7 @@ async def admit(
                 CampaignMember.campaign_id == campaign_id, CampaignMember.user_id == user.id
             )
         )
-        if role is None or (gm_only and role != "gm"):
+        if role is None:
             return None
         names = await db.scalars(
             select(Sheet.name)

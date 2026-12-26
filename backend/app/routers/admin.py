@@ -221,6 +221,7 @@ def _bug_out(report: BugReport) -> BugReportOut:
         username=report.username,
         message=report.message,
         page=report.page,
+        screen=report.screen,
         user_agent=report.user_agent,
         created_at=iso_utc(report.created_at),
         resolved_at=iso_utc(report.resolved_at) if report.resolved_at else None,

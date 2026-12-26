@@ -13,23 +13,26 @@ import {
   Plus,
   LogOut,
   Pencil,
+  Pin,
   RefreshCw,
   Shield,
   ShieldCheck,
   Trash2,
-  Waypoints,
 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
+import { keepIfSame } from '../../lib/same'
 import type { SheetSummary } from '../../types/api'
 import { formatInviteCode, type CampaignOut, type MemberOut } from '../../types/campaign'
 import { AppNav } from '../../components/AppNav'
 import { useAuth } from '../auth/AuthContext'
 import { usePageTitle } from '../../lib/title'
+import { GmRollFeed } from '../gmscreen/GmRollFeed'
 import { ConfirmDialog } from '../sheet/components/ConfirmDialog'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { MemberCard } from './components/MemberCard'
 import { SafetyDialog } from './components/SafetyDialog'
+import { useCampaignRolls } from './useCampaignRolls'
 
 const REFRESH_MS = 30_000
 
@@ -89,6 +92,13 @@ export function CampaignPage() {
     [clearSession, navigate],
   )
 
+  // Compara o id: ao trocar de mesa, espera a nova carregar.
+  const { rolls, animatedIds } = useCampaignRolls(
+    campaignId,
+    campaign?.id === campaignId,
+    handleAuthError,
+  )
+
   const load = useCallback(
     async (silent: boolean) => {
       if (!validId || loadingRef.current) return
@@ -98,7 +108,7 @@ export function CampaignPage() {
         const data = await api.campaigns.get(campaignId)
         // Mutação que começou durante a leitura: a resposta dela vale mais.
         if (silent && busyRef.current) return
-        setCampaign(data)
+        setCampaign((prev) => keepIfSame(prev, data))
         setNotFound(false)
         setLoadError(null)
       } catch (err) {
@@ -386,9 +396,9 @@ export function CampaignPage() {
                 <Link
                   to={`/campaigns/${campaign.id}/quadro`}
                   data-testid="campaign-board"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-line bg-[#EF5B5B] hover:bg-[#D94343] text-[15px] font-bold text-ink shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-line bg-[#3FB5A8] hover:bg-[#2F9E91] text-[15px] font-bold text-ink shadow-[3px_3px_0_#11081F] focus-visible:outline-2 focus-visible:outline-[#E5348B]"
                 >
-                  <Waypoints className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Pin className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">Quadro de investigação</span>
                 </Link>
                 {isGm && (
@@ -547,40 +557,50 @@ export function CampaignPage() {
             </section>
           )}
 
-          <section aria-label="Membros">
-            {visibleMembers.length === 0 && (
-              <p data-testid="campaign-members-empty" className="text-base font-medium text-[#C7AFE8]">
-                Ainda não há jogadores nesta mesa. Passe o código de convite para a turma.
-              </p>
-            )}
-            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 min-[85rem]:grid-cols-4 gap-6 list-none p-0 m-0">
-              {visibleMembers.map((member, index) => (
-                <li key={member.user_id} className="min-w-0">
-                  <MemberCard
-                    member={member}
-                    index={index}
-                    openSheetTo={
-                      isGm && !campaign.archived && member.sheet?.id !== campaign.my_sheet_id
-                        ? `/campaigns/${campaign.id}/sheets`
-                        : undefined
-                    }
-                    ownSheetTo={
-                      member.sheet && member.sheet.id === campaign.my_sheet_id
-                        ? `/sheets/${encodeURIComponent(member.sheet.id)}`
-                        : undefined
-                    }
-                    ownSheetFrom={`/campaigns/${campaign.id}`}
-                    canRemove={isGm === true}
-                    removeDisabled={busy}
-                    onRemove={(m) => {
-                      setRemoveTarget(m)
-                      setConfirm('remove')
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="flex flex-col gap-6 min-[70rem]:grid min-[70rem]:grid-cols-[minmax(0,1fr)_22rem] min-w-0">
+            {/* Painel acompanha a altura do bloco de membros e rola por dentro. */}
+            <section
+              aria-labelledby="campaign-rolls-heading"
+              className="relative min-w-0 order-1 min-[70rem]:order-2 min-[70rem]:min-h-[16rem]"
+            >
+              <GmRollFeed headingId="campaign-rolls-heading" rolls={rolls} animatedIds={animatedIds} />
+            </section>
+
+            <section aria-label="Membros" className="min-w-0 order-2 min-[70rem]:order-1">
+              {visibleMembers.length === 0 && (
+                <p data-testid="campaign-members-empty" className="text-base font-medium text-[#C7AFE8]">
+                  Ainda não há jogadores nesta mesa. Passe o código de convite para a turma.
+                </p>
+              )}
+              <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 min-[70rem]:grid-cols-2 min-[88rem]:grid-cols-3 gap-6 list-none p-0 m-0">
+                {visibleMembers.map((member, index) => (
+                  <li key={member.user_id} className="min-w-0">
+                    <MemberCard
+                      member={member}
+                      index={index}
+                      openSheetTo={
+                        isGm && !campaign.archived && member.sheet?.id !== campaign.my_sheet_id
+                          ? `/campaigns/${campaign.id}/sheets`
+                          : undefined
+                      }
+                      ownSheetTo={
+                        member.sheet && member.sheet.id === campaign.my_sheet_id
+                          ? `/sheets/${encodeURIComponent(member.sheet.id)}`
+                          : undefined
+                      }
+                      ownSheetFrom={`/campaigns/${campaign.id}`}
+                      canRemove={isGm === true}
+                      removeDisabled={busy}
+                      onRemove={(m) => {
+                        setRemoveTarget(m)
+                        setConfirm('remove')
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
 
           <section aria-label="Ações da mesa" className="mt-10 flex flex-wrap gap-3">
             {isGm ? (

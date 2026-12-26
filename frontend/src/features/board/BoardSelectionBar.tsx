@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react'
 import {
   Bold,
   ChevronDown,
+  Crop,
   Italic,
   Pencil,
   RotateCw,
@@ -13,9 +14,9 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
-import type { BoardFont, BoardLettering, BoardNoteColor } from '../../types/board'
+import type { BoardFont, BoardFrame, BoardLettering, BoardNoteColor } from '../../types/board'
 import type { BoardMotion } from './boardMotion'
-import { FONTS, fontOf, NOTE_COLORS } from './boardKinds'
+import { FONTS, fontOf, hasText, NOTE_COLORS } from './boardKinds'
 import type { BoardPiece, BoardThread } from './useBoardSync'
 
 const BAR =
@@ -32,6 +33,8 @@ const OFF = 'hover:bg-well'
 const SQUARE = 'min-w-[44px] min-[70rem]:min-w-[36px]'
 /** Seletor e lista têm a mesma largura, com qualquer fonte. */
 const FONT_WIDTH = 'w-[8.5rem]'
+/** Cabe "Moldura branca" com o ícone e a seta. */
+const FRAME_WIDTH = 'w-[11rem]'
 
 function Action({
   label,
@@ -91,6 +94,165 @@ function BoardColors({
           <span style={{ backgroundColor: color.hex }} />
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Traço dos ícones do site, para os dois desenhos de moldura. */
+const FRAME_STROKE = {
+  xmlns: 'http://www.w3.org/2000/svg',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const
+
+/** Polaroid: papel em pé, janela quadrada no alto e a faixa larga embaixo. */
+function PolaroidIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...FRAME_STROKE} {...props}>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <rect x="7" y="5" width="10" height="10" rx="0.5" />
+    </svg>
+  )
+}
+
+/** Moldura branca: a mesma margem nos quatro lados. */
+function PlainFrameIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...FRAME_STROKE} {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <rect x="7" y="8" width="10" height="8" rx="0.5" />
+    </svg>
+  )
+}
+
+const FRAMES: ReadonlyArray<{ id: BoardFrame; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }> = [
+  { id: '', label: 'Polaroid', Icon: PolaroidIcon },
+  { id: 'plain', label: 'Moldura branca', Icon: PlainFrameIcon },
+]
+
+/** Seletor da moldura da foto, no desenho do seletor de fonte: a lista abre para cima da barra. */
+function BoardFramePicker({ frame, onFrame }: { frame: BoardFrame; onFrame: (frame: BoardFrame) => void }) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const selectRef = useRef<HTMLButtonElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const current = FRAMES.find((option) => option.id === frame) ?? FRAMES[0]
+
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const bar = ref.current?.closest('[role="toolbar"]')
+    if (!open || !list || !bar) return
+    // Sem lugar acima da barra, a lista desce.
+    const top = Math.max(
+      window.visualViewport?.offsetTop ?? 0,
+      bar.closest('.kob-board-page')?.getBoundingClientRect().top ?? 0,
+    )
+    list.dataset.side = bar.getBoundingClientRect().top - top - 14 < list.offsetHeight ? 'down' : 'up'
+    if (ref.current?.contains(document.activeElement)) {
+      list.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Node) || !ref.current?.contains(e.target)) setOpen(false)
+    }
+    // Na captura: o `Esc` fecha só a lista, sem chegar à seleção.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (ref.current?.contains(document.activeElement)) selectRef.current?.focus()
+      setOpen(false)
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        ref={selectRef}
+        type="button"
+        data-testid="board-frame-select"
+        aria-label={`Moldura: ${current.label}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`${SHAPE} ${FRAME_WIDTH} gap-1.5 bg-card px-2.5 text-sm ${OFF}`}
+      >
+        <current.Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span className="flex-1 text-left whitespace-nowrap">{current.label}</span>
+        <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          ref={listRef}
+          role="listbox"
+          aria-label="Moldura"
+          className={`kob-board-fonts z-10 ${BAR}`}
+          // Alinhada com a borda de fora da barra (4 px de respiro + 2,5 px de traço).
+          style={{ left: -6.5 }}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+            e.preventDefault()
+            const options = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')]
+            const at = options.findIndex((option) => option === document.activeElement)
+            options[at + (e.key === 'ArrowDown' ? 1 : -1)]?.focus()
+          }}
+        >
+          {FRAMES.map(({ id, label, Icon }) => {
+            const chosen = current.id === id
+            return (
+              <button
+                key={label}
+                type="button"
+                role="option"
+                tabIndex={-1}
+                data-testid="board-frame"
+                data-value={id}
+                aria-selected={chosen}
+                onClick={() => {
+                  if (!chosen) onFrame(id)
+                  if (ref.current?.contains(document.activeElement)) selectRef.current?.focus()
+                  setOpen(false)
+                }}
+                className={`${SHAPE} ${FRAME_WIDTH} gap-1.5 px-2.5 text-sm ${chosen ? ON : OFF}`}
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="flex-1 text-left whitespace-nowrap">{label}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Moldura e recorte da foto. */
+function BoardPhotoTools({
+  frame,
+  onFrame,
+  onCrop,
+}: {
+  frame: BoardFrame
+  onFrame: (frame: BoardFrame) => void
+  onCrop: () => void
+}) {
+  return (
+    <div className="flex items-center justify-center gap-1">
+      <BoardFramePicker frame={frame} onFrame={onFrame} />
+      <Action stacked label="Recortar" testId="board-crop" Icon={Crop} onClick={onCrop} />
     </div>
   )
 }
@@ -239,6 +401,8 @@ interface BoardSelectionBarProps {
   onDelete: () => void
   onColor: (color: BoardNoteColor) => void
   onStyle: (patch: Partial<BoardLettering>) => void
+  onFrame: (frame: BoardFrame) => void
+  onCrop: () => void
   /** O painel da letra abriu: a peça precisa continuar à vista. */
   onGrow: () => void
 }
@@ -255,18 +419,23 @@ export function BoardSelectionBar({
   onDelete,
   onColor,
   onStyle,
+  onFrame,
+  onCrop,
   onGrow,
 }: BoardSelectionBarProps) {
   const ref = useRef<HTMLDivElement | null>(null)
   const styleRef = useRef<HTMLButtonElement | null>(null)
   /** Painel da letra: fechado, aberto, ou aberto com a lista de fontes. */
   const [style, setStyle] = useState<'closed' | 'open' | 'fonts'>('closed')
-  const styling = style !== 'closed'
   const { uid, kind } = piece
-  // `writing` tira o "Editar" e `styling` põe o painel: a barra muda de tamanho e é medida de novo.
+  /** Sem texto à mostra não há o que editar nem que letra mudar. */
+  const worded = hasText(piece)
+  const styling = worded && style !== 'closed'
+  // `writing` tira o "Editar", `styling` põe o painel e `worded` tira os dois: a barra muda de tamanho
+  // e é medida de novo.
   useLayoutEffect(
     () => (ref.current ? motion.attachFloat('piece', [uid], ref.current) : undefined),
-    [motion, uid, kind, writing, styling],
+    [motion, uid, kind, writing, styling, worded],
   )
 
   const grow = useRef(onGrow)
@@ -325,9 +494,22 @@ export function BoardSelectionBar({
         className={`pointer-events-auto flex flex-wrap ${BAR}`}
       >
         {kind === 'note' && <BoardColors value={piece.color} onPick={onColor} />}
+        {kind === 'photo' && (
+          <BoardPhotoTools
+            frame={piece.frame}
+            onFrame={(frame) => {
+              setStyle('closed')
+              onFrame(frame)
+            }}
+            onCrop={() => {
+              setStyle('closed')
+              onCrop()
+            }}
+          />
+        )}
         <div className="flex flex-wrap items-center justify-center">
           {/* Só em tela de toque: com mouse, escreve-se com dois cliques ou `Enter` */}
-          {!writing && (
+          {worded && !writing && (
             <Action
               stacked
               label="Editar"
@@ -337,18 +519,20 @@ export function BoardSelectionBar({
               onClick={onEdit}
             />
           )}
-          <button
-            ref={styleRef}
-            type="button"
-            data-testid="board-style"
-            aria-label="Letra"
-            title="Letra"
-            aria-expanded={styling}
-            onClick={() => setStyle(styling ? 'closed' : 'open')}
-            className={`${SHAPE} ${SQUARE} text-lg leading-none ${styling ? ON : OFF}`}
-          >
-            A
-          </button>
+          {worded && (
+            <button
+              ref={styleRef}
+              type="button"
+              data-testid="board-style"
+              aria-label="Letra"
+              title="Letra"
+              aria-expanded={styling}
+              onClick={() => setStyle(styling ? 'closed' : 'open')}
+              className={`${SHAPE} ${SQUARE} text-lg leading-none ${styling ? ON : OFF}`}
+            >
+              A
+            </button>
+          )}
           <Action stacked label="Ligar" testId="board-link-from" Icon={Spline} onClick={onLink} />
           {kind === 'note' && (
             <Action

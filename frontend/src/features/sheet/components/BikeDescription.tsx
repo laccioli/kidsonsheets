@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 interface BikeDescriptionProps {
   value: string
@@ -27,26 +27,37 @@ export function BikeDescription({
   const [full, setFull] = useState(0)
   const [twoLines, setTwoLines] = useState(0)
 
+  const measure = useCallback(() => {
+    const el = mirrorRef.current
+    if (!el) return
+    const cs = getComputedStyle(el)
+    const lh = Number.parseFloat(cs.lineHeight) || 20
+    const extra =
+      Number.parseFloat(cs.paddingTop) +
+      Number.parseFloat(cs.paddingBottom) +
+      Number.parseFloat(cs.borderTopWidth) +
+      Number.parseFloat(cs.borderBottomWidth)
+    el.style.height = 'auto'
+    setFull(el.scrollHeight + (el.offsetHeight - el.clientHeight))
+    setTwoLines(Math.round(lh * 2 + extra))
+  }, [])
+
+  useLayoutEffect(() => {
+    measure()
+    // Fonte ainda a caminho: mede de novo quando ela chegar.
+    if (!document.fonts || document.fonts.status === 'loaded') return
+    let alive = true
+    void document.fonts.ready.then(() => {
+      if (alive) measure()
+    })
+    return () => {
+      alive = false
+    }
+  }, [value, measure])
+
   useLayoutEffect(() => {
     const el = mirrorRef.current
     if (!el) return
-    const measure = () => {
-      const cs = getComputedStyle(el)
-      const lh = Number.parseFloat(cs.lineHeight) || 20
-      const extra =
-        Number.parseFloat(cs.paddingTop) +
-        Number.parseFloat(cs.paddingBottom) +
-        Number.parseFloat(cs.borderTopWidth) +
-        Number.parseFloat(cs.borderBottomWidth)
-      el.style.height = 'auto'
-      setFull(el.scrollHeight + (el.offsetHeight - el.clientHeight))
-      setTwoLines(Math.round(lh * 2 + extra))
-    }
-    measure()
-    let alive = true
-    void document.fonts?.ready.then(() => {
-      if (alive) measure()
-    })
     let lastWidth = el.clientWidth
     const observer = new ResizeObserver(() => {
       if (el.clientWidth !== lastWidth) {
@@ -55,11 +66,8 @@ export function BikeDescription({
       }
     })
     observer.observe(el)
-    return () => {
-      alive = false
-      observer.disconnect()
-    }
-  }, [value])
+    return () => observer.disconnect()
+  }, [measure])
 
   const overflowing = full > twoLines + 1
   const open = expanded || focused

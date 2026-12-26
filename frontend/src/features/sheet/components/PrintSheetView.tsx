@@ -1,3 +1,5 @@
+import { memo, useDeferredValue, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { PresetIntimacyOption } from '../../../types/presets'
 import {
   AGE_GROUP_LABELS,
@@ -7,6 +9,7 @@ import {
   DEFAULT_INTIMACY_OPTIONS,
   formatConsentSummary,
   injuryPenalties,
+  type NotebookPage,
   type SheetData,
 } from '../../../types/sheet'
 import { PolyhedralDie } from '../dice/PolyhedralDie'
@@ -20,7 +23,30 @@ interface PrintSheetViewProps {
   intimacyEmptyLabel?: string
 }
 
-export function PrintSheetView({
+/**
+ * Visão de impressão, sempre montada (Ctrl+P e o botão dependem dela). Escondida na tela, ela acompanha a
+ * ficha com prioridade baixa, sem segurar a digitação; ao abrir a impressão, é posta em dia na hora.
+ */
+export function PrintSheetView({ data, ...rest }: PrintSheetViewProps) {
+  const deferred = useDeferredValue(data)
+  const [printing, setPrinting] = useState(false)
+
+  useEffect(() => {
+    // O navegador monta a página impressa logo depois deste evento: o texto atual tem de estar no DOM antes.
+    const onBefore = () => flushSync(() => setPrinting(true))
+    const onAfter = () => setPrinting(false)
+    window.addEventListener('beforeprint', onBefore)
+    window.addEventListener('afterprint', onAfter)
+    return () => {
+      window.removeEventListener('beforeprint', onBefore)
+      window.removeEventListener('afterprint', onAfter)
+    }
+  }, [])
+
+  return <PrintSheetContent data={printing ? data : deferred} {...rest} />
+}
+
+const PrintSheetContent = memo(function PrintSheetContent({
   data,
   portraitUrl,
   intimacyOptions = DEFAULT_INTIMACY_OPTIONS,
@@ -266,17 +292,7 @@ export function PrintSheetView({
         {data.notebook.pages.length > 0 ? (
           <div className="space-y-3">
             {data.notebook.pages.map((page, i) => (
-              <article key={page.id} className="text-xs leading-relaxed">
-                <h3 className="font-bold text-sm border-b border-neutral-300 pb-0.5 mb-1">
-                  Página {i + 1}
-                  {page.title.trim() ? ` — ${page.title.trim()}` : ''}
-                </h3>
-                {page.content ? (
-                  renderTiptapNode(page.content as unknown as Record<string, unknown>, 0)
-                ) : (
-                  <p className="text-neutral-600">Página em branco.</p>
-                )}
-              </article>
+              <PrintNotebookPage key={page.id} page={page} number={i + 1} />
             ))}
           </div>
         ) : (
@@ -299,4 +315,21 @@ export function PrintSheetView({
       </section>
     </div>
   )
-}
+})
+
+/** Página do caderno: só é refeita quando ela mesma muda (as outras mantêm a identidade no estado da ficha). */
+const PrintNotebookPage = memo(function PrintNotebookPage({ page, number }: { page: NotebookPage; number: number }) {
+  return (
+    <article className="text-xs leading-relaxed">
+      <h3 className="font-bold text-sm border-b border-neutral-300 pb-0.5 mb-1">
+        Página {number}
+        {page.title.trim() ? ` — ${page.title.trim()}` : ''}
+      </h3>
+      {page.content ? (
+        renderTiptapNode(page.content as unknown as Record<string, unknown>, 0)
+      ) : (
+        <p className="text-neutral-600">Página em branco.</p>
+      )}
+    </article>
+  )
+})

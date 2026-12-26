@@ -54,6 +54,39 @@
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
+/* Posições escritas a cada movimento do ponteiro. Sem herança, mudar uma delas não refaz o estilo de tudo o que
+   está dentro do elemento; quem precisa do valor do pai pede com `inherit`. */
+@property --mx {
+  syntax: '*';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: '*';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --kob-tilt-x {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --kob-tilt-y {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --kob-board-x {
+  syntax: '*';
+  inherits: false;
+  initial-value: -999px;
+}
+@property --kob-board-y {
+  syntax: '*';
+  inherits: false;
+  initial-value: -999px;
+}
+
 /* Modo escuro: só na tela (a impressão sai sempre clara). Papel vira ameixa e tinta vira creme.
    Em fundo de cor viva (amarelo, verde-água...), a tinta volta a ser escura. */
 @layer base {
@@ -1411,13 +1444,18 @@ button.kob-die-btn:not(:disabled):active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* O brilho só é criado com o mouse em cima ou no foco; o encaixe dele já fica definido aqui. */
   button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left'])::after,
   a[class*='shadow-[3px_3px_0']:not([aria-disabled='true'])::after {
-    content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
+  }
+
+  button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left']):is(:hover, :focus-visible)::after,
+  a[class*='shadow-[3px_3px_0']:not([aria-disabled='true']):is(:hover, :focus-visible)::after {
+    content: '';
     background: linear-gradient(
         105deg,
         transparent 35%,
@@ -1427,10 +1465,6 @@ button.kob-die-btn:not(:disabled):active {
       no-repeat;
     background-size: 250% 100%;
     background-position: 150% 0;
-  }
-
-  button:where([class*='px-2.5'], [class*='px-3'], [class*='px-4'], [class*='px-5'], [class*='px-6']):not(:disabled):not([role='tab']):not([role='option']):not([role='menuitem']):not([class*='text-left']):is(:hover, :focus-visible)::after,
-  a[class*='shadow-[3px_3px_0']:not([aria-disabled='true']):is(:hover, :focus-visible)::after {
     animation: kob-btn-sheen 1000ms ease-out 1;
   }
 }
@@ -1660,6 +1694,8 @@ body.kob-no-select * {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .kob-spotlight::before {
+    --mx: inherit;
+    --my: inherit;
     content: '';
     position: absolute;
     inset: 0;
@@ -2719,6 +2755,20 @@ body.kob-no-select * {
 .kob-board-film img[data-ready='true'] {
   opacity: 1;
 }
+/* Recortada: a borda fica por fora da conta, para o vão ter a proporção exata e a imagem não deformar */
+.kob-board-film[data-cropped] {
+  box-sizing: content-box;
+}
+.kob-board-film[data-cropped] img {
+  right: auto;
+  bottom: auto;
+  max-width: none;
+  object-fit: fill;
+}
+/* Moldura simples: a mesma margem nos quatro lados, sem a faixa da legenda */
+.kob-board-photo[data-frame='plain'] {
+  padding: calc(9.5px * var(--kob-board-k, 1));
+}
 .kob-board-caption {
   --kob-board-size: 18;
   min-height: calc(45.5px * var(--kob-board-k, 1));
@@ -3513,4 +3563,96 @@ body.kob-no-select * {
   .kob-board-holder {
     animation: kob-board-show 140ms ease-out;
   }
+}
+
+/* Recorte da foto: a imagem inteira e, por cima, o retângulo do que vai aparecer */
+.kob-board-crop {
+  position: relative;
+  margin-inline: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.kob-board-crop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* O que fica de fora escurece: é a sombra do retângulo, cortada na borda da imagem */
+.kob-board-crop-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kob-board-crop-shade > span {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(18, 9, 32, 0.68);
+}
+/* Traço em sombra, e não em borda: o retângulo tem o tamanho exato do recorte */
+.kob-board-crop-area {
+  position: absolute;
+  cursor: move;
+  outline: none;
+  box-shadow:
+    0 0 0 2px #17111f,
+    inset 0 0 0 3px #f2c230,
+    inset 0 0 0 4.5px #17111f;
+}
+.kob-board-crop-area:focus-visible {
+  outline: 3px solid #e5348b;
+  outline-offset: 3px;
+}
+/* Alças: 32 px para o dedo, metade para cada lado do traço. As dos lados ocupam o lado inteiro */
+.kob-board-crop-area > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.kob-board-crop-area > span::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid #17111f;
+  border-radius: 50%;
+  background: #f2c230;
+}
+.kob-board-crop-area > [data-edge*='n'] {
+  top: -16px;
+}
+.kob-board-crop-area > [data-edge*='s'] {
+  bottom: -16px;
+}
+.kob-board-crop-area > [data-edge*='w'] {
+  left: -16px;
+}
+.kob-board-crop-area > [data-edge*='e'] {
+  right: -16px;
+}
+.kob-board-crop-area > [data-edge='n'],
+.kob-board-crop-area > [data-edge='s'] {
+  left: 16px;
+  right: 16px;
+  width: auto;
+  cursor: ns-resize;
+}
+.kob-board-crop-area > [data-edge='w'],
+.kob-board-crop-area > [data-edge='e'] {
+  top: 16px;
+  bottom: 16px;
+  height: auto;
+  cursor: ew-resize;
+}
+.kob-board-crop-area > [data-edge='nw'],
+.kob-board-crop-area > [data-edge='se'] {
+  cursor: nwse-resize;
+}
+.kob-board-crop-area > [data-edge='ne'],
+.kob-board-crop-area > [data-edge='sw'] {
+  cursor: nesw-resize;
 }

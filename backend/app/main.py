@@ -84,6 +84,9 @@ def _frontend_index(settings: Settings) -> Path | None:
 def _mount_frontend(app: FastAPI, dist: Path) -> None:
     root = dist.resolve()
     index = root / "index.html"
+    assets = root / "assets"
+    # O index muda a cada build e aponta para os arquivos novos: o navegador sempre confere.
+    index_headers = {"Cache-Control": "no-cache"}
 
     @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def spa(full_path: str) -> FileResponse:
@@ -93,8 +96,18 @@ def _mount_frontend(app: FastAPI, dist: Path) -> None:
             candidate = (root / full_path).resolve()
             # Nada fora da pasta do build (sem `..`).
             if candidate.is_relative_to(root) and candidate.is_file():
-                return FileResponse(candidate)
-        return FileResponse(index, media_type="text/html")
+                if candidate == index:
+                    return FileResponse(index, media_type="text/html", headers=index_headers)
+                # Em `assets/` o nome leva o hash do conteúdo: o arquivo nunca muda de conteúdo.
+                if candidate.is_relative_to(assets):
+                    cache = "public, max-age=31536000, immutable"
+                else:
+                    cache = "public, max-age=3600"
+                return FileResponse(candidate, headers={"Cache-Control": cache})
+            # Arquivo de build que não existe mais não pode virar a página inicial.
+            if full_path == "assets" or full_path.startswith("assets/"):
+                raise ApiError(404, "not_found", "Arquivo não encontrado.")
+        return FileResponse(index, media_type="text/html", headers=index_headers)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

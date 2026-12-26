@@ -28,6 +28,7 @@ async def create_bug_report(
         username=user.username,
         message=body.message,
         page=body.page[:300],
+        screen=body.screen,
         user_agent=(request.headers.get("user-agent") or "")[:400],
     )
     db.add(report)

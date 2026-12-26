@@ -122,6 +122,8 @@ class BugReport(Base):
     username: Mapped[str] = mapped_column(Text, nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     page: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # Tela que a pessoa apontou no relato; vazio nos relatos anteriores ao seletor.
+    screen: Mapped[str] = mapped_column(Text, nullable=False, default="")
     user_agent: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(), nullable=False, default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
@@ -344,6 +346,9 @@ class CampaignBoardItem(Base):
     title: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
     body: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
     image_file: Mapped[str | None] = mapped_column(Text, nullable=True)  # só em 'photo'
+    # Só em 'photo'. Moldura: vazio = Polaroid. Recorte: `{x, y, w, h}` em fração da imagem.
+    frame: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
+    crop: Mapped[dict[str, float] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     rev: Mapped[int] = mapped_column(Integer, nullable=False)
     created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)  # users.id, sem FK
     # Nome à mostra na peça, achado pelo servidor; vazio = sem autor.

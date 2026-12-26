@@ -4,6 +4,29 @@ import { Loader2 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
 import { SheetPage, type SheetSource } from '../sheet/SheetPage'
 import { useAuth } from '../auth/AuthContext'
+import type { SheetOut } from '../../types/api'
+import type { CampaignOut } from '../../types/campaign'
+import type { Presets } from '../../types/presets'
+
+/** Mesa já conferida, com as leituras pedidas junto com ela. */
+interface OpenedSheet {
+  sheetId: string
+  campaign: CampaignOut
+  getSheet: () => Promise<SheetOut>
+  getPresets: () => Promise<Presets | null>
+}
+
+/** Na primeira vez entrega a leitura que já foi pedida; depois, busca de novo. */
+function readAhead<T>(read: () => Promise<T>): () => Promise<T> {
+  let first: Promise<T> | null = read()
+  // O erro é tratado por quem usa a leitura; se a mesa recusar antes, ninguém chega a usar.
+  first.catch(() => undefined)
+  return () => {
+    const next = first ?? read()
+    first = null
+    return next
+  }
+}
 
 /**
  * Ficha de um jogador aberta pelo mestre: o mesmo editor do dono (`SheetPage`), com outra fonte de dados
@@ -20,11 +43,13 @@ export function GmSheetEditPage() {
   const gmScreenPath = `/campaigns/${campaignId}/escudo`
   const fromGmScreen = (location.state as { from?: unknown } | null)?.from === gmScreenPath
   const [state, setState] = useState<'loading' | 'ok' | 'denied'>('loading')
-  const [ownerUsername, setOwnerUsername] = useState('')
+  const [opened, setOpened] = useState<OpenedSheet | null>(null)
 
   useEffect(() => {
-    if (!valid) return
+    if (!valid || !sheetId) return
     let cancelled = false
+    const getSheet = readAhead(() => api.campaigns.getSheet(campaignId, sheetId))
+    const getPresets = readAhead(() => api.presets.get().catch(() => null))
     api.campaigns
       .get(campaignId)
       .then((c) => {
@@ -33,7 +58,7 @@ export function GmSheetEditPage() {
           setState('denied')
           return
         }
-        setOwnerUsername(c.members.find((m) => m.sheet?.id === sheetId)?.username ?? 'jogador')
+        setOpened({ sheetId, campaign: c, getSheet, getPresets })
         setState('ok')
       })
       .catch((err: unknown) => {
@@ -51,19 +76,22 @@ export function GmSheetEditPage() {
   }, [valid, campaignId, sheetId, clearSession, navigate])
 
   const source = useMemo<SheetSource | null>(() => {
-    if (!valid || !sheetId || state !== 'ok') return null
+    if (!valid || !sheetId || state !== 'ok' || opened?.sheetId !== sheetId) return null
+    const { campaign } = opened
     return {
       sheetId,
-      get: () => api.campaigns.getSheet(campaignId, sheetId),
+      get: opened.getSheet,
+      presets: opened.getPresets,
+      campaign,
       update: (version, data) => api.campaigns.updateSheet(campaignId, sheetId, version, data),
       gm: {
         campaignId,
-        ownerUsername,
+        ownerUsername: campaign.members.find((m) => m.sheet?.id === sheetId)?.username ?? 'jogador',
         backTo: fromGmScreen ? gmScreenPath : `/campaigns/${campaignId}`,
         backLabel: fromGmScreen ? 'Escudo' : 'Mesa',
       },
     }
-  }, [valid, campaignId, sheetId, state, ownerUsername, fromGmScreen, gmScreenPath])
+  }, [valid, campaignId, sheetId, state, opened, fromGmScreen, gmScreenPath])
 
   if (!valid) return <Navigate to="/campaigns" replace />
   if (state === 'denied') return <Navigate to={`/campaigns/${campaignId}`} replace />

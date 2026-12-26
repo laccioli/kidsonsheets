@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, Bug, Check, Loader2, RotateCcw, Trash2 } from 'lucide-react'
 import { api, ApiError } from '../../lib/api'
+import { screenName } from '../../lib/screens'
 import type { BugReportOut } from '../../types/api'
 import { MenuDialog } from '../sheet/components/MenuDialog'
 
@@ -112,6 +113,7 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
         <ul className="list-none m-0 p-0 flex flex-col gap-3">
           {items.map((r) => {
             const resolved = r.resolved_at !== null
+            const screen = screenName(r.screen)
             return (
               <li
                 key={r.id}
@@ -121,7 +123,8 @@ export function BugReportsPanel({ onUnauthorized }: { onUnauthorized: () => void
                 className={`kob-paper-sheet rounded-xl p-4 text-ink min-w-0 ${resolved ? 'opacity-70' : ''}`}
               >
                 <p className="m-0 text-sm font-bold text-muted break-words">
-                  {r.username} · {formatDateTime(r.created_at)} · {r.page || 'sem tela'}
+                  {r.username} · {formatDateTime(r.created_at)} ·{' '}
+                  {[screen, r.page].filter(Boolean).join(' · ') || 'sem tela'}
                   {resolved ? ' · resolvido' : ''}
                 </p>
                 <p className="mt-2 mb-0 text-[15px] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">

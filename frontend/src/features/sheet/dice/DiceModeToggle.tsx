@@ -19,7 +19,7 @@ export function DiceModeToggle({
   const hintText = isEdit
     ? 'Clique num dado para trocar.'
     : linkedToCampaign
-      ? 'Clique num dado para rolar. O mestre vê as rolagens.'
+      ? 'Clique num dado para rolar. A mesa vê as rolagens.'
       : 'Clique num dado para rolar.'
 
   return (

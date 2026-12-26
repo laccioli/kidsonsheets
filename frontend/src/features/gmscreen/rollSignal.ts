@@ -2,7 +2,7 @@ const RETRY_MS = 1_000
 const RETRY_MAX_MS = 30_000
 /** Conexão que durou isto era boa: a próxima espera recomeça do mínimo. */
 const STEADY_MS = 10_000
-/** Sem acesso de mestre, ou trocada por outra aba da mesma conta: não adianta insistir. */
+/** Sem acesso à mesa, ou trocada por outra aba da mesma conta: não adianta insistir. */
 const FINAL_CODES = new Set([4401, 4408])
 
 /** Id da rolagem avisada; qualquer outra coisa que chegue é ignorada. */

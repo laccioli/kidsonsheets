@@ -221,14 +221,15 @@ async def list_rolls(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> RollList:
-    campaign = await svc.get_gm_campaign(db, user, campaign_id)
+    # Qualquer membro da mesa lê as rolagens; quem não é da mesa recebe 404.
+    campaign, _member = await svc.get_campaign_and_member(db, user, campaign_id)
     return await svc.list_rolls(db, campaign, after, limit)
 
 
 # Sem `Depends` de banco ou de usuário: a dependência ficaria aberta pela vida inteira da conexão.
 @router.websocket("/{campaign_id}/live")
 async def campaign_live(websocket: WebSocket, campaign_id: int) -> None:
-    """Avisos ao vivo para o mestre da mesa."""
+    """Avisos ao vivo para os membros da mesa: só o número da rolagem nova, nunca o conteúdo."""
     if not board_gate.same_origin(websocket):
         await websocket.close(code=CLOSE_POLICY)
         return
@@ -236,7 +237,7 @@ async def campaign_live(websocket: WebSocket, campaign_id: int) -> None:
     token = board_gate.session_token(websocket)
 
     async def admit() -> board_gate.Guest | None:
-        return await board_gate.admit(sessionmaker, token, campaign_id, gm_only=True)
+        return await board_gate.admit(sessionmaker, token, campaign_id)
 
     guest = await admit()
     # Aceita também quem vai ser recusado: antes disso a tela não consegue ler o código.

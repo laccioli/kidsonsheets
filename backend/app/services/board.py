@@ -44,11 +44,12 @@ MAX_AUTHOR_CHARS = 60
 # Campos de conteúdo que cada tipo de peça usa. A letra (`font`, `bold`...) vale para todos.
 KIND_FIELDS: dict[str, frozenset[str]] = {
     "note": frozenset({"color", "body"}),
-    "photo": frozenset({"title"}),
+    "photo": frozenset({"title", "frame", "crop"}),
     "text": frozenset({"title"}),
     "clipping": frozenset({"title", "body"}),
 }
 CONTENT_FIELDS = ("color", "title", "body")
+PHOTO_FIELDS = ("frame", "crop")
 
 
 def _invalid(field: str, message: str, value: object) -> RequestValidationError:
@@ -87,6 +88,8 @@ def item_out(item: CampaignBoardItem) -> BoardItemOut:
         title=item.title,
         body=item.body,
         image_url=image_url,
+        frame=item.frame,  # type: ignore[arg-type]
+        crop=item.crop,  # type: ignore[arg-type]
         author=item.author,
         font=item.font,
         bold=item.bold,
@@ -327,6 +330,8 @@ async def add_photo(
         title=fields.title,
         body="",
         image_file=filename,
+        frame=fields.frame,
+        crop=fields.crop.model_dump() if fields.crop else None,
     )
 
 
@@ -340,7 +345,7 @@ async def update_item(
     front = values.pop("front", False)
     signed = values.pop("signed", None)
     used = KIND_FIELDS.get(item.kind, frozenset())
-    for field in CONTENT_FIELDS:
+    for field in (*CONTENT_FIELDS, *PHOTO_FIELDS):
         if field in values and field not in used:
             raise _invalid(field, "campo não usado por este tipo de peça", values[field])
     if item.kind == "text" and values.get("title") == "":

@@ -1,8 +1,16 @@
 """Quadro de investigação da mesa: corpos de entrada e respostas."""
 
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
-from pydantic import Field, StrictBool, StrictInt, StringConstraints, Strict, model_validator
+from pydantic import (
+    Field,
+    Json,
+    Strict,
+    StrictBool,
+    StrictInt,
+    StringConstraints,
+    model_validator,
+)
 
 from app.schemas.campaign import _In, _Out, _PatchIn
 
@@ -11,6 +19,8 @@ NoteColor = Literal["yellow", "pink", "blue", "green", "orange"]
 DEFAULT_NOTE_COLOR: NoteColor = "yellow"
 # Vazio = a letra padrão do tipo de peça.
 BoardFont = Literal["", "brush", "hand", "sans", "serif", "mono", "display"]
+# Moldura da foto: vazio = Polaroid; `plain` = moldura branca simples.
+BoardFrame = Literal["", "plain"]
 
 # Faixas do quadro (px e graus). NaN e infinito são recusados.
 Coord = Annotated[float, Field(ge=-6000, le=6000, allow_inf_nan=False)]
@@ -20,12 +30,31 @@ Rotation = Annotated[float, Field(ge=-12, le=12, allow_inf_nan=False)]
 JsonCoord = Annotated[Coord, Strict()]
 JsonWidth = Annotated[Width, Strict()]
 JsonRotation = Annotated[Rotation, Strict()]
+# Recorte da foto, em fração da imagem.
+CropStart = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False), Strict()]
+CropSide = Annotated[float, Field(ge=0.02, le=1, allow_inf_nan=False), Strict()]
+CROP_END = 1.0001  # folga do arredondamento de quem envia
 
 BoardTitle = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
 BoardBody = Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)]
 LinkLabel = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
 # Limite do inteiro do SQLite: acima disso a consulta falharia em vez de não achar.
 ItemRef = Annotated[StrictInt, Field(ge=-(2**63), le=2**63 - 1)]
+
+
+class BoardCrop(_In):
+    """Parte da foto que aparece na janela. O arquivo da imagem não muda."""
+
+    x: CropStart
+    y: CropStart
+    w: CropSide
+    h: CropSide
+
+    @model_validator(mode="after")
+    def _inside(self) -> "BoardCrop":
+        if self.x + self.w > CROP_END or self.y + self.h > CROP_END:
+            raise ValueError("o recorte passa da borda da imagem")
+        return self
 
 
 # --- entrada ---------------------------------------------------------------------------
@@ -61,9 +90,14 @@ class BoardPhotoFields(_In):
     w: Width
     rotation: Rotation
     title: BoardTitle = ""
+    frame: BoardFrame = ""
+    crop: Json[BoardCrop] | None = None  # no formulário, chega como texto JSON
 
 
 class BoardItemPatch(_PatchIn):
+    # `crop: null` tira o recorte.
+    NULLABLE: ClassVar[frozenset[str]] = frozenset({"crop"})
+
     x: JsonCoord | None = None
     y: JsonCoord | None = None
     w: JsonWidth | None = None
@@ -77,6 +111,8 @@ class BoardItemPatch(_PatchIn):
     underline: StrictBool | None = None
     front: StrictBool | None = None
     signed: StrictBool | None = None  # liga ou desliga o autor à mostra
+    frame: BoardFrame | None = None
+    crop: BoardCrop | None = None
 
     @model_validator(mode="after")
     def _something(self) -> "BoardItemPatch":
@@ -116,6 +152,8 @@ class BoardItemOut(_Out):
     title: str
     body: str
     image_url: str | None
+    frame: BoardFrame  # `frame` e `crop` só têm sentido na foto
+    crop: BoardCrop | None  # nulo = sem recorte escolhido
     author: str  # vazio = sem autor à mostra
     font: str
     bold: bool

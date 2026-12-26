@@ -37,7 +37,7 @@ import { buildExportPayload, downloadJsonFile, normalizeSheetData } from '../../
 import { fetchImageAsDataUrl } from '../../lib/image'
 import { useBump } from '../../lib/motion'
 import type { SheetOut } from '../../types/api'
-import type { CampaignSheetOption } from '../../types/campaign'
+import type { CampaignOut, CampaignSheetOption } from '../../types/campaign'
 import type { Presets } from '../../types/presets'
 import {
   AGE_GROUP_LABELS,
@@ -88,7 +88,7 @@ import {
   TabSheetIcon,
   TokenBlockIcon,
 } from './icons/KobIcons'
-import { countFilled, createInitialEditorState, findAgeStrength, nextFill, sheetReducer } from './sheetReducer'
+import { changedSince, countFilled, createInitialEditorState, findAgeStrength, nextFill, sheetReducer } from './sheetReducer'
 import { properName } from '../../lib/text'
 
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
@@ -109,6 +109,8 @@ export interface SheetSource {
   guest?: boolean
   /** Presets lidos pela própria fonte (o convidado reaproveita a leitura que monta a ficha inicial). */
   presets?: () => Promise<Presets | null>
+  /** Mesa já lida por quem abriu a ficha: dispensa buscar a mesma mesa de novo. */
+  campaign?: CampaignOut
 }
 
 export function SheetPage({ source }: { source?: SheetSource } = {}) {
@@ -238,17 +240,22 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           return
         }
         if (sheetOut.campaign_id !== null) {
-          api.campaigns
-            .get(sheetOut.campaign_id)
-            .then((c) => {
-              if (cancelled) return
-              setCampaignSheets(
-                c.members.flatMap((m) =>
-                  m.sheet && m.sheet.id !== sheetOut.id ? [{ ...m.sheet, owner_username: m.username }] : [],
-                ),
-              )
-            })
-            .catch(() => undefined)
+          const showCampaignSheets = (c: CampaignOut) =>
+            setCampaignSheets(
+              c.members.flatMap((m) =>
+                m.sheet && m.sheet.id !== sheetOut.id ? [{ ...m.sheet, owner_username: m.username }] : [],
+              ),
+            )
+          if (source?.campaign?.id === sheetOut.campaign_id) {
+            showCampaignSheets(source.campaign)
+          } else {
+            api.campaigns
+              .get(sheetOut.campaign_id)
+              .then((c) => {
+                if (!cancelled) showCampaignSheets(c)
+              })
+              .catch(() => undefined)
+          }
         }
 
         const draft = loadDraft(id!)
@@ -349,6 +356,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
     return () => document.removeEventListener('mousedown', onDocClick)
   }, [exportOpen])
 
+  /** `true` só quando tudo o que está na ficha foi salvo; com edição no meio do caminho, devolve `false`. */
   const handleSave = useCallback(
     async (overrideVersion?: number): Promise<boolean> => {
       // Convidado não salva: não há para onde mandar (nem servidor, nem rascunho local).
@@ -379,10 +387,16 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
           ? await source.update(targetVersion, toSave)
           : await api.sheets.update(id, targetVersion, toSave)
         const normalized = normalizeSheetData(updated.data, rulesRef.current)
-        dispatch({ type: 'MARK_SAVED', version: updated.version, data: normalized })
-        clearDraft(id)
+        const editedMeanwhile = changedSince(stateRef.current.data, toSave)
+        dispatch({ type: 'MARK_SAVED', version: updated.version, data: normalized, sent: toSave })
         setDraftNotice(null)
         setConflictVersion(null)
+        if (editedMeanwhile) {
+          // O que foi escrito durante o salvamento continua na ficha, no rascunho local e por salvar.
+          setSaveStatus('dirty')
+          return false
+        }
+        clearDraft(id)
         setSaveStatus('saved')
         setSavePulse((n) => n + 1)
         return true
@@ -2124,7 +2138,7 @@ export function SheetPage({ source }: { source?: SheetSource } = {}) {
               testId: "unsaved-save",
               disabled: leaveSaving,
               icon: <Save className="w-4 h-4 shrink-0" aria-hidden="true" />,
-              // Se o salvamento falhar, o aviso fecha e o erro (ou o conflito de versão) aparece na ficha.
+              // Se o salvamento falhar (ou algo mudar durante ele), o aviso fecha e o erro (ou o conflito de versão) aparece na ficha.
               onClick: () => {
                 setLeaveSaving(true)
                 void handleSave().then((ok) => {

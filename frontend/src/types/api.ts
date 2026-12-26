@@ -69,6 +69,8 @@ export interface BugReportOut {
   username: string
   message: string
   page: string
+  /** Id da tela escolhida no relato; vazio nos antigos. */
+  screen: string
   user_agent: string
   created_at: string
   resolved_at: string | null

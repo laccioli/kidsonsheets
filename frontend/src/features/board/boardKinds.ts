@@ -1,4 +1,4 @@
-import type { BoardFont, BoardKind, BoardNoteColor } from '../../types/board'
+import type { BoardFont, BoardItem, BoardKind, BoardNoteColor } from '../../types/board'
 
 export const KIND_LABEL: Record<BoardKind, string> = {
   note: 'Nota',
@@ -13,6 +13,11 @@ export const KIND_WIDTH: Record<BoardKind, number> = {
   photo: 220,
   text: 240,
   clipping: 260,
+}
+
+/** A peça tem texto à mostra? Na foto de moldura simples a legenda fica guardada, sem lugar para escrever. */
+export function hasText({ kind, frame }: Pick<BoardItem, 'kind' | 'frame'>): boolean {
+  return kind !== 'photo' || frame !== 'plain'
 }
 
 /** Papel é papel: as cores são fixas, também no modo escuro. */

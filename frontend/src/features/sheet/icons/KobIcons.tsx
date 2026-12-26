@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 interface IconProps {
   className?: string
 }
@@ -5,7 +7,7 @@ interface IconProps {
 const INK = '#17111F'
 
 /** Aba 1: Carteirinha / Página de Anuário */
-export function TabDetailsIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TabDetailsIcon = memo(function TabDetailsIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <rect x="5" y="7" width="31" height="27" rx="3" fill={INK} opacity="0.85" />
@@ -34,10 +36,10 @@ export function TabDetailsIcon({ className = 'w-6 h-6' }: IconProps) {
       />
     </svg>
   )
-}
+})
 
 /** Aba 2: Mochila Escolar Anos 80 */
-export function TabBackpackIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TabBackpackIcon = memo(function TabBackpackIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <path d="M15 8c0-3 10-3 10 0" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
@@ -66,10 +68,10 @@ export function TabBackpackIcon({ className = 'w-6 h-6' }: IconProps) {
       <rect x="18.5" y="14" width="3" height="6" rx="1" fill="#3FB5A8" stroke={INK} strokeWidth="1.8" />
     </svg>
   )
-}
+})
 
 /** Aba 3: Dois Walkie-Talkies / Sinal de Amizade */
-export function TabRelationshipsIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TabRelationshipsIcon = memo(function TabRelationshipsIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       {/* Ondas de rádio */}
@@ -125,10 +127,10 @@ export function TabRelationshipsIcon({ className = 'w-6 h-6' }: IconProps) {
       />
     </svg>
   )
-}
+})
 
 /** Aba 4: Caderno Espiral com Caneta */
-export function TabNotebookIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TabNotebookIcon = memo(function TabNotebookIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <rect x="9" y="7" width="23" height="29" rx="2.5" fill={INK} opacity="0.85" />
@@ -154,10 +156,10 @@ export function TabNotebookIcon({ className = 'w-6 h-6' }: IconProps) {
       </g>
     </svg>
   )
-}
+})
 
 /** Bloco: Bicicleta BMX com Facho de Farol */
-export function BikeBlockIcon({ damaged = false, className = 'w-9 h-9' }: IconProps & { damaged?: boolean }) {
+export const BikeBlockIcon = memo(function BikeBlockIcon({ damaged = false, className = 'w-9 h-9' }: IconProps & { damaged?: boolean }) {
   return (
     <svg viewBox="0 0 48 40" className={className} aria-hidden="true">
       {/* Facho de farol quando inteira */}
@@ -204,10 +206,10 @@ export function BikeBlockIcon({ damaged = false, className = 'w-9 h-9' }: IconPr
       />
     </svg>
   )
-}
+})
 
 /** Bloco: Ícone de Token / Farol */
-export function TokenBlockIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TokenBlockIcon = memo(function TokenBlockIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <circle cx="20" cy="20" r="17" fill="#D9E04A" opacity="0.25" />
@@ -219,10 +221,10 @@ export function TokenBlockIcon({ className = 'w-6 h-6' }: IconProps) {
       />
     </svg>
   )
-}
+})
 
 /** Bloco: Consentimento (Escudo + Coração) */
-export function ConsentBlockIcon({ className = 'w-6 h-6' }: IconProps) {
+export const ConsentBlockIcon = memo(function ConsentBlockIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <path
@@ -241,10 +243,10 @@ export function ConsentBlockIcon({ className = 'w-6 h-6' }: IconProps) {
       />
     </svg>
   )
-}
+})
 
 /** Os 8 Itens Rápidos Ilustrados da Mochila */
-export function QuickItemIcon({ itemId, className = 'w-6 h-6' }: { itemId: string; className?: string }) {
+export const QuickItemIcon = memo(function QuickItemIcon({ itemId, className = 'w-6 h-6' }: { itemId: string; className?: string }) {
   switch (itemId) {
     case 'walkie-talkie':
       return (
@@ -349,17 +351,17 @@ export function QuickItemIcon({ itemId, className = 'w-6 h-6' }: { itemId: strin
         </svg>
       )
   }
-}
+})
 
 /**
  * Fundo da noite exclusivamente em CSS puro (.kob-bg-night em index.css), sem SVG nem ilustrações.
  */
-export function SuburbanNightBackdrop({ variant = 'sheet' }: { variant?: 'cover' | 'list' | 'sheet' }) {
+export const SuburbanNightBackdrop = memo(function SuburbanNightBackdrop({ variant = 'sheet' }: { variant?: 'cover' | 'list' | 'sheet' }) {
   return <div className="kob-bg-night print:hidden" data-variant={variant} aria-hidden="true" />
-}
+})
 
 /** Destino "Ficha" da barra do celular: personagem de anuário com bicicleta ao fundo */
-export function TabSheetIcon({ className = 'w-6 h-6' }: IconProps) {
+export const TabSheetIcon = memo(function TabSheetIcon({ className = 'w-6 h-6' }: IconProps) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <rect x="7" y="8" width="29" height="28" rx="3" fill={INK} opacity="0.85" />
@@ -375,10 +377,10 @@ export function TabSheetIcon({ className = 'w-6 h-6' }: IconProps) {
       <circle cx="28" cy="28.5" r="2.4" fill="#D9E04A" stroke={INK} strokeWidth="1.6" />
     </svg>
   )
-}
+})
 
 /** Gráfico da Ficha de Fliperama / Farol de Bicicleta (58px+) */
-export function HeadlightTokenGraphic({ lit, index }: { lit: boolean; index: number }) {
+export const HeadlightTokenGraphic = memo(function HeadlightTokenGraphic({ lit, index }: { lit: boolean; index: number }) {
   const rayAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
   return (
     <svg viewBox="6 6 56 56" className="w-full h-full overflow-visible" aria-hidden="true">
@@ -451,4 +453,4 @@ export function HeadlightTokenGraphic({ lit, index }: { lit: boolean; index: num
       )}
     </svg>
   )
-}
+})

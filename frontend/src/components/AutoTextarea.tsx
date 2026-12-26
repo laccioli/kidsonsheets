@@ -10,6 +10,12 @@ interface AutoTextareaProps
   singleLine?: boolean
 }
 
+function fitHeight(el: HTMLTextAreaElement) {
+  el.style.height = 'auto'
+  const borders = el.offsetHeight - el.clientHeight
+  el.style.height = `${el.scrollHeight + borders}px`
+}
+
 /**
  * Área de texto que cresce com o conteúdo, para nada ficar cortado na ficha.
  * Mede a altura real (scrollHeight) e refaz a conta quando a largura muda.
@@ -28,30 +34,32 @@ export function AutoTextarea({
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const fit = () => {
-      el.style.height = 'auto'
-      const borders = el.offsetHeight - el.clientHeight
-      el.style.height = `${el.scrollHeight + borders}px`
-    }
-    fit()
+    fitHeight(el)
     // A fonte do site pode chegar depois do primeiro desenho e mudar as quebras de linha sem mudar a largura.
+    // Vale também ao digitar: um caractere novo pode pedir outro arquivo de fonte.
+    if (!document.fonts || document.fonts.status === 'loaded') return
     let alive = true
-    void document.fonts?.ready.then(() => {
-      if (alive) fit()
+    void document.fonts.ready.then(() => {
+      if (alive) fitHeight(el)
     })
+    return () => {
+      alive = false
+    }
+  }, [value])
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
     let lastWidth = el.clientWidth
     const observer = new ResizeObserver(() => {
       if (el.clientWidth !== lastWidth) {
         lastWidth = el.clientWidth
-        fit()
+        fitHeight(el)
       }
     })
     observer.observe(el)
-    return () => {
-      alive = false
-      observer.disconnect()
-    }
-  }, [value])
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <textarea

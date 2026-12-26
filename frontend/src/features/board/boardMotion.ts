@@ -130,6 +130,10 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
+function sameUids(a: number[], b: number[]): boolean {
+  return a.length === b.length && a.every((uid, i) => uid === b[i])
+}
+
 /** Dois retângulos, um deles girado, se tocam? Procura um eixo em que fiquem separados. */
 function touches(a: Point[], b: Point[], angle: number): boolean {
   const cos = Math.cos(angle)
@@ -805,8 +809,7 @@ export class BoardMotion {
     this.camera = goal
     this.writeCamera()
     this.writeCrisp()
-    this.writeFloat()
-    this.writeGroup()
+    this.writeSelection()
   }
 
   private touchCamera(): void {
@@ -835,8 +838,7 @@ export class BoardMotion {
     if (this.moveFalling(dt, steps)) busy = true
 
     if (this.cameraDirty) this.writeCamera()
-    this.writeFloat()
-    this.writeGroup()
+    this.writeSelection()
     this.writeMarquee()
 
     if (busy) {
@@ -1079,10 +1081,19 @@ export class BoardMotion {
     el.toggleAttribute('data-on', true)
   }
 
-  private writeGroup(): void {
+  /** Barra e moldura no mesmo quadro: mede as peças uma vez só, antes de escrever nas duas. */
+  private writeSelection(): void {
+    const { float, group } = this
+    const box = group ? this.bounds(group.uids) : null
+    this.writeFloat(float && group && sameUids(float.uids, group.uids) ? box : undefined)
+    this.writeGroup(box)
+  }
+
+  /** `known`: limites das peças, se já foram medidos neste quadro. */
+  private writeGroup(known?: Bounds | null): void {
     if (!this.group) return
     const { uids, el } = this.group
-    const box = this.bounds(uids)
+    const box = known === undefined ? this.bounds(uids) : known
     el.toggleAttribute('data-on', box !== null)
     if (!box) return
     const { x, y, z } = this.camera
@@ -1092,7 +1103,8 @@ export class BoardMotion {
     el.style.height = `${((box.bottom - box.top) * z + pad * 2).toFixed(1)}px`
   }
 
-  private writeFloat(): void {
+  /** `known`: limites das peças, se já foram medidos neste quadro. */
+  private writeFloat(known?: Bounds | null): void {
     const { float } = this
     if (!float) return
     let x: number
@@ -1104,7 +1116,9 @@ export class BoardMotion {
       // Com várias, a barra fica por cima da moldura.
       const box =
         others.length > 0
-          ? this.bounds(float.uids)
+          ? known === undefined
+            ? this.bounds(float.uids)
+            : known
           : body && { left: body.x, right: body.x + body.w, top: body.y }
       if (!box) return
       x = camera.x + ((box.left + box.right) / 2) * camera.z

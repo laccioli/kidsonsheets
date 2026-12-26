@@ -216,12 +216,12 @@ def test_total_e_calculado_pelo_servidor(mesa):
 # --- GET ---------------------------------------------------------------------------------
 
 
-def test_get_so_para_o_mestre(mesa):
+def test_get_para_qualquer_membro_da_mesa(mesa):
     roll(mesa)
     for who in ("bob", "carol"):
         mesa.as_(who)
         resp = mesa.client.get(mesa.url)
-        assert resp.status_code == 403 and code_of(resp) == "gm_only"
+        assert resp.status_code == 200 and len(resp.json()["rolls"]) == 1
     mesa.as_("dan")
     resp = mesa.client.get(mesa.url)
     assert resp.status_code == 404 and code_of(resp) == "campaign_not_found"

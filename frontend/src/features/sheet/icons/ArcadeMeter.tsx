@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 
 const HEART_PATH =
   'M16 28.2 C16 28.2 3.2 20.6 3.2 11.6 C3.2 7.5 6.4 4.6 10.1 4.6 C12.7 4.6 14.9 6 16 8.2 C17.1 6 19.3 4.6 21.9 4.6 C25.6 4.6 28.8 7.5 28.8 11.6 C28.8 20.6 16 28.2 16 28.2 Z'
@@ -7,7 +7,7 @@ const SKULL_PATH =
   'M16 3.8 C9.6 3.8 5.2 8.2 5.2 13.8 C5.2 17.2 6.9 19.7 9.4 21.2 L9.4 25.8 C9.4 26.9 10.3 27.8 11.4 27.8 L20.6 27.8 C21.7 27.8 22.6 26.9 22.6 25.8 L22.6 21.2 C25.1 19.7 26.8 17.2 26.8 13.8 C26.8 8.2 22.4 3.8 16 3.8 Z'
 
 /** Coração de esmalte: cheio tem brilho e sombra; vazio é só contorno apagado. */
-export function ArcadeHeart({ filled }: { filled: boolean }) {
+export const ArcadeHeart = memo(function ArcadeHeart({ filled }: { filled: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const gid = `heart-${uid}`
   return (
@@ -49,10 +49,10 @@ export function ArcadeHeart({ filled }: { filled: boolean }) {
       )}
     </svg>
   )
-}
+})
 
 /** Caveira irmã do coração: mesmo traço, mesma sombra, mesmo brilho; vazia é só contorno tracejado. */
-export function ArcadeSkull({ filled }: { filled: boolean }) {
+export const ArcadeSkull = memo(function ArcadeSkull({ filled }: { filled: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const gid = `skull-${uid}`
   const ink = '#2A1B3D'
@@ -96,4 +96,4 @@ export function ArcadeSkull({ filled }: { filled: boolean }) {
       )}
     </svg>
   )
-}
+})

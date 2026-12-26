@@ -92,6 +92,11 @@ async def add_item(
                             "w": {"type": "number"},
                             "rotation": {"type": "number"},
                             "title": {"type": "string"},
+                            "frame": {"type": "string", "enum": ["", "plain"]},
+                            "crop": {
+                                "type": "string",
+                                "description": "JSON com x, y, w e h, em fração da imagem (0 a 1).",
+                            },
                         },
                     }
                 }

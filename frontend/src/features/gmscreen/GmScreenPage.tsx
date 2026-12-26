@@ -11,9 +11,11 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, BookMarked, Clapperboard, Home, Loader2, Shield, Users } from 'lucide-react'
 import { AppNav } from '../../components/AppNav'
 import { api, ApiError } from '../../lib/api'
+import { keepIfSame } from '../../lib/same'
 import { usePageTitle } from '../../lib/title'
-import type { CampaignNpc, CampaignOut, CampaignRoll, SceneCard, Threat } from '../../types/campaign'
+import type { CampaignNpc, CampaignOut, SceneCard, Threat } from '../../types/campaign'
 import { useAuth } from '../auth/AuthContext'
+import { useCampaignRolls } from '../campaigns/useCampaignRolls'
 import { SuburbanNightBackdrop } from '../sheet/icons/KobIcons'
 import { GmMiniCard } from './GmMiniCard'
 import { GmQuickRules } from './GmQuickRules'
@@ -22,11 +24,8 @@ import { GmAtmosphereTab } from './GmAtmosphereTab'
 import { upsertCard } from './sceneCards'
 import { useSessionChoice } from '../../lib/sessionChoice'
 import { GmRollFeed } from './GmRollFeed'
-import { watchRolls } from './rollSignal'
 
-const ROLLS_POLL_MS = 4_000
 const CAMPAIGN_POLL_MS = 15_000
-const FEED_LIMIT = 10
 
 type GmSubmenuId = 'home' | 'rules' | 'npcs' | 'atmosphere'
 
@@ -62,10 +61,6 @@ function GmScreenView({
   const navigate = useNavigate()
 
   const [campaign, setCampaign] = useState<CampaignOut | null>(null)
-  const [rolls, setRolls] = useState<CampaignRoll[]>([])
-  const [animatedRollIds, setAnimatedRollIds] = useState<ReadonlySet<number>>(
-    () => new Set<number>(),
-  )
   // A guia aberta sobrevive a recarregar a página.
   const [activeTab, setActiveTab] = useSessionChoice<GmSubmenuId>(
     validId ? `kob:gm-tab:${campaignId}` : null,
@@ -94,20 +89,7 @@ function GmScreenView({
 
   usePageTitle(campaign ? `Escudo do mestre — ${campaign.name}` : 'Escudo do mestre')
 
-  const maxRollIdRef = useRef(0)
-  const initialRollsDoneRef = useRef(false)
-  const rollsInFlightRef = useRef(false)
-  /** Consulta pedida por um aviso enquanto outra estava em andamento. */
-  const nextRollsRef = useRef<(() => void) | null>(null)
   const campaignInFlightRef = useRef(false)
-
-  /** Fim de uma consulta de rolagens: faz a que foi pedida no meio dela. */
-  const finishRolls = useCallback(() => {
-    rollsInFlightRef.current = false
-    const next = nextRollsRef.current
-    nextRollsRef.current = null
-    next?.()
-  }, [])
 
   const handleAuthError = useCallback(
     (err: unknown): boolean => {
@@ -120,6 +102,9 @@ function GmScreenView({
     },
     [clearSession, navigate],
   )
+
+  const isGm = campaign?.role === 'gm'
+  const { rolls, animatedIds } = useCampaignRolls(campaignId, validId && isGm, handleAuthError)
 
   // Guia de NPCs aberta antes da Atmosfera: busca os cartões para os alfinetes saberem o que já está na cena.
   useEffect(() => {
@@ -143,7 +128,7 @@ function GmScreenView({
     }
   }, [validId, campaignId, npcsOpened, atmosphereOpened, handleAuthError])
 
-  // Carrega a mesa e a primeira leva de rolagens (somente se for o mestre).
+  // Carrega a mesa.
   useEffect(() => {
     if (!validId) return
     let cancelled = false
@@ -156,25 +141,6 @@ function GmScreenView({
         setCampaign(data)
         setNotFound(false)
         setLoadError(null)
-
-        if (data.role === 'gm') {
-          rollsInFlightRef.current = true
-          try {
-            const out = await api.campaigns.rolls(campaignId, 0, FEED_LIMIT)
-            if (cancelled) return
-            let maxId = 0
-            for (const item of out.rolls) {
-              if (item.id > maxId) maxId = item.id
-            }
-            maxRollIdRef.current = maxId
-            initialRollsDoneRef.current = true
-            setRolls(out.rolls.slice(0, FEED_LIMIT))
-          } catch (rollErr) {
-            if (!cancelled) handleAuthError(rollErr)
-          } finally {
-            finishRolls()
-          }
-        }
       } catch (err) {
         if (cancelled || handleAuthError(err)) return
         if (err instanceof ApiError && err.status === 404) {
@@ -195,91 +161,25 @@ function GmScreenView({
     return () => {
       cancelled = true
     }
-  }, [campaignId, validId, handleAuthError, finishRolls])
+  }, [campaignId, validId, handleAuthError])
 
-  const isGm = campaign?.role === 'gm'
-
-  // Atualização periódica (4 s rolagens, 15 s mesa) e imediata ao voltar para a aba visível ou ao
-  // chegar aviso de rolagem nova.
+  // Atualização periódica da mesa (15 s) e imediata ao voltar para a aba visível.
   useEffect(() => {
     if (!validId || !isGm) return
     let cancelled = false
-
-    const pollRolls = async () => {
-      if (rollsInFlightRef.current) return
-      rollsInFlightRef.current = true
-      try {
-        const after = initialRollsDoneRef.current ? maxRollIdRef.current : 0
-        const out = await api.campaigns.rolls(campaignId, after, FEED_LIMIT)
-        if (cancelled) return
-        const incoming = out.rolls
-        for (const item of incoming) {
-          if (item.id > maxRollIdRef.current) {
-            maxRollIdRef.current = item.id
-          }
-        }
-
-        if (!initialRollsDoneRef.current) {
-          initialRollsDoneRef.current = true
-          setRolls(incoming.slice(0, FEED_LIMIT))
-          return
-        }
-
-        if (incoming.length === 0) return
-
-        setAnimatedRollIds((prev) => {
-          const next = new Set(prev)
-          for (const item of incoming) next.add(item.id)
-          return next
-        })
-        setRolls((prev) => {
-          const seen = new Set<number>()
-          const merged: CampaignRoll[] = []
-          for (const item of [...incoming, ...prev]) {
-            if (!seen.has(item.id)) {
-              seen.add(item.id)
-              merged.push(item)
-            }
-            if (merged.length >= FEED_LIMIT) break
-          }
-          return merged
-        })
-      } catch (err) {
-        if (!cancelled) handleAuthError(err)
-      } finally {
-        finishRolls()
-      }
-    }
 
     const pollCampaign = async () => {
       if (campaignInFlightRef.current) return
       campaignInFlightRef.current = true
       try {
         const fresh = await api.campaigns.get(campaignId)
-        if (!cancelled) setCampaign(fresh)
+        if (!cancelled) setCampaign((prev) => keepIfSame(prev, fresh))
       } catch (err) {
         if (!cancelled) handleAuthError(err)
       } finally {
         campaignInFlightRef.current = false
       }
     }
-
-    let newestRollId = 0
-    const fetchNewest = () => {
-      if (newestRollId <= maxRollIdRef.current) return
-      if (rollsInFlightRef.current) nextRollsRef.current = fetchNewest
-      else void pollRolls()
-    }
-    const stopWatching = watchRolls(campaignId, (rollId) => {
-      newestRollId = Math.max(newestRollId, rollId)
-      fetchNewest()
-    })
-
-    const rollsTimer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void pollRolls()
-      }
-    }, ROLLS_POLL_MS)
 
     const campaignTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -289,7 +189,6 @@ function GmScreenView({
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        void pollRolls()
         void pollCampaign()
       }
     }
@@ -297,13 +196,10 @@ function GmScreenView({
     document.addEventListener('visibilitychange', handleVisibility)
     return () => {
       cancelled = true
-      nextRollsRef.current = null
-      stopWatching()
-      window.clearInterval(rollsTimer)
       window.clearInterval(campaignTimer)
       document.removeEventListener('visibilitychange', handleVisibility)
     }
-  }, [campaignId, validId, isGm, handleAuthError, finishRolls])
+  }, [campaignId, validId, isGm, handleAuthError])
 
   if (campaign && campaign.role !== 'gm') {
     return <Navigate to={`/campaigns/${campaignId}`} replace />
@@ -455,7 +351,7 @@ function GmScreenView({
             <GmRollFeed
               headingId="gm-rolls-heading"
               rolls={rolls}
-              animatedIds={animatedRollIds}
+              animatedIds={animatedIds}
             />
           </section>
 

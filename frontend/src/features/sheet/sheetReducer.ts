@@ -73,7 +73,8 @@ export type SheetAction =
   | { type: 'SORT_RELATIONSHIPS'; by?: RelationshipSort }
   | { type: 'SET_NOTEBOOK'; notebook: Notebook }
   | { type: 'UPDATE_CONSENT'; patch: Partial<Consent> }
-  | { type: 'MARK_SAVED'; version: number; data?: SheetData }
+  /** `sent`: o que foi mandado ao servidor. Se a ficha mudou desde então, a resposta não entra no lugar dela. */
+  | { type: 'MARK_SAVED'; version: number; data?: SheetData; sent?: SheetData }
 
 export type BackpackSort = 'name' | 'name-desc' | 'favorite'
 
@@ -170,6 +171,13 @@ export function swapAgeBonus(data: SheetData, target: AgeGroupId | null, presets
     strengths,
     identity: { ...data.identity, age_bonus_group: next ? next.id : null },
   }
+}
+
+/** O conteúdo de `current` é diferente do de `sent`? A parte que ninguém tocou mantém a identidade e nem é comparada. */
+export function changedSince(current: SheetData, sent: SheetData): boolean {
+  if (current === sent) return false
+  const keys = Object.keys({ ...sent, ...current }) as (keyof SheetData)[]
+  return keys.some((k) => current[k] !== sent[k] && JSON.stringify(current[k]) !== JSON.stringify(sent[k]))
 }
 
 export function sheetReducer(state: SheetEditorState, action: SheetAction): SheetEditorState {
@@ -649,6 +657,10 @@ export function sheetReducer(state: SheetEditorState, action: SheetAction): Shee
       }
 
     case 'MARK_SAVED':
+      // Mudou enquanto o salvamento estava no ar: só a versão sobe, e o que foi escrito continua por salvar.
+      if (action.sent && changedSince(state.data, action.sent)) {
+        return { ...state, version: action.version, dirty: true }
+      }
       return {
         data: action.data
           ? {
