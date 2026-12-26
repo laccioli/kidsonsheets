@@ -149,7 +149,7 @@ export function AppNav({ active }: AppNavProps) {
             <span
               data-testid="nav-updates-dot"
               aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#1B0F2E] bg-[#F2C230]"
+              className="kob-updates-dot absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#1B0F2E] bg-[#F2C230]"
             />
           )}
         </button>
@@ -200,7 +200,7 @@ export function AppNav({ active }: AppNavProps) {
                   {showNew && (
                     <span
                       data-testid="nav-menu-updates-new"
-                      className="ml-auto font-brush text-lg leading-none text-[#F2C230]"
+                      className="ml-auto text-[13px] font-medium leading-none text-[#F2C230]"
                     >
                       Novo
                     </span>

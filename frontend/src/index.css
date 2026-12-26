@@ -936,6 +936,29 @@ button[class*='shadow-[4px_4px_0']:not(:disabled):not([disabled]):active {
   }
 }
 
+/* Aviso de atualização nova no botão do menu: brilho parado, e uma piscada leve para quem aceita movimento */
+.kob-updates-dot {
+  box-shadow: 0 0 5px 1px rgb(242 194 48 / 0.65);
+}
+
+@keyframes kob-updates-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 5px 1px rgb(242 194 48 / 0.65);
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 9px 3px rgb(242 194 48 / 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kob-updates-dot {
+    animation: kob-updates-dot 2.2s ease-in-out infinite;
+  }
+}
+
 /* Amostras de cor do caderno: alvo de toque grande no celular, bolinha pequena no desktop */
 .kob-swatch-hit {
   display: inline-flex;
